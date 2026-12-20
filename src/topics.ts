@@ -11,7 +11,7 @@ export const LEVELS: { id: Level; subject: Subject; label: string; course: strin
   { id: '9', subject: 'math', label: 'Grade 9', course: 'MTH1W Mathematics' },
   { id: '10', subject: 'math', label: 'Grade 10', course: 'MPM2D Principles of Mathematics' },
   { id: '11', subject: 'math', label: 'Grade 11', course: 'MCR3U Functions' },
-  { id: '12', subject: 'math', label: 'Grade 12', course: 'MDM4U Data Management · MCV4U Calculus and Vectors (Advanced Functions coming later)' },
+  { id: '12', subject: 'math', label: 'Grade 12', course: 'MHF4U Advanced Functions · MCV4U Calculus and Vectors · MDM4U Data Management' },
   { id: 'p9', subject: 'physics', label: 'Grade 9', course: 'SNC1W Science: Electricity' },
 ]
 
@@ -225,6 +225,26 @@ export const TOPICS: Topic[] = [
     grade: 'Grade 11',
     tag: 'Trigonometry',
     blurb: 'Ride a Ferris wheel and graph your height.',
+  },
+  {
+    level: '12',
+    course: 'Advanced Functions (MHF4U)',
+    slug: 'polynomials',
+    title: 'Polynomial Functions',
+    short: 'Polynomials',
+    grade: 'Grade 12',
+    tag: 'Polynomials',
+    blurb: 'Read a graph from its factors: where it crosses, where it bounces, and which way the ends point.',
+  },
+  {
+    level: '12',
+    course: 'Advanced Functions (MHF4U)',
+    slug: 'factor-theorem',
+    title: 'The Remainder and Factor Theorems',
+    short: 'Factor theorem',
+    grade: 'Grade 12',
+    tag: 'Polynomials',
+    blurb: 'Find a remainder without dividing: substitute one number. Then use it to factor any polynomial.',
   },
   {
     level: '12',

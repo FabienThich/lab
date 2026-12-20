@@ -1,5 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
+import { Plane } from '../../components/Plane'
 import { Frac, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { Big, Fr, close, nm, numChoices, plus } from '../fmt'
@@ -421,37 +422,32 @@ function fourWays(rng: Rng): Problem {
       [red(f.d + P / 2), f.fn === 'cos' ? 'Check where the curve starts: cos starts at a max, −cos at a min.' : 'Check whether the curve is going up or down at its start.'],
     ]
     return {
-      ask: <>{f.a < 0 ? '−' : ''}{f.fn}: y = {f.a < 0 ? '−' : ''}{amp} {f.fn}[…] + {c}</>,
+      ask: <>{f.a < 0 ? '−' : ''}{f.fn}: y = {f.a < 0 ? '−' : ''}{amp} {f.fn}[…] {c < 0 ? `− ${-c}` : `+ ${c}`}</>,
       choices: choose(rng, { key: `d${f.d}`, content: <SinEq a={f.a} fn={f.fn} k={k} d={f.d} c={c} /> }, wrong.filter(([w]) => w !== f.d).map(([w, h]) => ({ key: `d${w}`, content: <SinEq a={f.a} fn={f.fn} k={k} d={w} c={c} />, hint: h }))),
       show: showLine(<SinEq a={f.a} fn={f.fn} k={k} d={f.d} c={c} />),
     }
   })
   const f = (x: number) => amp * Math.cos(rad(k * (x - xmax))) + c
+  // graph paper: square boxes, one box = P/12 across (30° when the period is 360°) and 1 unit up, numbered on the axes
   const visual = () => {
-    const x0 = Math.min(-P / 2, xmax - P), x1 = x0 + 2 * P
-    const X = (x: number) => 15 + ((x - x0) / (x1 - x0)) * 250
-    const top = c + amp + 1, bot = c - amp - 1
-    const Y = (y: number) => 15 + ((top - y) / (top - bot)) * 200
-    const pts: string[] = []
-    for (let i = 0; i <= 200; i++) {
-      const x = x0 + ((x1 - x0) * i) / 200
-      pts.push(`${X(x).toFixed(1)},${Y(f(x)).toFixed(1)}`)
-    }
-    const ticks: number[] = []
-    for (let t = Math.ceil(x0 / (P / 4)) * (P / 4); t <= x1; t += P / 4) ticks.push(t)
+    const sx = P / 12
+    const x0 = Math.floor(Math.min(xmax - P / 4, -sx) / sx) * sx
+    const x1 = Math.ceil(Math.max(xmax + (3 * P) / 4, sx) / sx) * sx
+    const y0 = Math.min(c - amp, 0) - 1, y1 = Math.max(c + amp, 0) + 1
+    const nx = Math.round((x1 - x0) / sx)
     return (
-      <svg viewBox="0 0 280 250">
-        {ticks.map((t) => <line key={t} x1={X(t)} x2={X(t)} y1={10} y2={220} stroke="var(--color-line)" strokeWidth={0.6} />)}
-        <line x1={10} x2={270} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="5 4" />
-        {bot < 0 && top > 0 && <line x1={10} x2={270} y1={Y(0)} y2={Y(0)} stroke="var(--color-muted)" />}
-        {x0 < 0 && x1 > 0 && <line x1={X(0)} x2={X(0)} y1={10} y2={220} stroke="var(--color-muted)" />}
-        <polyline points={pts.join(' ')} fill="none" stroke="var(--color-side-c)" strokeWidth={3} />
-        <circle cx={X(xmax)} cy={Y(c + amp)} r={5} fill="var(--color-side-b)" />
-        <text x={X(xmax)} y={Y(c + amp) - 8} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-side-b)">({nm(xmax)}°, {c + amp})</text>
-        <circle cx={X(xmax + P / 2)} cy={Y(c - amp)} r={5} fill="var(--color-side-a)" />
-        <text x={X(xmax + P / 2)} y={Y(c - amp) + 17} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-side-a)">({nm(xmax + P / 2)}°, {nm(c - amp)})</text>
-        {ticks.filter((_, i) => i % 2 === 0).map((t) => <text key={t} x={X(t)} y={238} textAnchor="middle" fontSize={10} fill="var(--color-muted)">{nm(t)}°</text>)}
-      </svg>
+      <Plane xMin={x0} xMax={x1} yMin={y0} yMax={y1} xStep={sx} yStep={1} xLabelEvery={3} yLabelEvery={y1 - y0 > 12 ? 2 : 1} xLabel={(v) => `${nm(Math.round(v))}°`} box={Math.min(22, 300 / nx)}>
+        {({ X, Y, path }) => (
+          <>
+            <line x1={X(x0)} x2={X(x1)} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="5 4" />
+            <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
+            <circle cx={X(xmax)} cy={Y(c + amp)} r={4} fill="var(--color-side-b)" />
+            <text x={X(xmax)} y={Y(c + amp) - 7} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-side-b)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>({nm(xmax)}°, {c + amp})</text>
+            <circle cx={X(xmax + P / 2)} cy={Y(c - amp)} r={4} fill="var(--color-side-a)" />
+            <text x={X(xmax + P / 2)} y={Y(c - amp) + 15} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-side-a)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>({nm(xmax + P / 2)}°, {nm(c - amp)})</text>
+          </>
+        )}
+      </Plane>
     )
   }
   return prob(

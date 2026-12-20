@@ -9,6 +9,24 @@ const HI = 'var(--color-hi)'
 const INK = 'var(--color-ink)'
 
 const THUMBS: Record<string, ReactNode> = {
+  'factor-theorem': (
+    <svg viewBox="0 0 120 90">
+      <text x="10" y="30" fontSize="16" fontWeight="700" fill={B}>2</text>
+      <line x1="26" y1="12" x2="26" y2="70" stroke={INK} strokeWidth="2" />
+      <line x1="26" y1="52" x2="112" y2="52" stroke={INK} strokeWidth="2" />
+      {['1', '−2', '−5', '6'].map((t, i) => <text key={i} x={38 + i * 20} y="30" fontSize="13" fill={INK}>{t}</text>)}
+      {['1', '0', '−5', '−4'].map((t, i) => <text key={i} x={38 + i * 20} y="70" fontSize="13" fontWeight="700" fill={i === 3 ? HI : A}>{t}</text>)}
+    </svg>
+  ),
+  polynomials: (
+    <svg viewBox="0 0 120 90">
+      <line x1="6" y1="50" x2="114" y2="50" stroke={INK} strokeOpacity="0.4" strokeWidth="1.5" />
+      <path d="M10,84 C22,20 34,20 42,50 C50,74 64,74 72,50 C78,32 92,34 100,50 C104,58 108,20 112,6" fill="none" stroke={C} strokeWidth="3" />
+      <circle cx="42" cy="50" r="4" fill={B} />
+      <circle cx="72" cy="50" r="4" fill={B} />
+      <circle cx="100" cy="50" r="4" fill={B} />
+    </svg>
+  ),
   optimization: (
     <svg viewBox="0 0 120 90">
       <path d="M10,80 Q60,-20 110,80" fill="none" stroke={C} strokeWidth="3" />

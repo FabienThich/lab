@@ -33,8 +33,24 @@ export function SolutionCircle({ lines, sols, rad, play }: { lines: ValueLine[];
   return (
     <div>
       <svg viewBox="0 0 280 296">
-        <line x1={10} y1={cy} x2={270} y2={cy} stroke="var(--color-line)" />
-        <line x1={cx} y1={10} x2={cx} y2={270} stroke="var(--color-line)" />
+        {/* graph paper: square boxes of 0.25, numbered on the axes */}
+        {Array.from({ length: 11 }, (_, i) => {
+          const o = (i - 5) * (R / 4)
+          return (
+            <g key={i}>
+              <line x1={cx + o} x2={cx + o} y1={cy - 125} y2={cy + 125} stroke="var(--color-line)" strokeWidth={0.6} />
+              <line x1={cx - 125} x2={cx + 125} y1={cy + o} y2={cy + o} stroke="var(--color-line)" strokeWidth={0.6} />
+            </g>
+          )
+        })}
+        <line x1={cx - 125} y1={cy} x2={cx + 125} y2={cy} stroke="var(--color-muted)" strokeWidth={1.4} />
+        <line x1={cx} y1={cy - 125} x2={cx} y2={cy + 125} stroke="var(--color-muted)" strokeWidth={1.4} />
+        {[-1, -0.5, 0.5, 1].map((v) => (
+          <g key={v} fontSize={10} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+            <text x={cx + v * R} y={cy + 13} textAnchor="middle">{v < 0 ? `−${-v}` : v}</text>
+            <text x={cx - 4} y={cy - v * R + 3.5} textAnchor="end">{v < 0 ? `−${-v}` : v}</text>
+          </g>
+        ))}
         <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--color-muted)" strokeWidth={2} />
         {play && lines.map((l, i) => {
           if (l.fn === 'tan') {

@@ -28,11 +28,11 @@ export function PracticeHub() {
           ))}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PRACTICE_SETS.filter((s) => s.grade === g && !s.featured).map((s, i) => (
-              <Link key={s.slug} to={`/practice/${s.slug}`} data-reveal style={{ '--reveal-delay': `${(i % 3) * 0.08}s` } as CSSProperties} className="group rounded-2xl border border-line bg-panel p-5 no-underline hover:border-accent hover:shadow-xl hover:shadow-black/40 [&.revealed]:hover:-translate-y-1.5">
+              <Link key={s.slug} to={`/practice/${s.slug}`} data-reveal style={{ '--reveal-delay': `${(i % 3) * 0.08}s` } as CSSProperties} className="group flex flex-col rounded-2xl border border-line bg-panel p-5 no-underline hover:border-accent hover:shadow-xl hover:shadow-black/40 [&.revealed]:hover:-translate-y-1.5">
                 <span className="text-xs font-bold tracking-wider text-accent uppercase">{s.kinds.length} question types</span>
                 <h3 className="mt-1 mb-2 text-lg font-semibold text-ink">{s.title}</h3>
                 <p className="text-sm text-muted">{s.blurb}</p>
-                <span className="mt-3 inline-block text-sm font-semibold text-accent group-hover:underline">Practice this unit →</span>
+                <span className="mt-auto inline-block pt-3 text-sm font-semibold text-accent group-hover:underline">Practice this unit →</span>
               </Link>
             ))}
           </div>

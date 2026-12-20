@@ -72,15 +72,12 @@ export function Layout() {
     window.scrollTo({ top, behavior: glide ? 'smooth' : 'instant' })
   }, [pathname, key, askedSubject, askedLevel])
 
-  // header shadow once the page moves, and a reading-progress bar on topic and practice pages
+  // header shadow once the page moves
   const headerRef = useRef<HTMLElement>(null)
-  const barRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
       headerRef.current?.classList.toggle('header-scrolled', y > 4)
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      if (barRef.current) barRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -133,10 +130,6 @@ export function Layout() {
             ))}
           </nav>
         </div>
-        {/* reading-progress bar on topic pages only: practice pages scroll a lot as steps appear, so it would just flicker */}
-        {pathname !== '/' && !onPractice && (
-          <div ref={barRef} className="absolute bottom-[-1px] left-0 h-0.5 w-full origin-left bg-accent" style={{ transform: 'scaleX(0)' }} aria-hidden />
-        )}
       </header>
       <main key={pathname} className="anim-page mx-auto max-w-6xl px-4 pt-6 pb-20 sm:px-5">
         <Suspense fallback={<div className="py-24 text-center text-muted">Loading…</div>}>

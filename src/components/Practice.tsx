@@ -1,5 +1,7 @@
 import { Children, isValidElement, useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { makeRng } from '../lib/rng'
+import { FORMULAS, type FormulaCard } from '../practice/formulas'
 import type { Kind } from '../practice/types'
 import { Button } from './ui'
 
@@ -21,6 +23,8 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
   const [wrong, setWrong] = useState<string[]>([])
   const [missed, setMissed] = useState(false)
   const [showSol, setShowSol] = useState(false)
+  /** the formula card stays open from question to question until the student closes it */
+  const [showFormula, setShowFormula] = useState(false)
   const [typed, setTyped] = useState('')
 
   const kind = kinds.find((k) => k.id === code.kind) ?? kinds[0]
@@ -252,7 +256,14 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
           <Button variant="secondary" onClick={() => setShowSol(!showSol)}>
             {showSol ? 'Hide' : 'Show'} worked solution
           </Button>
+          {FORMULAS[kind.id] && (
+            <Button variant="secondary" onClick={() => setShowFormula(!showFormula)}>
+              {showFormula ? 'Hide formula' : 'Formula'}
+            </Button>
+          )}
         </div>
+
+        {showFormula && FORMULAS[kind.id] && <Formula card={FORMULAS[kind.id]} />}
 
         {showSol && <Solution lines={problem.solution} />}
       </div>
@@ -280,12 +291,37 @@ function stripStep(ask: ReactNode): ReactNode {
   )
 }
 
+/** each formula, what every letter means, and the topic page that proves it */
+function Formula({ card }: { card: FormulaCard }) {
+  return (
+    <div className="anim-rise mt-6 rounded-xl border border-side-c/40 bg-side-c/5 p-4 sm:p-5">
+      <div className="mb-3 text-xs font-bold tracking-wider text-side-c uppercase">Formula</div>
+      <div className="space-y-3">
+        {card.formulas.map((f, i) => (
+          <div key={i} className="math max-w-full overflow-x-auto pr-[0.25em] text-xl">{f}</div>
+        ))}
+      </div>
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+        {card.vars.map(([sym, meaning], i) => (
+          <div key={i} className="contents">
+            <dt className="math text-lg font-semibold text-ink">{sym}</dt>
+            <dd className="self-center text-muted">{meaning}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-sm text-muted">
+        Learn it first: <Link to={`/${card.learn.slug}`} className="text-accent underline">{card.learn.title}</Link>, where the formula is proved.
+      </p>
+    </div>
+  )
+}
+
 function Solution({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] }) {
   return (
     <ol className="mt-6 space-y-5 border-t border-line pt-6">
       {lines.map((l, i) => (
         <li key={i} className="anim-rise border-l-2 border-side-c/50 pl-5" style={{ animationDelay: `${i * 0.35}s` }}>
-          <div className="math overflow-x-auto text-xl leading-relaxed">{l.math}</div>
+          <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{l.math}</div>
           {l.note && <div className="mt-1 text-sm text-muted">{l.note}</div>}
         </li>
       ))}

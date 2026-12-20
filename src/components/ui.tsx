@@ -216,7 +216,7 @@ export function Derivation({ lines }: { lines: { math: ReactNode; note?: ReactNo
       <ol className="space-y-2">
         {lines.slice(0, shown).map((l, i) => (
           <li key={i} className="flex flex-wrap items-baseline gap-x-4 border-l-2 border-side-c/50 pl-4">
-            <span className="math max-w-full overflow-x-auto text-xl italic">{l.math}</span>
+            <span className="math max-w-full overflow-x-auto pr-[0.25em] text-xl italic">{l.math}</span>
             {l.note && <span className="text-sm text-muted">{l.note}</span>}
           </li>
         ))}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Button, C, Callout, Eq, Hint, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -83,6 +83,230 @@ function BoxMethod() {
   )
 }
 
+/* ---------- expand, then match each part to standard form (one step at a time) ---------- */
+type Tone = 'a' | 'b' | 'c' | 'hi' | 'ink'
+const TONE: Record<Tone, string> = {
+  a: 'border-side-a/70 bg-side-a/10 text-side-a',
+  b: 'border-side-b/70 bg-side-b/10 text-side-b',
+  c: 'border-side-c/70 bg-side-c/10 text-side-c',
+  hi: 'border-hi/70 bg-hi/10 text-hi',
+  ink: 'border-line bg-panel text-ink',
+}
+const Pill = ({ tone, children, delay = 0 }: { tone: Tone; children: ReactNode; delay?: number }) => (
+  <span className={`anim-pop math inline-block rounded-lg border-2 px-2.5 py-1 text-xl font-semibold ${TONE[tone]}`} style={{ animationDelay: `${delay}s` }}>
+    {children}
+  </span>
+)
+const Arrow = ({ delay = 0 }: { delay?: number }) => (
+  <span className="anim-pop block text-2xl text-muted" style={{ animationDelay: `${delay}s` }} aria-hidden>
+    ↓
+  </span>
+)
+const Cols = ({ children }: { children: ReactNode }) => <div className="inline-grid grid-cols-[repeat(3,auto)] items-center justify-items-center gap-x-6 gap-y-1">{children}</div>
+const Label = ({ children }: { children: ReactNode }) => <div className="mb-1 text-xs font-bold tracking-wider text-muted uppercase">{children}</div>
+
+type Form = 'simple' | 'leading' | 'two'
+const STEPS: Record<Form, number> = { simple: 5, leading: 6, two: 4 }
+
+function MatchForm() {
+  const [form, setForm] = useState<Form>('simple')
+  const [stage, setStage] = useState(1)
+  const [n, setN] = useState(3)
+  const [m, setM] = useState(4)
+  const last = STEPS[form]
+  const pick = (f: Form) => {
+    setForm(f)
+    setStage(1)
+  }
+  const show = (k: number) => stage >= k
+
+  return (
+    <div className="rounded-xl border border-line bg-panel-2 p-4 sm:p-5">
+      <Segmented
+        value={form}
+        onChange={pick}
+        options={[
+          { value: 'simple', label: '(x + n)(x + m)' },
+          { value: 'leading', label: '(ax + m)(bx + n)' },
+          { value: 'two', label: '(ax + m)(by + n)' },
+        ]}
+      />
+
+      <div key={form} className="mt-5 space-y-5">
+        {form === 'simple' && (
+          <>
+            <div className="anim-rise">
+              <Label>Start</Label>
+              <div className="math text-2xl">(x + <B>n</B>)(x + <B>m</B>)</div>
+            </div>
+            {show(2) && (
+              <div className="anim-rise">
+                <Label>Multiply every term by every term</Label>
+                <div className="math text-2xl">
+                  x² + <span className="text-side-c">mx + nx</span> + <B>nm</B>
+                </div>
+              </div>
+            )}
+            {show(3) && (
+              <div className="anim-rise">
+                <Label>Collect the x terms, then match to standard form</Label>
+                <Cols>
+                  <Pill tone="a">x²</Pill>
+                  <Pill tone="c" delay={0.1}>(n + m)x</Pill>
+                  <Pill tone="b" delay={0.2}>nm</Pill>
+                  <Arrow delay={0.35} />
+                  <Arrow delay={0.45} />
+                  <Arrow delay={0.55} />
+                  <Pill tone="a" delay={0.6}>x²</Pill>
+                  <Pill tone="c" delay={0.7}>bx</Pill>
+                  <Pill tone="b" delay={0.8}>c</Pill>
+                </Cols>
+              </div>
+            )}
+            {show(4) && (
+              <div className="anim-rise flex flex-wrap items-center gap-3">
+                <Pill tone="c">b = n + m</Pill>
+                <Pill tone="b" delay={0.15}>c = n × m</Pill>
+                <span className="text-lg">
+                  So look for two numbers that <strong className="text-side-b">multiply to c</strong> and <strong className="text-side-c">add to b</strong>.
+                </span>
+              </div>
+            )}
+            {show(5) && (
+              <div className="anim-rise space-y-3 rounded-lg border border-line p-3">
+                <Label>Try it: pick n and m</Label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Slider label={<B>n</B>} value={n} min={1} max={9} onChange={setN} color="var(--color-side-b)" />
+                  <Slider label={<B>m</B>} value={m} min={1} max={9} onChange={setM} color="var(--color-side-b)" />
+                </div>
+                <div className="math text-2xl">
+                  (x + {n})(x + {m}) = x² + <span className="text-side-c">{n + m}</span>x + <B>{n * m}</B>
+                </div>
+                <div className="text-muted">
+                  <span className="text-side-c">{n} + {m} = {n + m}</span> and <span className="text-side-b">{n} × {m} = {n * m}</span>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {form === 'leading' && (
+          <>
+            <div className="anim-rise">
+              <Label>Start</Label>
+              <div className="math text-2xl">(ax + <B>m</B>)(bx + <B>n</B>)</div>
+              <p className="mt-1 text-sm text-muted">a and b are already used inside the brackets, so standard form uses capitals: Ax² + Bx + C.</p>
+            </div>
+            {show(2) && (
+              <div className="anim-rise">
+                <Label>Multiply every term by every term</Label>
+                <div className="math text-2xl">
+                  abx² + <span className="text-side-c">anx + bmx</span> + <B>mn</B>
+                </div>
+              </div>
+            )}
+            {show(3) && (
+              <div className="anim-rise">
+                <Label>Collect the x terms, then match to standard form</Label>
+                <Cols>
+                  <Pill tone="a">abx²</Pill>
+                  <Pill tone="c" delay={0.1}>(an + bm)x</Pill>
+                  <Pill tone="b" delay={0.2}>mn</Pill>
+                  <Arrow delay={0.35} />
+                  <Arrow delay={0.45} />
+                  <Arrow delay={0.55} />
+                  <Pill tone="a" delay={0.6}>Ax²</Pill>
+                  <Pill tone="c" delay={0.7}>Bx</Pill>
+                  <Pill tone="b" delay={0.8}>C</Pill>
+                </Cols>
+              </div>
+            )}
+            {show(4) && (
+              <div className="anim-rise flex flex-wrap items-center gap-3">
+                <Pill tone="a">A = ab</Pill>
+                <Pill tone="c" delay={0.1}>B = an + bm</Pill>
+                <Pill tone="b" delay={0.2}>C = mn</Pill>
+              </div>
+            )}
+            {show(5) && (
+              <div className="anim-rise space-y-2">
+                <Label>The two middle numbers are an and bm</Label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Pill tone="hi">an × bm = ab × mn = A × C</Pill>
+                  <Pill tone="c" delay={0.15}>an + bm = B</Pill>
+                </div>
+                <p className="text-lg">
+                  So look for two numbers that <strong className="text-hi">multiply to AC</strong> and <strong className="text-side-c">add to B</strong>.
+                </p>
+              </div>
+            )}
+            {show(6) && (
+              <div className="anim-rise space-y-1 rounded-lg border border-line p-3">
+                <Label>Example: 6x² + 7x + 2</Label>
+                <div className="math text-xl">AC = 6 × 2 = 12: &nbsp;<span className="text-hi">3 × 4 = 12</span>, &nbsp;<span className="text-side-c">3 + 4 = 7</span></div>
+                <div className="math text-xl">6x² + 3x + 4x + 2 = 3x(2x + 1) + 2(2x + 1) = (3x + 2)(2x + 1)</div>
+                <div className="text-sm text-muted">split 7x into 3x + 4x, then group in pairs</div>
+              </div>
+            )}
+          </>
+        )}
+
+        {form === 'two' && (
+          <>
+            <div className="anim-rise">
+              <Label>Start</Label>
+              <div className="math text-2xl">(ax + <B>m</B>)(by + <B>n</B>)</div>
+            </div>
+            {show(2) && (
+              <div className="anim-rise">
+                <Label>Multiply every term by every term: four different terms, nothing to collect</Label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Pill tone="a">abxy</Pill>
+                  <Pill tone="a" delay={0.1}>anx</Pill>
+                  <Pill tone="b" delay={0.2}>bmy</Pill>
+                  <Pill tone="b" delay={0.3}>mn</Pill>
+                </div>
+              </div>
+            )}
+            {show(3) && (
+              <div className="anim-rise">
+                <Label>Group them in pairs, and take out what each pair shares</Label>
+                <div className="flex flex-wrap items-center gap-2 text-xl">
+                  <Pill tone="a">ax(by + n)</Pill>
+                  <span>+</span>
+                  <Pill tone="b" delay={0.15}>m(by + n)</Pill>
+                  <span className="mx-1">=</span>
+                  <Pill tone="c" delay={0.35}>(ax + m)(by + n)</Pill>
+                </div>
+              </div>
+            )}
+            {show(4) && (
+              <div className="anim-rise space-y-1 rounded-lg border border-line p-3">
+                <Label>Example: 6xy + 3x + 4y + 2</Label>
+                <div className="math text-xl">
+                  <span className="text-side-a">3x(2y + 1)</span> + <span className="text-side-b">2(2y + 1)</span> = <span className="text-side-c">(3x + 2)(2y + 1)</span>
+                </div>
+                <div className="text-sm text-muted">factoring by grouping is the expansion run backwards</div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        {stage < last ? (
+          <>
+            <Button onClick={() => setStage(stage + 1)}>Next step →</Button>
+            <Button variant="secondary" onClick={() => setStage(last)}>Show all</Button>
+          </>
+        ) : (
+          <Button variant="secondary" onClick={() => setStage(1)}>Start over</Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function AlgebraTiles() {
   const [mode, setMode] = useState<'expand' | 'factor'>('expand')
   const [p, setP] = useState(3)
@@ -160,6 +384,10 @@ export function AlgebraTiles() {
           So to <strong>factor</strong> <Eq>x² + bx + c</Eq>, look for two numbers that <strong>multiply to c</strong> (the corner) and{' '}
           <strong>add to b</strong> (the strips). That rule is just the rectangle, written in words.
         </Callout>
+        <h3 className="pt-3 font-semibold">The same rule, with algebra</h3>
+        <p>Expand the brackets one step at a time, then line each part up with standard form.</p>
+        <MatchForm />
+
         <h3 className="pt-3 font-semibold">Negative numbers? Use the box method</h3>
         <p className="text-muted">
           Tiles get tricky with negatives, but the same rectangle idea works as a table. Each cell is width × height.

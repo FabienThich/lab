@@ -106,9 +106,10 @@ export function ArithmeticSeries() {
         <h3 className="pt-2 font-semibold">The sum</h3>
         <Derivation
           lines={[
-            { math: <>Sₙ = <A>a</A> + (a + d) + … + <B>l</B></>, note: 'the staircase' },
-            { math: <>Sₙ = <B>l</B> + (l − d) + … + <A>a</A></>, note: 'the same sum backwards: the upside-down copy' },
-            { math: <>2Sₙ = (<A>a</A> + <B>l</B>) + (<A>a</A> + <B>l</B>) + … + (<A>a</A> + <B>l</B>)</>, note: 'add them column by column: every pair is a + l' },
+            { math: <>Sₙ = <A>a</A> + (<A>a</A> + d) + (<A>a</A> + 2d) + … + (<B>l</B> − 2d) + (<B>l</B> − d) + <B>l</B></>, note: 'the staircase: start at a and add d each time, up to the last term l' },
+            { math: <>Sₙ = <B>l</B> + (<B>l</B> − d) + (<B>l</B> − 2d) + … + (<A>a</A> + 2d) + (<A>a</A> + d) + <A>a</A></>, note: 'the same sum backwards: the upside-down copy' },
+            { math: <>(<A>a</A> + d) + (<B>l</B> − d) = <A>a</A> + <B>l</B>, &nbsp;(<A>a</A> + 2d) + (<B>l</B> − 2d) = <A>a</A> + <B>l</B>, …</>, note: 'add the two lines column by column: the d’s cancel every time' },
+            { math: <>2Sₙ = (<A>a</A> + <B>l</B>) + (<A>a</A> + <B>l</B>) + (<A>a</A> + <B>l</B>) + … + (<A>a</A> + <B>l</B>)</>, note: 'every column is worth a + l' },
             { math: <>2Sₙ = n(<A>a</A> + <B>l</B>)</>, note: 'there are n pairs: the rectangle' },
             { math: <>Sₙ = <Frac n={<>n(a + l)</>} d={2} /></>, note: 'half the rectangle' },
             { math: <>Sₙ = <Frac n={<>n[2a + (n − 1)d]</>} d={2} /></>, note: 'replace l with a + (n − 1)d' },

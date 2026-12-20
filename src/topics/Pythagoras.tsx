@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
-import { A, B, Button, C, Callout, Derivation, Eq, Frac, Handle, Hint, Readout, Row, Stage, Step } from '../components/ui'
-import { useSvgDrag, useTween } from '../lib/hooks'
+import { A, B, C, Callout, Derivation, Eq, Frac, Handle, Hint, Readout, Row, Stage, Step } from '../components/ui'
+import { useSvgDrag } from '../lib/hooks'
 import { clamp, round } from '../lib/math'
 
 const U = 22 // pixels per unit
@@ -69,10 +69,9 @@ function SquaresOnSides({ a, b, setA, setB }: { a: number; b: number; setA: (v: 
   )
 }
 
-/* The rearrangement proof: four identical triangles inside an (a+b) square. */
-function Rearrange({ a, b }: { a: number; b: number }) {
-  const [split, setSplit] = useState(false)
-  const t = useTween(split ? 1 : 0, 1400)
+/* The rearrangement proof: four identical triangles inside an (a+b) square.
+   t = 0 is picture 1 (the c² square left in the middle), t = 1 is picture 2 (the a² and b² squares left over). */
+function ProofSquare({ a, b, t }: { a: number; b: number; t: 0 | 1 }) {
   const s = a + b
   const k = 300 / s // pixels per unit
   const M = 42 // margin for the side labels
@@ -109,8 +108,6 @@ function Rearrange({ a, b }: { a: number; b: number }) {
   const B_ = 'var(--color-side-b)'
 
   return (
-    <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(250px,1fr)]">
-      <div className="overflow-hidden rounded-xl border border-line bg-panel-2">
         <svg viewBox="0 0 370 370">
           {/* picture 1: the c² square left over in the middle */}
           <polygon points={[P(a, 0), P(s, a), P(b, s), P(0, b)].join(' ')} fill="var(--color-side-c)" fillOpacity={0.55 * (1 - t)} />
@@ -156,20 +153,37 @@ function Rearrange({ a, b }: { a: number; b: number }) {
             <text x={M + a * k + (b * k) / 2} y={M + 8 + a * k + (b * k) / 2} fill={B_} opacity={t}>b²</text>
           </g>
         </svg>
+  )
+}
+
+/* Two pictures side by side: the same big square and the same four triangles, arranged two ways. */
+function Rearrange({ a, b }: { a: number; b: number }) {
+  return (
+    <div className="space-y-4">
+      <p>
+        Both pictures are the <strong>same big square</strong>, side <A>a</A> + <B>b</B>, holding the <strong>same four triangles</strong>.
+        Only the triangles' positions are different.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <figure className="overflow-hidden rounded-xl border border-line bg-panel-2 p-2">
+          <ProofSquare a={a} b={b} t={0} />
+          <figcaption className="pb-2 text-center">
+            <strong>Picture 1:</strong> the empty space is one square, <C>c²</C>
+          </figcaption>
+        </figure>
+        <figure className="overflow-hidden rounded-xl border border-line bg-panel-2 p-2">
+          <ProofSquare a={a} b={b} t={1} />
+          <figcaption className="pb-2 text-center">
+            <strong>Picture 2:</strong> the empty space is two squares, <A>a²</A> and <B>b²</B>
+          </figcaption>
+        </figure>
       </div>
-      <div className="space-y-3">
-        <p>
-          Both pictures are the <strong>same big square</strong>, side <A>a</A> + <B>b</B>, holding the <strong>same four triangles</strong>.
-        </p>
-        <Button onClick={() => setSplit(!split)}>{split ? '↺ Move them back' : '▶ Slide the triangles'}</Button>
-        <p>
-          The triangles only move, so the empty space never changes size. Before, the empty space is one square, <C>c²</C>.
-          After, it's two squares, <A>a²</A> and <B>b²</B>. So:
-        </p>
-        <Eq big>
-          <A>a²</A> + <B>b²</B> = <C>c²</C>
-        </Eq>
-      </div>
+      <p>
+        Take the four triangles away from the big square, and what's left over has the same area in both pictures. So:
+      </p>
+      <Eq big>
+        <A>a²</A> + <B>b²</B> = <C>c²</C>
+      </Eq>
     </div>
   )
 }

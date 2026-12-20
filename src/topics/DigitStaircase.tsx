@@ -112,7 +112,8 @@ export function DigitStaircase() {
             <Row label="longest full row, n (digits)" value={s.n > 0 ? s.L : 0} />
             <Row label="complete rows" value={s.n} />
             <Row label={<H>digits in the unfinished row</H>} value={s.r} />
-            <Row label={<C>sum of the digits, S</C>} value={s.sum} />
+            <Row label="S = sum of the digits written" value={s.sum} />
+            <Row label={<C>answer: sum of the digits of S</C>} value={[...String(s.sum)].reduce((t, d) => t + Number(d), 0)} />
           </Readout>
           <Hint>Start small (10 or 30) and check the sum by hand. Then jump to 2026. The staircase of 5s is a triangle, just like on the arithmetic series page.</Hint>
         </Stage>
@@ -141,8 +142,12 @@ export function DigitStaircase() {
             },
             { math: <><A>{s.n}(1 + 2 + 3 + 4) = {10 * s.n}</A></>, note: <>every full row starts with 1234, and there are {s.n} of them</> },
             {
-              math: <><B>5 + 10 + 15 + … + {5 * s.n} = <Frac n={<>{s.n}(5 + {5 * s.n})</>} d={2} /> = {5 * tri}</B></>,
-              note: <>the 5s: row 1 adds 5, row 2 adds 5 + 5, row 3 adds 5 + 5 + 5… another arithmetic series with {s.n} terms</>,
+              math: <><B>5 + 10 + 15 + … + {5 * s.n}</B>: number of terms = <Frac n={<>{5 * s.n} − 5</>} d={5} /> + 1 = {s.n}</>,
+              note: <>the 5s: row 1 adds 5, row 2 adds 5 + 5, row 3 adds 5 + 5 + 5… an arithmetic series with d = 5. Count its terms: (last − first) ÷ d + 1</>,
+            },
+            {
+              math: <><B>S<sub>{s.n}</sub> = <Frac n={<>{s.n}(5 + {5 * s.n})</>} d={2} /> = {5 * tri}</B></>,
+              note: 'the first-and-last formula: number of terms × (first + last), over 2',
             },
             { math: <>S = <A>{10 * s.n}</A> + <B>{5 * tri}</B> + <H>{s.headSum + 5 * s.fives}</H> = {s.sum}</>, note: 'add the three parts' },
             {
@@ -161,9 +166,9 @@ export function DigitStaircase() {
       <Step kind="check" title="Your turn">
         <Quiz
           questions={[
-            { q: 'How many digits are in the first 10 rows?', choices: ['55', '85', '95', '100'], answer: 2, explain: <>4 × 10 + <Frac n="10 × 11" d={2} /> = 40 + 55 = 95.</> },
+            { q: 'How many digits are in the first 10 rows?', choices: ['55', '85', '95', '100'], answer: 2, explain: <>The rows have 5, 6, …, 14 digits: <Frac n="(5 + 14)(14 − 5 + 1)" d={2} /> = <Frac n="19 × 10" d={2} /> = 95.</> },
             { q: 'What is the 100th digit?', choices: ['1', '3', '4', '5'], answer: 3, explain: '10 full rows use 95 digits. The next 5 digits are 1, 2, 3, 4, 5, so the 100th digit is 5.', hint: 'Use the 95 from the last question.' },
-            { q: 'What is the sum of the first 30 digits?', choices: ['90', '100', '105', '110'], answer: 1, explain: <>4 rows use 4 × 4 + <Frac n="4 × 5" d={2} /> = 26 digits, with sum 10 × 4 + 5 × 10 = 90. The next 4 digits are 1234, adding 10: total 100.</> },
+            { q: 'What is the sum of the first 30 digits?', choices: ['90', '100', '105', '110'], answer: 1, explain: <>Rows of 5, 6, 7 and 8 digits use <Frac n="(5 + 8)(8 − 5 + 1)" d={2} /> = 26 digits. Their sum is 4(1 + 2 + 3 + 4) + (5 + 10 + 15 + 20) = 40 + 50 = 90. The next 4 digits are 1234, adding 10: total 100.</> },
             { q: 'The rows have 5, 6, 7, …, n digits. How many rows is that?', choices: ['n − 4', 'n − 5', 'n', 'n + 5'], answer: 0, explain: 'Count both ends: n − 5 + 1 = n − 4. For example 5, 6, 7 is 7 − 4 = 3 rows.', hint: 'Try it with a short list, like 5, 6, 7.' },
           ]}
         />

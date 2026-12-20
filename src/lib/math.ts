@@ -56,3 +56,10 @@ export function normalCdf(z: number) {
 }
 export const normalPdf = (x: number, mu: number, sigma: number) =>
   Math.exp(-((x - mu) ** 2) / (2 * sigma * sigma)) / (sigma * Math.sqrt(2 * Math.PI))
+
+/** A friendly box size (1, 2, 5, 10, 20, …) so that `peak` fits in `boxes` boxes, with a little headroom. */
+export function niceStep(peak: number, boxes: number) {
+  const raw = Math.max(peak * 1.2, 1e-9) / boxes
+  const mag = 10 ** Math.floor(Math.log10(raw))
+  return [1, 2, 5, 10].map((k) => k * mag).find((v) => v >= raw) ?? 10 * mag
+}

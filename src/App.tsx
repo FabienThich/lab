@@ -29,6 +29,9 @@ const SineCosineLaw = lazy(() => import('./topics/SineCosineLaw').then((m) => ({
 const Sinusoidal = lazy(() => import('./topics/Sinusoidal').then((m) => ({ default: m.Sinusoidal })))
 const Transformations = lazy(() => import('./topics/Transformations').then((m) => ({ default: m.Transformations })))
 const UnitCircle = lazy(() => import('./topics/UnitCircle').then((m) => ({ default: m.UnitCircle })))
+// Grade 12 Advanced Functions
+const FactorTheorem = lazy(() => import('./topics/FactorTheorem').then((m) => ({ default: m.FactorTheorem })))
+const Polynomials = lazy(() => import('./topics/Polynomials').then((m) => ({ default: m.Polynomials })))
 // Grade 12 Data Management
 const MontyHall = lazy(() => import('./topics/MontyHall').then((m) => ({ default: m.MontyHall })))
 const Optimization = lazy(() => import('./topics/Optimization').then((m) => ({ default: m.Optimization })))
@@ -66,6 +69,8 @@ const PAGES: Record<string, ReactNode> = {
   sinusoidal: <Sinusoidal />,
   'permutations-combinations': <PermutationsCombinations />,
   probability: <Probability />,
+  polynomials: <Polynomials />,
+  'factor-theorem': <FactorTheorem />,
   'monty-hall': <MontyHall />,
   optimization: <Optimization />,
   'static-electricity': <StaticElectricity />,
