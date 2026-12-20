@@ -40,6 +40,13 @@ const Radians = lazy(() => import('./topics/Radians').then((m) => ({ default: m.
 const CompoundAngles = lazy(() => import('./topics/CompoundAngles').then((m) => ({ default: m.CompoundAngles })))
 const Logarithms = lazy(() => import('./topics/Logarithms').then((m) => ({ default: m.Logarithms })))
 const RatesOfChange = lazy(() => import('./topics/RatesOfChange').then((m) => ({ default: m.RatesOfChange })))
+const CombiningFunctions = lazy(() => import('./topics/CombiningFunctions').then((m) => ({ default: m.CombiningFunctions })))
+const PowerRule = lazy(() => import('./topics/PowerRule').then((m) => ({ default: m.PowerRule })))
+const RelatedRates = lazy(() => import('./topics/RelatedRates').then((m) => ({ default: m.RelatedRates })))
+const Birthday = lazy(() => import('./topics/Birthday').then((m) => ({ default: m.Birthday })))
+const ExpectedValue = lazy(() => import('./topics/ExpectedValue').then((m) => ({ default: m.ExpectedValue })))
+const Binomial = lazy(() => import('./topics/Binomial').then((m) => ({ default: m.Binomial })))
+const NormalCurve = lazy(() => import('./topics/NormalCurve').then((m) => ({ default: m.NormalCurve })))
 const Optimization = lazy(() => import('./topics/Optimization').then((m) => ({ default: m.Optimization })))
 const PermutationsCombinations = lazy(() => import('./topics/PermutationsCombinations').then((m) => ({ default: m.PermutationsCombinations })))
 const Probability = lazy(() => import('./topics/Probability').then((m) => ({ default: m.Probability })))
@@ -84,6 +91,13 @@ const PAGES: Record<string, ReactNode> = {
   'compound-angles': <CompoundAngles />,
   logarithms: <Logarithms />,
   'rates-of-change': <RatesOfChange />,
+  'combining-functions': <CombiningFunctions />,
+  'power-rule': <PowerRule />,
+  'related-rates': <RelatedRates />,
+  'birthday-paradox': <Birthday />,
+  'expected-value': <ExpectedValue />,
+  'binomial-distribution': <Binomial />,
+  'normal-curve': <NormalCurve />,
   optimization: <Optimization />,
   'static-electricity': <StaticElectricity />,
   'ohms-law': <OhmsLaw />,

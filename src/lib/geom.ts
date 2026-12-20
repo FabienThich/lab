@@ -1,7 +1,7 @@
 import type { Pt } from './math'
 
 /** Direction from v to p in "math" degrees (counter-clockwise, y up) for SVG's y-down screen. */
-export const dirDeg = (v: Pt, p: Pt) => (Math.atan2(-(p.y - v.y), p.x - v.x) * 180) / Math.PI
+const dirDeg = (v: Pt, p: Pt) => (Math.atan2(-(p.y - v.y), p.x - v.x) * 180) / Math.PI
 
 const norm360 = (d: number) => ((d % 360) + 360) % 360
 

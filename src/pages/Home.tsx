@@ -73,6 +73,41 @@ const THUMBS: Record<string, ReactNode> = {
       <circle cx="93.0" cy="33.4" r="4" fill={HI} />
     </svg>
   ),
+  'combining-functions': (
+    <svg viewBox="0 0 120 90">
+      <rect x="8" y="30" width="34" height="30" rx="5" fill="none" stroke={B} strokeWidth="3" /><text x="25" y="51" textAnchor="middle" fontSize="16" fontWeight="700" fill={B}>g</text><rect x="64" y="30" width="34" height="30" rx="5" fill="none" stroke={A} strokeWidth="3" /><text x="81" y="51" textAnchor="middle" fontSize="16" fontWeight="700" fill={A}>f</text><path d="M42,45 H60 M55,40 L61,45 L55,50" fill="none" stroke={INK} strokeWidth="2.5" /><path d="M98,45 H114 M109,40 L115,45 L109,50" fill="none" stroke={C} strokeWidth="2.5" />
+    </svg>
+  ),
+  'power-rule': (
+    <svg viewBox="0 0 120 90">
+      <rect x="22" y="30" width="48" height="48" fill={A} fillOpacity=".3" stroke={A} strokeWidth="2.5" /><rect x="70" y="30" width="14" height="48" fill={B} fillOpacity=".4" stroke={B} strokeWidth="2.5" /><rect x="22" y="16" width="48" height="14" fill={B} fillOpacity=".4" stroke={B} strokeWidth="2.5" /><rect x="70" y="16" width="14" height="14" fill={HI} fillOpacity=".4" stroke={HI} strokeWidth="2.5" /><text x="46" y="59" textAnchor="middle" fontSize="15" fontWeight="700" fill={A}>x²</text>
+    </svg>
+  ),
+  'related-rates': (
+    <svg viewBox="0 0 120 90">
+      <line x1="14" y1="8" x2="14" y2="82" stroke={INK} strokeWidth="3" /><line x1="14" y1="82" x2="112" y2="82" stroke={INK} strokeWidth="3" /><line x1="78" y1="82" x2="14" y2="30" stroke={C} strokeWidth="5" strokeLinecap="round" /><line x1="14" y1="88" x2="78" y2="88" stroke={A} strokeWidth="2.5" /><line x1="8" y1="82" x2="8" y2="30" stroke={B} strokeWidth="2.5" /><path d="M84,72 H104 M99,67 L105,72 L99,77" fill="none" stroke={HI} strokeWidth="2.5" />
+    </svg>
+  ),
+  'birthday-paradox': (
+    <svg viewBox="0 0 120 90">
+      <g>{Array.from({ length: 30 }, (_, i) => <rect key={i} x={14 + (i % 10) * 9.5} y={14 + Math.floor(i / 10) * 9.5} width="7.5" height="7.5" rx="1.5" fill={i === 7 ? HI : [2, 5, 11, 14, 18, 26, 29].includes(i) ? A : INK} fillOpacity={i === 7 || [2, 5, 11, 14, 18, 26, 29].includes(i) ? 1 : 0.15} />)}</g><path d="M14,82 C40,80 50,50 64,46 S90,40 108,40" fill="none" stroke={C} strokeWidth="2.5" />
+    </svg>
+  ),
+  'expected-value': (
+    <svg viewBox="0 0 120 90">
+      <rect x="10" y="20" width="36" height="36" rx="7" fill="none" stroke={INK} strokeWidth="2.5" />{[[19, 29], [37, 29], [19, 38], [37, 38], [19, 47], [37, 47]].map(([x, y]) => <circle key={x + "," + y} cx={x} cy={y} r="2.8" fill={INK} />)}<line x1="56" y1="52" x2="114" y2="52" stroke={C} strokeWidth="2.5" strokeDasharray="5 4" /><path d="M56,20 L62,74 L68,34 L74,62 L80,44 L86,57 L92,49 L98,54 L104,51 L114,52" fill="none" stroke={HI} strokeWidth="2" />
+    </svg>
+  ),
+  'binomial-distribution': (
+    <svg viewBox="0 0 120 90">
+      <line x1="8" y1="80" x2="112" y2="80" stroke={INK} strokeWidth="2" />{[4, 15, 31, 31, 15, 4].map((h, i) => <rect key={i} x={16 + i * 16} y={80 - h * 2} width="11" height={h * 2} rx="1.5" fill={i === 2 ? HI : C} fillOpacity={i === 2 ? 1 : 0.6} />)}
+    </svg>
+  ),
+  'normal-curve': (
+    <svg viewBox="0 0 120 90">
+      {[0, 1, 2, 3].map((r) => [...Array(r + 1)].map((_, i) => <circle key={r + "-" + i} cx={60 + (i - r / 2) * 12} cy={10 + r * 9} r="2" fill={INK} />))}<path d="M10,84 C34,84 42,46 60,46 S86,84 110,84" fill="none" stroke={C} strokeWidth="2.5" />{[-3, -2, -1, 0, 1, 2, 3].map((j) => <rect key={j} x={56 + j * 10} y={84 - [3, 11, 25, 34, 25, 11, 3][j + 3]} width="8" height={[3, 11, 25, 34, 25, 11, 3][j + 3]} rx="1" fill={A} fillOpacity=".5" />)}
+    </svg>
+  ),
   optimization: (
     <svg viewBox="0 0 120 90">
       <path d="M10,80 Q60,-20 110,80" fill="none" stroke={C} strokeWidth="3" />
@@ -442,9 +477,9 @@ export function Home() {
         </Link>
       </section>
 
-      {SUBJECTS.map((sub) => (
+      {SUBJECTS.map((sub, k) => (
         <div key={sub.id} id={sub.id} className="mb-6">
-          <h2 data-reveal className="mb-6 border-b border-line pb-2 text-3xl font-extrabold tracking-tight">{sub.label}</h2>
+          <h2 data-reveal data-fade-anchor={k === 0 ? '' : undefined} className="mb-6 border-b border-line pb-2 text-3xl font-extrabold tracking-tight">{sub.label}</h2>
           {LEVELS.filter((l) => l.subject === sub.id).map((l) => (
             <section key={l.id} id={`level-${l.id}`} className="mb-12">
               <h3 data-reveal className="mb-1 text-xl font-semibold">{l.label}</h3>

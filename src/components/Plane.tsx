@@ -54,8 +54,13 @@ export function Plane({
   const svgRef = outerRef ?? ownRef
   const nx = Math.round((xMax - xMin) / xStep)
   const ny = Math.round((yMax - yMin) / yStep)
-  const L = 30, T = 10, R = 12, B = 26
+  // the left margin grows with the scale numbers below, so labels like "$150" are never cut off
+  const L = Math.max(30, 40 * ((nx * box + 42) / 560)), T = 10, R = 12, B = 26
   const W = L + nx * box + R, H = T + ny * box + B
+  // scale numbers: about 13px on screen whatever the grid's size (the SVG is stretched to a ~560px-wide stage), so a
+  // small grid doesn't get giant numbers
+  const k = W / 560
+  const fs = 13 * k
   const X = (x: number) => L + ((x - xMin) / xStep) * box
   const Y = (y: number) => T + ((yMax - y) / yStep) * box
   const fromPx = (px: number, py: number) => ({ x: xMin + ((px - L) / box) * xStep, y: yMax - ((py - T) / box) * yStep })
@@ -86,7 +91,7 @@ export function Plane({
   const api: PlaneApi = { X, Y, fromPx, path, svgRef, xMin, xMax, yMin, yMax }
   const near = (v: number) => Math.abs(v - Math.round(v)) < 1e-9
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="touch-none select-none">
+    <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="graph-svg touch-none select-none">
       <defs>
         <clipPath id={`plane-${xMin}-${xMax}-${yMin}-${yMax}`}>
           <rect x={X(xMin)} y={Y(yMax)} width={nx * box} height={ny * box} />
@@ -98,19 +103,19 @@ export function Plane({
       {Array.from({ length: ny + 1 }, (_, i) => (
         <line key={`h${i}`} x1={X(xMin)} x2={X(xMax)} y1={Y(yMin + i * yStep)} y2={Y(yMin + i * yStep)} stroke="var(--color-line)" strokeWidth={0.7} />
       ))}
-      {yMin <= 0 && yMax >= 0 && <line x1={X(xMin)} x2={X(xMax)} y1={Y(0)} y2={Y(0)} stroke="var(--color-muted)" strokeWidth={1.6} />}
-      {xMin <= 0 && xMax >= 0 && <line x1={X(0)} x2={X(0)} y1={Y(yMax)} y2={Y(yMin)} stroke="var(--color-muted)" strokeWidth={1.6} />}
+      {yMin <= 0 && yMax >= 0 && <line x1={X(xMin)} x2={X(xMax)} y1={Y(0)} y2={Y(0)} stroke="var(--color-muted)" strokeWidth={1.2} />}
+      {xMin <= 0 && xMax >= 0 && <line x1={X(0)} x2={X(0)} y1={Y(yMax)} y2={Y(yMin)} stroke="var(--color-muted)" strokeWidth={1.2} />}
       {Array.from({ length: ny + 1 }, (_, i) => yMin + i * yStep)
         .filter((y) => near(Math.round((y - yMin) / yStep)) && Math.round(y / yStep) % yLabelEvery === 0 && y !== 0)
         .map((y) => (
-          <text key={`yl${i(y)}`} x={(xMin <= 0 && xMax >= 0 ? X(0) : X(xMin)) - 5} y={Y(y) + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+          <text key={`yl${i(y)}`} x={(xMin <= 0 && xMax >= 0 ? X(0) : X(xMin)) - 5 * k} y={Y(y) + fs * 0.35} textAnchor="end" fontSize={fs} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3 * k}>
             {yLabel(round2(y))}
           </text>
         ))}
       {Array.from({ length: nx + 1 }, (_, k) => xMin + k * xStep)
         .filter((x) => Math.round(x / xStep) % xLabelEvery === 0 && Math.abs(x) > 1e-9)
         .map((x) => (
-          <text key={`xl${i(x)}`} x={X(x)} y={(yMin <= 0 && yMax >= 0 ? Y(0) : Y(yMin)) + 15} textAnchor="middle" fontSize={11} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+          <text key={`xl${i(x)}`} x={X(x)} y={(yMin <= 0 && yMax >= 0 ? Y(0) : Y(yMin)) + 4 * k + fs} textAnchor="middle" fontSize={fs} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3 * k}>
             {xLabel(round2(x))}
           </text>
         ))}

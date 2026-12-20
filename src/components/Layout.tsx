@@ -61,6 +61,7 @@ export function Layout() {
   const askedSubject = asked?.subject ?? (askedLevel ? levelInfo(askedLevel).subject : undefined)
   useScrollReveal()
   const lastPath = useRef(pathname)
+  const gliding = useRef(0)
   useEffect(() => {
     // Picking a subject or a grade goes to its section on the home page; any other move starts at the top.
     // Already on the home page: glide there. Coming from another page: jump, since the page just changed anyway.
@@ -69,15 +70,27 @@ export function Layout() {
     const id = askedLevel ? `level-${askedLevel}` : askedSubject
     const section = id && document.getElementById(id)
     const top = section ? section.getBoundingClientRect().top + window.scrollY - 70 : 0
+    // while gliding to a picked section, the switch keeps showing the pick instead of every section passed on the way
+    if (id) gliding.current = Date.now() + 900
     window.scrollTo({ top, behavior: glide ? 'smooth' : 'instant' })
   }, [pathname, key, askedSubject, askedLevel])
 
-  // header shadow once the page moves
+  // header shadow once the page moves; on the home page, also note which subject's section is under the header, so the
+  // Math | Science switch follows the scroll (click Science, scroll back up into Math, and the switch says Math)
   const headerRef = useRef<HTMLElement>(null)
+  const [inView, setInView] = useState<Subject | null>(null) // null: fall back to the subject that was picked
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY
       headerRef.current?.classList.toggle('header-scrolled', y > 4)
+      if (pathname !== '/' || Date.now() < gliding.current) return setInView(null)
+      const line = (headerRef.current?.getBoundingClientRect().bottom ?? 60) + 40
+      let current: Subject = SUBJECTS[0].id // above every section (the title area) counts as the first subject
+      for (const sub of SUBJECTS) {
+        const el = document.getElementById(sub.id)
+        if (el && el.getBoundingClientRect().top <= line) current = sub.id
+      }
+      setInView(current)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -89,7 +102,7 @@ export function Layout() {
   }, [pathname])
   const currentLevel = TOPICS.find((t) => `/${t.slug}` === pathname)?.level
   const onPractice = pathname.startsWith('/practice')
-  const subject: Subject = currentLevel ? levelInfo(currentLevel).subject : (askedSubject ?? 'math')
+  const subject: Subject = currentLevel ? levelInfo(currentLevel).subject : (inView ?? askedSubject ?? 'math')
 
   return (
     <>

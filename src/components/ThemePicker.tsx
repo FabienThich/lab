@@ -3,12 +3,16 @@ import { createPortal } from 'react-dom'
 import { paintFavicon } from '../lib/favicon'
 import { THEMES } from '../lib/themes'
 import { CocoaBackdrop } from './CocoaBackdrop'
+import { GridBackdrop } from './GridBackdrop'
 import { WinterBackdrop } from './WinterBackdrop'
 
 /**
  * Colour theme switcher: a dropdown to jump to a theme, and a button that steps to the next one.
- * Nothing is saved, so every visit starts on Slate.
+ * Nothing is saved, so every visit starts on Paper (the first theme; index.html sets it before React loads).
  */
+/** holiday themes keep their own decorations; every other theme gets the drifting graph paper */
+const HOLIDAY = new Set(['winter', 'cocoa'])
+
 export function ThemePicker() {
   const [i, setI] = useState(0)
 
@@ -24,6 +28,7 @@ export function ThemePicker() {
       {/* portal: the header's blur would otherwise trap a fixed layer inside the header */}
       {THEMES[i].id === 'winter' && createPortal(<WinterBackdrop />, document.body)}
       {THEMES[i].id === 'cocoa' && createPortal(<CocoaBackdrop />, document.body)}
+      {!HOLIDAY.has(THEMES[i].id) && createPortal(<GridBackdrop />, document.body)}
       <label className="sr-only" htmlFor="theme-select">Colour theme</label>
       <select
         id="theme-select"

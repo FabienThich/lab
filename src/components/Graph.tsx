@@ -62,7 +62,7 @@ export function Graph({
   const axisX = xMin <= 0 && xMax >= 0 ? X(0) : X(xMin)
 
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`}>
+    <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="graph-svg">
       <clipPath id={id}>
         <rect x={pad.l} y={pad.t} width={W} height={H} />
       </clipPath>
@@ -86,8 +86,8 @@ export function Graph({
           )}
         </g>
       ))}
-      <line x1={pad.l} y1={axisY} x2={pad.l + W} y2={axisY} stroke="var(--color-muted)" strokeWidth={1.5} />
-      <line x1={axisX} y1={pad.t} x2={axisX} y2={pad.t + H} stroke="var(--color-muted)" strokeWidth={1.5} />
+      <line x1={pad.l} y1={axisY} x2={pad.l + W} y2={axisY} stroke="var(--color-muted)" strokeWidth={1.2} />
+      <line x1={axisX} y1={pad.t} x2={axisX} y2={pad.t + H} stroke="var(--color-muted)" strokeWidth={1.2} />
       {xLabel && (
         <text x={pad.l + W} y={height - 4} textAnchor="end" fontSize={12} fill="var(--color-muted)">
           {xLabel}

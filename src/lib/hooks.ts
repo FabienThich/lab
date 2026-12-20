@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { clamp, ease, type Pt } from './math'
 
 /** Convert a pointer event's screen position into the SVG's own coordinates. */
-export function toSvgPoint(svg: SVGSVGElement, e: { clientX: number; clientY: number }): Pt {
+function toSvgPoint(svg: SVGSVGElement, e: { clientX: number; clientY: number }): Pt {
   const p = svg.createSVGPoint()
   p.x = e.clientX
   p.y = e.clientY

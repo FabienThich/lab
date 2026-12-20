@@ -358,3 +358,27 @@ html[data-theme="cocoa"] {  /* Cozy Cocoa */
   .cocoa-steam, .cocoa-marsh { animation: none; }
   .cocoa-steam { opacity: 0.4; }
 }
+/* graphs: line widths are screen pixels, so a small grid stretched to fill its card doesn't get fat lines that drown
+   out the scale numbers (text keeps its own halo width) */
+.graph-svg :where(line, path, polyline, polygon, circle, rect, ellipse) { vector-effect: non-scaling-stroke; }
+@keyframes grid-drift {
+  to { background-position: 40px 40px; }
+}
+/* faint graph paper in the accent colour; the sheet slides one box diagonally every 30 s, so the loop is seamless */
+.grid-paper {
+  background-image:
+    linear-gradient(var(--color-accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-accent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.09;
+  animation: grid-drift 30s linear infinite;
+}
+/* the grid fades out over 140px above --fade-end (set by GridBackdrop from the Math heading) */
+.grid-backdrop {
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--fade-end, 240px) - 140px), #000 var(--fade-end, 240px));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--fade-end, 240px) - 140px), #000 var(--fade-end, 240px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-paper { animation: none; }
+}
+
