@@ -38,49 +38,49 @@ export function SolutionCircle({ lines, sols, rad, play }: { lines: ValueLine[];
           const o = (i - 5) * (R / 4)
           return (
             <g key={i}>
-              <line x1={cx + o} x2={cx + o} y1={cy - 125} y2={cy + 125} stroke="var(--color-line)" strokeWidth={0.6} />
-              <line x1={cx - 125} x2={cx + 125} y1={cy + o} y2={cy + o} stroke="var(--color-line)" strokeWidth={0.6} />
+              <line x1={cx + o} x2={cx + o} y1={cy - 125} y2={cy + 125} stroke="var(--color-line)" strokeWidth={0.5} />
+              <line x1={cx - 125} x2={cx + 125} y1={cy + o} y2={cy + o} stroke="var(--color-line)" strokeWidth={0.5} />
             </g>
           )
         })}
-        <line x1={cx - 125} y1={cy} x2={cx + 125} y2={cy} stroke="var(--color-muted)" strokeWidth={1.4} />
-        <line x1={cx} y1={cy - 125} x2={cx} y2={cy + 125} stroke="var(--color-muted)" strokeWidth={1.4} />
+        <line x1={cx - 125} y1={cy} x2={cx + 125} y2={cy} stroke="var(--color-muted)" strokeWidth={1} />
+        <line x1={cx} y1={cy - 125} x2={cx} y2={cy + 125} stroke="var(--color-muted)" strokeWidth={1} />
         {[-1, -0.5, 0.5, 1].map((v) => (
-          <g key={v} fontSize={10} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+          <g key={v} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3} fontSize={8.5}>
             <text x={cx + v * R} y={cy + 13} textAnchor="middle">{v < 0 ? `−${-v}` : v}</text>
             <text x={cx - 4} y={cy - v * R + 3.5} textAnchor="end">{v < 0 ? `−${-v}` : v}</text>
           </g>
         ))}
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--color-muted)" strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--color-muted)" strokeWidth={1.5} />
         {play && lines.map((l, i) => {
           if (l.fn === 'tan') {
             const t = Math.atan(l.v)
             const dx = Math.cos(t) * 130, dy = Math.sin(t) * 130
             return (
               <g key={i}>
-                <line x1={cx - dx} y1={cy + dy} x2={cx + dx} y2={cy - dy} stroke="var(--color-side-b)" strokeWidth={2} strokeDasharray="6 4" />
-                <text x={cx + dx * 0.8 + 6} y={cy - dy * 0.8 - 6} fontSize={11} fill="var(--color-side-b)">tan = {label(l.v)}</text>
+                <line x1={cx - dx} y1={cy + dy} x2={cx + dx} y2={cy - dy} stroke="var(--color-side-b)" strokeWidth={1.4} strokeDasharray="5 4" />
+                <text x={cx + dx * 0.8 + 6} y={cy - dy * 0.8 - 6} fontSize={10} fill="var(--color-side-b)">tan = {label(l.v)}</text>
               </g>
             )
           }
           if (Math.abs(l.v) > 1)
             return (
-              <text key={i} x={140} y={290 - i * 13} textAnchor="middle" fontSize={11} fill="var(--color-side-b)">
+              <text key={i} x={140} y={290 - i * 13} textAnchor="middle" fontSize={10} fill="var(--color-side-b)">
                 {l.fn} = {label(l.v)} is impossible: no point on the circle
               </text>
             )
           const v = l.v
           return l.fn === 'sin' ? (
             <g key={i}>
-              <line x1={14} y1={cy - v * R} x2={266} y2={cy - v * R} stroke="var(--color-side-b)" strokeWidth={2} strokeDasharray="6 4" />
-              <text x={266} y={cy - v * R - 5} textAnchor="end" fontSize={11} fill="var(--color-side-b)">
+              <line x1={14} y1={cy - v * R} x2={266} y2={cy - v * R} stroke="var(--color-side-b)" strokeWidth={1.4} strokeDasharray="5 4" />
+              <text x={266} y={cy - v * R - 5} textAnchor="end" fontSize={10} fill="var(--color-side-b)">
                 sin = {label(l.v)}
               </text>
             </g>
           ) : (
             <g key={i}>
-              <line x1={cx + v * R} y1={14} x2={cx + v * R} y2={266} stroke="var(--color-side-b)" strokeWidth={2} strokeDasharray="6 4" />
-              <text x={cx + v * R + 4} y={24 + i * 16} fontSize={11} fill="var(--color-side-b)">
+              <line x1={cx + v * R} y1={14} x2={cx + v * R} y2={266} stroke="var(--color-side-b)" strokeWidth={1.4} strokeDasharray="5 4" />
+              <text x={cx + v * R + 4} y={24 + i * 16} fontSize={10} fill="var(--color-side-b)">
                 cos = {label(l.v)}
               </text>
             </g>
@@ -88,8 +88,8 @@ export function SolutionCircle({ lines, sols, rad, play }: { lines: ValueLine[];
         })}
         {play && (
           <>
-            <path d={arc} fill="none" stroke="var(--color-hi)" strokeWidth={2} />
-            <line x1={cx} y1={cy} x2={tip.x} y2={tip.y} stroke="var(--color-hi)" strokeWidth={3} strokeLinecap="round" />
+            <path d={arc} fill="none" stroke="var(--color-hi)" strokeWidth={1.5} />
+            <line x1={cx} y1={cy} x2={tip.x} y2={tip.y} stroke="var(--color-hi)" strokeWidth={1.8} strokeLinecap="round" />
           </>
         )}
         {sols
@@ -99,7 +99,7 @@ export function SolutionCircle({ lines, sols, rad, play }: { lines: ValueLine[];
             const lp = P(s, R + 22)
             return (
               <g key={s}>
-                <circle cx={p.x} cy={p.y} r={7} fill="var(--color-side-c)" stroke="var(--color-page)" strokeWidth={2} className="anim-pop" />
+                <circle cx={p.x} cy={p.y} r={4.5} fill="var(--color-side-c)" stroke="var(--color-page)" strokeWidth={1.5} className="anim-pop" />
                 {!rad && s < 360 && (
                   <text x={lp.x} y={lp.y + 4} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--color-side-c)">
                     {s}°

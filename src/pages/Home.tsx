@@ -13,9 +13,10 @@ const THUMBS: Record<string, ReactNode> = {
     <svg viewBox="0 0 120 90">
       <text x="10" y="30" fontSize="16" fontWeight="700" fill={B}>2</text>
       <line x1="26" y1="12" x2="26" y2="70" stroke={INK} strokeWidth="2" />
-      <line x1="26" y1="52" x2="112" y2="52" stroke={INK} strokeWidth="2" />
-      {['1', '−2', '−5', '6'].map((t, i) => <text key={i} x={38 + i * 20} y="30" fontSize="13" fill={INK}>{t}</text>)}
-      {['1', '0', '−5', '−4'].map((t, i) => <text key={i} x={38 + i * 20} y="70" fontSize="13" fontWeight="700" fill={i === 3 ? HI : A}>{t}</text>)}
+      <line x1="26" y1="52" x2="116" y2="52" stroke={INK} strokeWidth="2" />
+      {['1', '−2', '−5', '6'].map((t, i) => <text key={i} x={40 + i * 24} y="28" textAnchor="end" fontSize="12" fill={INK}>{t}</text>)}
+      {['', '2', '0', '−10'].map((t, i) => <text key={i} x={40 + i * 24} y="46" textAnchor="end" fontSize="12" fill="var(--color-muted)">{t}</text>)}
+      {['1', '0', '−5', '−4'].map((t, i) => <text key={i} x={40 + i * 24} y="70" textAnchor="end" fontSize="12" fontWeight="700" fill={i === 3 ? HI : A}>{t}</text>)}
     </svg>
   ),
   polynomials: (
@@ -25,6 +26,51 @@ const THUMBS: Record<string, ReactNode> = {
       <circle cx="42" cy="50" r="4" fill={B} />
       <circle cx="72" cy="50" r="4" fill={B} />
       <circle cx="100" cy="50" r="4" fill={B} />
+    </svg>
+  ),
+  limits: (
+    <svg viewBox="0 0 120 90">
+      <line x1="10" y1="78" x2="110" y2="18" stroke={C} strokeWidth="3" /><circle cx="60" cy="48" r="6" fill="var(--color-page)" stroke={HI} strokeWidth="3" /><circle cx="38" cy="61" r="4" fill={A} /><circle cx="82" cy="35" r="4" fill={B} />
+    </svg>
+  ),
+  'rational-functions': (
+    <svg viewBox="0 0 120 90">
+      <line x1="74" y1="6" x2="74" y2="84" stroke={HI} strokeWidth="2" strokeDasharray="5 4" /><line x1="6" y1="30" x2="114" y2="30" stroke={A} strokeWidth="2" strokeDasharray="5 4" /><path d="M8,40 Q50,44 68,84" fill="none" stroke={C} strokeWidth="3" /><path d="M80,6 Q86,26 112,28" fill="none" stroke={C} strokeWidth="3" />
+    </svg>
+  ),
+  radians: (
+    <svg viewBox="0 0 120 90">
+      <circle cx="60" cy="48" r="34" fill="none" stroke="var(--color-line)" strokeWidth="2" /><path d="M94,48 A34,34 0 0 0 78,19" fill="none" stroke={B} strokeWidth="5" /><line x1="60" y1="48" x2="94" y2="48" stroke={A} strokeWidth="3" /><line x1="60" y1="48" x2="78" y2="19" stroke={A} strokeWidth="3" />
+    </svg>
+  ),
+  'compound-angles': (
+    <svg viewBox="0 0 120 90">
+      <circle cx="60" cy="46" r="36" fill="none" stroke="var(--color-line)" strokeWidth="2" />
+      <path d="M93.8,33.7 A36,36 0 0 0 47.7,12.2" fill="none" stroke={C} strokeWidth="4" strokeLinecap="round" />
+      <line x1="60" y1="46" x2="47.7" y2="12.2" stroke={A} strokeWidth="2.5" />
+      <line x1="60" y1="46" x2="93.8" y2="33.7" stroke={B} strokeWidth="2.5" />
+      <path d="M72.2,41.6 A13,13 0 0 0 55.6,33.8" fill="none" stroke={C} strokeWidth="2" />
+      <line x1="47.7" y1="12.2" x2="93.8" y2="33.7" stroke={HI} strokeWidth="2.5" />
+      <circle cx="47.7" cy="12.2" r="3.5" fill={A} />
+      <circle cx="93.8" cy="33.7" r="3.5" fill={B} />
+    </svg>
+  ),
+  logarithms: (
+    <svg viewBox="0 0 120 90">
+      <line x1="8" y1="70" x2="112" y2="70" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="34" y1="4" x2="34" y2="88" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="5.2" y1="98.8" x2="97.6" y2="6.4" stroke={HI} strokeWidth="2" strokeDasharray="5 4" />
+      <polyline points="5.2,67.7 5.8,67.6 6.4,67.6 7.0,67.5 7.6,67.4 8.2,67.3 8.8,67.2 9.4,67.1 10.0,67.0 10.6,66.9 11.2,66.8 11.8,66.7 12.4,66.6 13.0,66.4 13.6,66.3 14.2,66.2 14.8,66.0 15.4,65.9 16.0,65.8 16.6,65.6 17.2,65.5 17.8,65.3 18.4,65.1 19.0,65.0 19.6,64.8 20.2,64.6 20.8,64.4 21.4,64.2 22.0,64.0 22.6,63.8 23.2,63.6 23.8,63.3 24.4,63.1 25.0,62.9 25.6,62.6 26.2,62.4 26.8,62.1 27.4,61.8 28.0,61.5 28.6,61.2 29.2,60.9 29.8,60.6 30.4,60.3 31.0,59.9 31.6,59.6 32.2,59.2 32.8,58.8 33.4,58.4 34.0,58.0 34.6,57.6 35.2,57.1 35.8,56.7 36.4,56.2 37.0,55.7 37.6,55.2 38.2,54.7 38.8,54.2 39.4,53.6 40.0,53.0 40.6,52.4 41.2,51.8 41.8,51.2 42.4,50.5 43.0,49.8 43.6,49.1 44.2,48.4 44.8,47.6 45.4,46.8 46.0,46.0 46.6,45.2 47.2,44.3 47.8,43.4 48.4,42.4 49.0,41.5 49.6,40.5 50.2,39.4 50.8,38.3 51.4,37.2 52.0,36.1 52.6,34.9 53.2,33.6 53.8,32.3 54.4,31.0 55.0,29.6 55.6,28.2 56.2,26.7 56.8,25.2 57.4,23.6 58.0,22.0 58.6,20.3 59.2,18.6 59.8,16.7 60.4,14.9 61.0,12.9 61.6,10.9 62.2,8.8 62.8,6.7" fill="none" stroke={A} strokeWidth="3" />
+      <polyline points="36.3,98.8 36.4,98.2 36.4,97.6 36.5,97.0 36.6,96.4 36.7,95.8 36.8,95.2 36.9,94.6 37.0,94.0 37.1,93.4 37.2,92.8 37.3,92.2 37.4,91.6 37.6,91.0 37.7,90.4 37.8,89.8 38.0,89.2 38.1,88.6 38.2,88.0 38.4,87.4 38.5,86.8 38.7,86.2 38.9,85.6 39.0,85.0 39.2,84.4 39.4,83.8 39.6,83.2 39.8,82.6 40.0,82.0 40.2,81.4 40.4,80.8 40.7,80.2 40.9,79.6 41.1,79.0 41.4,78.4 41.6,77.8 41.9,77.2 42.2,76.6 42.5,76.0 42.8,75.4 43.1,74.8 43.4,74.2 43.7,73.6 44.1,73.0 44.4,72.4 44.8,71.8 45.2,71.2 45.6,70.6 46.0,70.0 46.4,69.4 46.9,68.8 47.3,68.2 47.8,67.6 48.3,67.0 48.8,66.4 49.3,65.8 49.8,65.2 50.4,64.6 51.0,64.0 51.6,63.4 52.2,62.8 52.8,62.2 53.5,61.6 54.2,61.0 54.9,60.4 55.6,59.8 56.4,59.2 57.2,58.6 58.0,58.0 58.8,57.4 59.7,56.8 60.6,56.2 61.6,55.6 62.5,55.0 63.5,54.4 64.6,53.8 65.7,53.2 66.8,52.6 67.9,52.0 69.1,51.4 70.4,50.8 71.7,50.2 73.0,49.6 74.4,49.0 75.8,48.4 77.3,47.8 78.8,47.2 80.4,46.6 82.0,46.0 83.7,45.4 85.4,44.8 87.3,44.2 89.1,43.6 91.1,43.0 93.1,42.4 95.2,41.8 97.3,41.2" fill="none" stroke={C} strokeWidth="3" />
+    </svg>
+  ),
+  'rates-of-change': (
+    <svg viewBox="0 0 120 90">
+      <polyline points="12.0,84.0 12.9,84.0 13.8,84.0 14.7,83.9 15.6,83.9 16.5,83.8 17.4,83.8 18.3,83.7 19.2,83.6 20.1,83.5 21.0,83.4 21.9,83.2 22.8,83.1 23.7,82.9 24.6,82.8 25.5,82.6 26.4,82.4 27.3,82.2 28.2,82.0 29.1,81.7 30.0,81.5 30.9,81.2 31.8,81.0 32.7,80.7 33.6,80.4 34.5,80.1 35.4,79.8 36.3,79.4 37.2,79.1 38.1,78.7 39.0,78.4 39.9,78.0 40.8,77.6 41.7,77.2 42.6,76.8 43.5,76.3 44.4,75.9 45.3,75.4 46.2,75.0 47.1,74.5 48.0,74.0 48.9,73.5 49.8,73.0 50.7,72.4 51.6,71.9 52.5,71.3 53.4,70.8 54.3,70.2 55.2,69.6 56.1,69.0 57.0,68.4 57.9,67.7 58.8,67.1 59.7,66.4 60.6,65.8 61.5,65.1 62.4,64.4 63.3,63.7 64.2,63.0 65.1,62.2 66.0,61.5 66.9,60.7 67.8,60.0 68.7,59.2 69.6,58.4 70.5,57.6 71.4,56.8 72.3,55.9 73.2,55.1 74.1,54.2 75.0,53.4 75.9,52.5 76.8,51.6 77.7,50.7 78.6,49.8 79.5,48.8 80.4,47.9 81.3,46.9 82.2,46.0 83.1,45.0 84.0,44.0 84.9,43.0 85.8,42.0 86.7,40.9 87.6,39.9 88.5,38.8 89.4,37.8 90.3,36.7 91.2,35.6 92.1,34.5 93.0,33.4 93.9,32.2 94.8,31.1 95.7,29.9 96.6,28.8 97.5,27.6 98.4,26.4 99.3,25.2 100.2,24.0 101.1,22.7 102.0,21.5 102.9,20.2 103.8,19.0 104.7,17.7 105.6,16.4 106.5,15.1 107.4,13.8 108.3,12.4 109.2,11.1 110.1,9.7 111.0,8.4" fill="none" stroke={INK} strokeWidth="2.5" />
+      <line x1="22.8" y1="88.0" x2="105.6" y2="42.0" stroke={C} strokeWidth="2" strokeDasharray="5 4" />
+      <line x1="30.0" y1="90.2" x2="105.6" y2="22.0" stroke={HI} strokeWidth="2.5" />
+      <circle cx="48.0" cy="74.0" r="4" fill={INK} />
+      <circle cx="93.0" cy="33.4" r="4" fill={HI} />
     </svg>
   ),
   optimization: (
@@ -76,21 +122,52 @@ const THUMBS: Record<string, ReactNode> = {
   ),
   'arithmetic-series': (
     <svg viewBox="0 0 120 90">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <g key={i}>
-          <rect x={20 + i * 16} y={80 - (2 + i) * 9} width="14" height={(2 + i) * 9} fill={A} />
-          <rect x={20 + i * 16} y={80 - 8 * 9} width="14" height={(6 - i) * 9} fill={B} />
-        </g>
-      ))}
+      <text x="60" y="17" textAnchor="middle" fontSize="12" fontWeight="700" fill={A}>1 + 2 + 3 + 4 + 5</text>
+      <circle cx="28" cy="30" r="5.2" fill={A} />
+      <circle cx="41" cy="30" r="5.2" fill={B} />
+      <circle cx="54" cy="30" r="5.2" fill={B} />
+      <circle cx="67" cy="30" r="5.2" fill={B} />
+      <circle cx="80" cy="30" r="5.2" fill={B} />
+      <circle cx="93" cy="30" r="5.2" fill={B} />
+      <circle cx="28" cy="43" r="5.2" fill={A} />
+      <circle cx="41" cy="43" r="5.2" fill={A} />
+      <circle cx="54" cy="43" r="5.2" fill={B} />
+      <circle cx="67" cy="43" r="5.2" fill={B} />
+      <circle cx="80" cy="43" r="5.2" fill={B} />
+      <circle cx="93" cy="43" r="5.2" fill={B} />
+      <circle cx="28" cy="56" r="5.2" fill={A} />
+      <circle cx="41" cy="56" r="5.2" fill={A} />
+      <circle cx="54" cy="56" r="5.2" fill={A} />
+      <circle cx="67" cy="56" r="5.2" fill={B} />
+      <circle cx="80" cy="56" r="5.2" fill={B} />
+      <circle cx="93" cy="56" r="5.2" fill={B} />
+      <circle cx="28" cy="69" r="5.2" fill={A} />
+      <circle cx="41" cy="69" r="5.2" fill={A} />
+      <circle cx="54" cy="69" r="5.2" fill={A} />
+      <circle cx="67" cy="69" r="5.2" fill={A} />
+      <circle cx="80" cy="69" r="5.2" fill={B} />
+      <circle cx="93" cy="69" r="5.2" fill={B} />
+      <circle cx="28" cy="82" r="5.2" fill={A} />
+      <circle cx="41" cy="82" r="5.2" fill={A} />
+      <circle cx="54" cy="82" r="5.2" fill={A} />
+      <circle cx="67" cy="82" r="5.2" fill={A} />
+      <circle cx="80" cy="82" r="5.2" fill={A} />
+      <circle cx="93" cy="82" r="5.2" fill={B} />
     </svg>
   ),
   'geometric-series': (
     <svg viewBox="0 0 120 90">
-      <rect x="20" y="5" width="40" height="80" fill={A} />
-      <rect x="60" y="5" width="40" height="40" fill={B} />
-      <rect x="60" y="45" width="20" height="40" fill={C} />
-      <rect x="80" y="45" width="20" height="20" fill={HI} />
-      <rect x="80" y="65" width="10" height="20" fill={A} opacity=".7" />
+      <line x1="8" y1="68" x2="112" y2="68" stroke={INK} strokeWidth="2.5" />
+      <line x1="8" y1="62" x2="8" y2="74" stroke={INK} strokeWidth="2.5" />
+      <line x1="112" y1="62" x2="112" y2="74" stroke={INK} strokeWidth="2.5" />
+      <path d="M8.0,68 Q34.0,13.0 60.0,68" fill="none" stroke={A} strokeWidth="4" strokeLinecap="round" />
+      <path d="M60.0,68 Q73.0,40.5 86.0,68" fill="none" stroke={B} strokeWidth="4" strokeLinecap="round" />
+      <path d="M86.0,68 Q92.5,54.2 99.0,68" fill="none" stroke={C} strokeWidth="4" strokeLinecap="round" />
+      <path d="M99.0,68 Q102.2,61.1 105.5,68" fill="none" stroke={HI} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M105.5,68 Q107.1,64.0 108.8,68" fill="none" stroke={A} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M108.8,68 Q109.6,64.0 110.4,68" fill="none" stroke={B} strokeWidth="2.5" strokeLinecap="round" />
+      <text x="8" y="86" textAnchor="middle" fontSize="12" fontWeight="700" fill={INK}>0</text>
+      <text x="112" y="86" textAnchor="middle" fontSize="12" fontWeight="700" fill={INK}>1</text>
     </svg>
   ),
   'compound-interest': (
@@ -108,10 +185,19 @@ const THUMBS: Record<string, ReactNode> = {
   ),
   annuities: (
     <svg viewBox="0 0 120 90">
-      <line x1="10" y1="80" x2="110" y2="80" stroke={INK} strokeWidth="2" />
-      {[0, 1, 2, 3, 4].map((i) => (
-        <rect key={i} x={14 + i * 20} y={80 - 14 * 1.25 ** (4 - i) - 8} width="14" height={14 * 1.25 ** (4 - i) + 8} fill={i % 2 ? B : A} />
-      ))}
+      <line x1="6" y1="78" x2="114" y2="78" stroke={INK} strokeWidth="2" />
+      <rect x="7" y="67" width="10" height="11" rx="1.5" fill={B} />
+      <path d="M12,65 Q56,43 96,68.0" fill="none" stroke={C} strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <rect x="27" y="67" width="10" height="11" rx="1.5" fill={B} />
+      <path d="M32,65 Q66,41 96,49.8" fill="none" stroke={C} strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <rect x="47" y="67" width="10" height="11" rx="1.5" fill={B} />
+      <path d="M52,65 Q76,39 96,34.9" fill="none" stroke={C} strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <rect x="67" y="67" width="10" height="11" rx="1.5" fill={B} />
+      <path d="M72,65 Q86,37 96,22.7" fill="none" stroke={C} strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <rect x="96" y="58.0" width="16" height="20.0" fill={C} fillOpacity="0.55" stroke="var(--color-panel)" strokeWidth="1" />
+      <rect x="96" y="41.7" width="16" height="16.4" fill={C} fillOpacity="0.85" stroke="var(--color-panel)" strokeWidth="1" />
+      <rect x="96" y="28.2" width="16" height="13.4" fill={C} fillOpacity="0.55" stroke="var(--color-panel)" strokeWidth="1" />
+      <rect x="96" y="17.2" width="16" height="11.0" fill={C} fillOpacity="0.85" stroke="var(--color-panel)" strokeWidth="1" />
     </svg>
   ),
   'pascals-triangle': (
@@ -127,25 +213,56 @@ const THUMBS: Record<string, ReactNode> = {
   ),
   'unit-circle': (
     <svg viewBox="0 0 130 90">
-      <circle cx="35" cy="45" r="28" fill="none" stroke={INK} strokeWidth="2" />
-      <line x1="35" y1="45" x2="55" y2="25" stroke={C} strokeWidth="2.5" />
-      <line x1="55" y1="25" x2="55" y2="45" stroke={B} strokeWidth="2.5" />
-      <path d="M68,45 C78,10 88,10 98,45 S118,80 128,45" fill="none" stroke={B} strokeWidth="3" />
+      <line x1="2" y1="45" x2="128" y2="45" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="32" y1="11" x2="32" y2="79" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="68" y1="11" x2="68" y2="79" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="65" y1="19" x2="71" y2="19" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="65" y1="71" x2="71" y2="71" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="82.5" y1="42" x2="82.5" y2="48" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="97.0" y1="42" x2="97.0" y2="48" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="111.5" y1="42" x2="111.5" y2="48" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <circle cx="32" cy="45" r="26" fill="none" stroke={INK} strokeWidth="2" />
+      <polyline points="68.0,45.0 68.5,43.6 69.0,42.2 69.5,40.8 70.0,39.4 70.5,38.0 71.0,36.7 71.5,35.4 72.0,34.1 72.5,32.8 73.0,31.6 73.5,30.4 74.0,29.3 74.5,28.2 75.0,27.1 75.5,26.1 76.0,25.2 76.5,24.3 77.0,23.5 77.5,22.7 78.0,22.0 78.5,21.4 79.0,20.8 79.5,20.4 80.0,19.9 80.5,19.6 81.0,19.3 81.5,19.2 82.0,19.0 82.5,19.0 83.0,19.0 83.5,19.2 84.0,19.3 84.5,19.6 85.0,19.9 85.5,20.4 86.0,20.8 86.5,21.4 87.0,22.0 87.5,22.7 88.0,23.5 88.5,24.3 89.0,25.2 89.5,26.1 90.0,27.1 90.5,28.2 91.0,29.3 91.5,30.4 92.0,31.6 92.5,32.8 93.0,34.1 93.5,35.4 94.0,36.7 94.5,38.0 95.0,39.4 95.5,40.8 96.0,42.2 96.5,43.6 97.0,45.0 97.5,46.4 98.0,47.8 98.5,49.2 99.0,50.6 99.5,52.0 100.0,53.3 100.5,54.6 101.0,55.9 101.5,57.2 102.0,58.4 102.5,59.6 103.0,60.7 103.5,61.8 104.0,62.9 104.5,63.9 105.0,64.8 105.5,65.7 106.0,66.5 106.5,67.3 107.0,68.0 107.5,68.6 108.0,69.2 108.5,69.6 109.0,70.1 109.5,70.4 110.0,70.7 110.5,70.8 111.0,71.0 111.5,71.0 112.0,71.0 112.5,70.8 113.0,70.7 113.5,70.4 114.0,70.1 114.5,69.6 115.0,69.2 115.5,68.6 116.0,68.0 116.5,67.3 117.0,66.5 117.5,65.7 118.0,64.8 118.5,63.9 119.0,62.9 119.5,61.8 120.0,60.7 120.5,59.6 121.0,58.4 121.5,57.2 122.0,55.9 122.5,54.6 123.0,53.3 123.5,52.0 124.0,50.6 124.5,49.2 125.0,47.8 125.5,46.4 126.0,45.0" fill="none" stroke={B} strokeWidth="2.5" />
+      <line x1="48.7" y1="25.1" x2="76.1" y2="25.1" stroke={HI} strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <line x1="32" y1="45" x2="48.7" y2="25.1" stroke={C} strokeWidth="2.5" />
+      <line x1="48.7" y1="25.1" x2="48.7" y2="45" stroke={B} strokeWidth="2.5" />
+      <line x1="76.1" y1="25.1" x2="76.1" y2="45" stroke={B} strokeWidth="2.5" />
+      <circle cx="48.7" cy="25.1" r="3.5" fill={HI} />
+      <circle cx="76.1" cy="25.1" r="3.5" fill={HI} />
     </svg>
   ),
   'sine-cosine-law': (
     <svg viewBox="0 0 120 90">
       <polygon points="10,80 110,80 75,15" fill="none" stroke={INK} strokeWidth="2.5" />
       <line x1="75" y1="15" x2="75" y2="80" stroke={HI} strokeWidth="2" strokeDasharray="4 3" />
-      <text x="40" y="45" fontSize="13" fontWeight="700" fill={A}>b</text>
+      <text x="33" y="41" textAnchor="end" fontSize="13" fontWeight="700" fill={A}>b</text>
       <text x="97" y="45" fontSize="13" fontWeight="700" fill={B}>a</text>
     </svg>
   ),
   sinusoidal: (
     <svg viewBox="0 0 130 90">
-      <circle cx="30" cy="45" r="25" fill="none" stroke={INK} strokeWidth="2" />
-      <circle cx="47.7" cy="27.3" r="5" fill={HI} />
-      <path d="M62,45 C72,15 82,15 92,45 S112,75 122,45" fill="none" stroke={A} strokeWidth="3" />
+      <line x1="2" y1="82" x2="128" y2="82" stroke={INK} strokeWidth="2" />
+      <line x1="68" y1="82" x2="68" y2="8" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="68" y1="40" x2="126" y2="40" stroke="var(--color-muted)" strokeWidth="1.2" strokeDasharray="3 3" />
+      <line x1="65" y1="15" x2="71" y2="15" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="65" y1="40" x2="71" y2="40" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="65" y1="65" x2="71" y2="65" stroke="var(--color-muted)" strokeWidth="1.2" />
+      <line x1="30" y1="40" x2="18" y2="82" stroke={INK} strokeWidth="2" />
+      <line x1="30" y1="40" x2="42" y2="82" stroke={INK} strokeWidth="2" />
+      <line x1="30" y1="40" x2="55.0" y2="40.0" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="47.7" y2="57.7" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="30.0" y2="65.0" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="12.3" y2="57.7" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="5.0" y2="40.0" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="12.3" y2="22.3" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="30.0" y2="15.0" stroke="var(--color-muted)" strokeWidth="1" />
+      <line x1="30" y1="40" x2="47.7" y2="22.3" stroke="var(--color-muted)" strokeWidth="1" />
+      <circle cx="30" cy="40" r="25" fill="none" stroke={INK} strokeWidth="2" />
+      <polyline points="68.0,65.0 68.5,65.0 69.0,64.8 69.5,64.6 70.0,64.4 70.5,64.0 71.0,63.6 71.5,63.1 72.0,62.5 72.5,61.9 73.0,61.2 73.5,60.4 74.0,59.5 74.5,58.6 75.0,57.7 75.5,56.7 76.0,55.6 76.5,54.5 77.0,53.3 77.5,52.1 78.0,50.8 78.5,49.6 79.0,48.3 79.5,46.9 80.0,45.6 80.5,44.2 81.0,42.8 81.5,41.4 82.0,40.0 82.5,38.6 83.0,37.2 83.5,35.8 84.0,34.4 84.5,33.1 85.0,31.7 85.5,30.4 86.0,29.2 86.5,27.9 87.0,26.7 87.5,25.5 88.0,24.4 88.5,23.3 89.0,22.3 89.5,21.4 90.0,20.5 90.5,19.6 91.0,18.8 91.5,18.1 92.0,17.5 92.5,16.9 93.0,16.4 93.5,16.0 94.0,15.6 94.5,15.4 95.0,15.2 95.5,15.0 96.0,15.0 96.5,15.0 97.0,15.2 97.5,15.4 98.0,15.6 98.5,16.0 99.0,16.4 99.5,16.9 100.0,17.5 100.5,18.1 101.0,18.8 101.5,19.6 102.0,20.5 102.5,21.4 103.0,22.3 103.5,23.3 104.0,24.4 104.5,25.5 105.0,26.7 105.5,27.9 106.0,29.2 106.5,30.4 107.0,31.7 107.5,33.1 108.0,34.4 108.5,35.8 109.0,37.2 109.5,38.6 110.0,40.0 110.5,41.4 111.0,42.8 111.5,44.2 112.0,45.6 112.5,46.9 113.0,48.3 113.5,49.6 114.0,50.8 114.5,52.1 115.0,53.3 115.5,54.5 116.0,55.6 116.5,56.7 117.0,57.7 117.5,58.6 118.0,59.5 118.5,60.4 119.0,61.2 119.5,61.9 120.0,62.5 120.5,63.1 121.0,63.6 121.5,64.0 122.0,64.4 122.5,64.6 123.0,64.8 123.5,65.0 124.0,65.0 124.5,65.0 125.0,64.8 125.5,64.6 126.0,64.4" fill="none" stroke={A} strokeWidth="2.5" />
+      <line x1="51.7" y1="27.5" x2="86.7" y2="27.5" stroke={HI} strokeWidth="1.3" strokeDasharray="3 2.5" />
+      <line x1="86.7" y1="27.5" x2="86.7" y2="82" stroke={B} strokeWidth="2.5" />
+      <circle cx="51.7" cy="27.5" r="4" fill={HI} />
+      <circle cx="86.7" cy="27.5" r="3.5" fill={HI} />
     </svg>
   ),
   pythagoras: (
@@ -158,10 +275,10 @@ const THUMBS: Record<string, ReactNode> = {
   ),
   'angle-sum': (
     <svg viewBox="0 0 120 90">
-      <polygon points="10,80 110,80 45,12" fill="none" stroke={INK} strokeWidth="2" />
-      <path d="M10,80 L28,80 A18,18 0 0 0 23.5,67 Z" fill={A} />
-      <path d="M110,80 L92,80 A18,18 0 0 1 97,67.5 Z" fill={B} />
-      <path d="M45,12 L39,28 A17,17 0 0 0 55,26 Z" fill={C} />
+      <path d="M10,80 L28.0,80.0 A18,18 0 0 0 18.2,64.0 Z" fill={A} />
+      <path d="M110,80 L97.6,67.0 A18,18 0 0 0 92.0,80.0 Z" fill={B} />
+      <path d="M45,12 L37.7,26.2 A16,16 0 0 0 56.1,23.6 Z" fill={C} />
+      <polygon points="10,80 110,80 45,12" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
     </svg>
   ),
   slope: (
@@ -312,7 +429,7 @@ export function Home() {
           See <em className="text-accent">why</em> it works.
         </h1>
         <p className="mx-auto max-w-xl text-lg text-muted">
-          Math and physics you can touch. Drag, slide and play with every idea. Each formula appears from a picture you can touch, so you never have
+          Math and science you can touch. Drag, slide and play with every idea. Each formula appears from a picture you can touch, so you never have
           to memorize it blindly.
         </p>
         <div className="mt-6 flex justify-center gap-4 text-sm">
@@ -355,7 +472,7 @@ export function Home() {
         </div>
       ))}
 
-      <p className="text-center text-sm text-muted">More Grade 12 math and more physics are on the way.</p>
+      <p className="text-center text-sm text-muted">More Grade 12 math and more science are on the way.</p>
     </>
   )
 }

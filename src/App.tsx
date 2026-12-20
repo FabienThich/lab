@@ -34,6 +34,12 @@ const FactorTheorem = lazy(() => import('./topics/FactorTheorem').then((m) => ({
 const Polynomials = lazy(() => import('./topics/Polynomials').then((m) => ({ default: m.Polynomials })))
 // Grade 12 Data Management
 const MontyHall = lazy(() => import('./topics/MontyHall').then((m) => ({ default: m.MontyHall })))
+const Limits = lazy(() => import('./topics/Limits').then((m) => ({ default: m.Limits })))
+const Rational = lazy(() => import('./topics/Rational').then((m) => ({ default: m.Rational })))
+const Radians = lazy(() => import('./topics/Radians').then((m) => ({ default: m.Radians })))
+const CompoundAngles = lazy(() => import('./topics/CompoundAngles').then((m) => ({ default: m.CompoundAngles })))
+const Logarithms = lazy(() => import('./topics/Logarithms').then((m) => ({ default: m.Logarithms })))
+const RatesOfChange = lazy(() => import('./topics/RatesOfChange').then((m) => ({ default: m.RatesOfChange })))
 const Optimization = lazy(() => import('./topics/Optimization').then((m) => ({ default: m.Optimization })))
 const PermutationsCombinations = lazy(() => import('./topics/PermutationsCombinations').then((m) => ({ default: m.PermutationsCombinations })))
 const Probability = lazy(() => import('./topics/Probability').then((m) => ({ default: m.Probability })))
@@ -72,6 +78,12 @@ const PAGES: Record<string, ReactNode> = {
   polynomials: <Polynomials />,
   'factor-theorem': <FactorTheorem />,
   'monty-hall': <MontyHall />,
+  limits: <Limits />,
+  'rational-functions': <Rational />,
+  radians: <Radians />,
+  'compound-angles': <CompoundAngles />,
+  logarithms: <Logarithms />,
+  'rates-of-change': <RatesOfChange />,
   optimization: <Optimization />,
   'static-electricity': <StaticElectricity />,
   'ohms-law': <OhmsLaw />,
