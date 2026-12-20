@@ -28,6 +28,7 @@ export function Plane({
   xLabelEvery = 1,
   yLabelEvery = 1,
   xLabel = (v: number) => (v < 0 ? `−${-v}` : `${v}`),
+  yLabel = (v: number) => (v < 0 ? `−${-v}` : `${v}`),
   box = 28,
   svgRef: outerRef,
   children,
@@ -42,6 +43,7 @@ export function Plane({
   xLabelEvery?: number
   yLabelEvery?: number
   xLabel?: (v: number) => string
+  yLabel?: (v: number) => string
   /** box size in viewBox pixels */
   box?: number
   /** pass your own ref when the page drags things on the plane (useSvgDrag needs it) */
@@ -102,7 +104,7 @@ export function Plane({
         .filter((y) => near(Math.round((y - yMin) / yStep)) && Math.round(y / yStep) % yLabelEvery === 0 && y !== 0)
         .map((y) => (
           <text key={`yl${i(y)}`} x={(xMin <= 0 && xMax >= 0 ? X(0) : X(xMin)) - 5} y={Y(y) + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
-            {y < 0 ? `−${-round2(y)}` : round2(y)}
+            {yLabel(round2(y))}
           </text>
         ))}
       {Array.from({ length: nx + 1 }, (_, k) => xMin + k * xStep)

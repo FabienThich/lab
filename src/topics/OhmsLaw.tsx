@@ -22,7 +22,8 @@ function onLoop(s: number) {
 }
 
 /** The V–I graph: I across, V up. */
-const G = { x0: 320, y0: 320, w: 220, h: 240, iMax: 6, vMax: 12 }
+// square boxes: 0.5 A across and 1 V up, 12 boxes each way
+const G = { x0: 306, y0: 320, w: 240, h: 240, iMax: 6, vMax: 12 }
 const gx = (i: number) => G.x0 + (i / G.iMax) * G.w
 const gy = (v: number) => G.y0 - (v / G.vMax) * G.h
 
@@ -56,18 +57,21 @@ function Scene({ V, R, offset, readings }: { V: number; R: number; offset: numbe
       {V > 0 && dots.map((p, k) => <circle key={k} cx={p.x} cy={p.y} r={4.5} fill="var(--color-side-a)" />)}
 
       {/* graph */}
-      {[0, 2, 4, 6].map((i) => (
+      {Array.from({ length: 13 }, (_, k) => k * 0.5).map((i) => (
         <g key={`i${i}`}>
-          <line x1={gx(i)} y1={G.y0} x2={gx(i)} y2={G.y0 - G.h} stroke="var(--color-line)" strokeOpacity={0.5} />
-          <text x={gx(i)} y={G.y0 + 16} textAnchor="middle" fontSize={11} fill="var(--color-muted)">{i}</text>
+          <line x1={gx(i)} y1={G.y0} x2={gx(i)} y2={G.y0 - G.h} stroke="var(--color-line)" strokeOpacity={0.6} />
+          {Number.isInteger(i) && i > 0 && <text x={gx(i)} y={G.y0 + 15} textAnchor="middle" fontSize={11} fill="var(--color-muted)">{i}</text>}
         </g>
       ))}
-      {[0, 4, 8, 12].map((v) => (
+      {Array.from({ length: 13 }, (_, v) => v).map((v) => (
         <g key={`v${v}`}>
-          <line x1={G.x0} y1={gy(v)} x2={G.x0 + G.w} y2={gy(v)} stroke="var(--color-line)" strokeOpacity={0.5} />
-          <text x={G.x0 - 6} y={gy(v) + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)">{v}</text>
+          <line x1={G.x0} y1={gy(v)} x2={G.x0 + G.w} y2={gy(v)} stroke="var(--color-line)" strokeOpacity={0.6} />
+          {v % 2 === 0 && v > 0 && <text x={G.x0 - 5} y={gy(v) + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)">{v}</text>}
         </g>
       ))}
+      <line x1={G.x0} y1={G.y0} x2={G.x0 + G.w} y2={G.y0} stroke="var(--color-muted)" strokeWidth={1.5} />
+      <line x1={G.x0} y1={G.y0} x2={G.x0} y2={G.y0 - G.h} stroke="var(--color-muted)" strokeWidth={1.5} />
+      <text x={G.x0 - 5} y={G.y0 + 15} textAnchor="end" fontSize={11} fill="var(--color-muted)">0</text>
       <text x={G.x0 + G.w / 2} y={G.y0 + 34} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--color-side-a)">current I (A)</text>
       <text x={G.x0 - 28} y={G.y0 - G.h / 2} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--color-side-b)" transform={`rotate(-90 ${G.x0 - 28} ${G.y0 - G.h / 2})`}>voltage V (V)</text>
       <line x1={gx(0)} y1={gy(0)} x2={gx(Math.min(G.iMax, G.vMax / R))} y2={gy(Math.min(G.vMax, G.iMax * R))} stroke="var(--color-hi)" strokeWidth={2} strokeDasharray="6 5" />

@@ -16,7 +16,11 @@ function Wheel({ a, c, T, t }: { a: number; c: number; T: number; t: number }) {
   const rider = { x: W0.x + a * M * Math.sin(toRad(ang)), y: cy + a * M * Math.cos(toRad(ang)) }
   const height = c - a * Math.cos(toRad(ang))
   const span = 2 * T
-  const gx = (time: number) => GX0 + (time / span) * (GX1 - GX0)
+  // graph paper: square boxes of 2 m up and a friendly number of seconds across (5, 10, 15, 20 or 30)
+  const BOX = 2 * M
+  const nBoxes = Math.floor((GX1 - GX0) / BOX)
+  const secs = [5, 10, 15, 20, 30].find((v) => span / v <= nBoxes) ?? 30
+  const gx = (time: number) => GX0 + (time / secs) * BOX
   const curve = (to: number) =>
     Array.from({ length: 241 }, (_, i) => {
       const time = (to * i) / 240
@@ -41,13 +45,20 @@ function Wheel({ a, c, T, t }: { a: number; c: number; T: number; t: number }) {
       <text x={GX1} y={cy - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="var(--color-side-c)">axis c = {num(c)} m</text>
 
       {/* graph */}
-      <line x1={GX0} y1={30} x2={GX0} y2={GROUND} stroke="var(--color-muted)" />
-      {[0, 5, 10, 15, 20, 25].map((m) => (
-        <text key={m} x={GX0 - 6} y={GROUND - m * M + 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">{m}</text>
+      {Array.from({ length: nBoxes + 1 }, (_, k) => (
+        <line key={`gv${k}`} x1={GX0 + k * BOX} x2={GX0 + k * BOX} y1={GROUND - 26 * M} y2={GROUND} stroke="var(--color-line)" strokeOpacity={0.6} />
       ))}
-      {[T / 2, T, (3 * T) / 2, 2 * T].map((time) => (
-        <text key={time} x={gx(time)} y={GROUND + 16} textAnchor="middle" fontSize={10} fill="var(--color-muted)">{round(time)} s</text>
+      {Array.from({ length: 14 }, (_, k) => (
+        <line key={`gh${k}`} x1={GX0} x2={GX0 + nBoxes * BOX} y1={GROUND - k * BOX} y2={GROUND - k * BOX} stroke="var(--color-line)" strokeOpacity={0.6} />
       ))}
+      <line x1={GX0} y1={GROUND - 26 * M} x2={GX0} y2={GROUND} stroke="var(--color-muted)" strokeWidth={1.5} />
+      {[4, 8, 12, 16, 20, 24].map((m) => (
+        <text key={m} x={GX0 - 5} y={GROUND - m * M + 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">{m}</text>
+      ))}
+      {Array.from({ length: Math.floor(nBoxes / 2) }, (_, k) => (k + 1) * 2 * secs).map((time) => (
+        <text key={time} x={gx(time)} y={GROUND + 14} textAnchor="middle" fontSize={10} fill="var(--color-muted)">{time}</text>
+      ))}
+      <text x={GX0 + nBoxes * BOX} y={GROUND - 26 * M - 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">height (m) · time (s)</text>
       <path d={curve(span)} fill="none" stroke="var(--color-side-b)" strokeOpacity={0.2} strokeWidth={2} />
       <path d={curve(Math.min(t, span))} fill="none" stroke="var(--color-side-b)" strokeWidth={3.5} />
       {/* period bracket */}

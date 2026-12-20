@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plane } from '../components/Plane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { B, Button, C, Callout, Derivation, Eq, Frac, H, Hint, Slider, Stage, Step } from '../components/ui'
@@ -95,23 +96,19 @@ function Tiles({ b, phase }: { b: number; phase: number }) {
 function Parabola({ b, c }: { b: number; c: number }) {
   const h = b / 2
   const k = c - h * h
-  const X = (x: number) => 20 + ((x + 10) / 14) * 300
-  const Y = (y: number) => 20 + ((30 - y) / 90) * 220
-  const path = Array.from({ length: 141 }, (_, i) => {
-    const x = -10 + i * 0.1
-    return `${i ? 'L' : 'M'}${X(x)},${Y(x * x + b * x + c)}`
-  }).join(' ')
+  // graph paper: square boxes, 1 across and 10 up (the vertex can sit as low as −56), numbered on the axes
   return (
-    <svg viewBox="0 0 340 260" className="w-full">
-      <clipPath id="cs-clip"><rect x={20} y={20} width={300} height={220} /></clipPath>
-      <line x1={X(-10)} y1={Y(0)} x2={X(4)} y2={Y(0)} stroke="var(--color-line)" strokeWidth={2} />
-      <line x1={X(0)} y1={Y(30)} x2={X(0)} y2={Y(-60)} stroke="var(--color-line)" strokeWidth={2} />
-      <path d={path} fill="none" stroke="var(--color-accent)" strokeWidth={3} clipPath="url(#cs-clip)" />
-      <circle cx={X(-h)} cy={Y(k)} r={6} fill="var(--color-hi)" />
-      <text x={X(-h) + 10} y={Y(k) + 18} fontSize={13} fontWeight={700} fill="var(--color-hi)">
-        vertex ({num(-h)}, {num(k)})
-      </text>
-    </svg>
+    <Plane xMin={-10} xMax={4} yMin={-60} yMax={30} xStep={1} yStep={10} xLabelEvery={2} box={24}>
+      {({ X, Y, path }) => (
+        <>
+          <path d={path((x) => x * x + b * x + c)} fill="none" stroke="var(--color-accent)" strokeWidth={3} />
+          <circle cx={X(-h)} cy={Y(k)} r={6} fill="var(--color-hi)" />
+          <text x={X(-h) + 10} y={Y(k) + 18} fontSize={13} fontWeight={700} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={4}>
+            vertex ({num(-h)}, {num(k)})
+          </text>
+        </>
+      )}
+    </Plane>
   )
 }
 

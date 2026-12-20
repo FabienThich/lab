@@ -1,61 +1,40 @@
 import { useState } from 'react'
+import { Plane } from '../components/Plane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Callout, Derivation, Eq, H, Readout, Row, Slider, Stage, Step } from '../components/ui'
 import { num, round } from '../lib/math'
 
-const L = 56, T = 20, W = 480, Hh = 330 // plot area
 const XMAX = 10, YMAX = 150
-const X = (x: number) => L + (x / XMAX) * W
-const Y = (y: number) => T + Hh - (y / YMAX) * Hh
 
 function Plot({ b1, m1, b2, m2, use }: { b1: number; m1: number; b2: number; m2: number; use: number }) {
   const hit = m1 !== m2 ? (b2 - b1) / (m1 - m2) : null
   const hitOnScreen = hit !== null && hit >= 0 && hit <= XMAX
-  const ticksX = Array.from({ length: XMAX + 1 }, (_, i) => i)
-  const ticksY = [0, 25, 50, 75, 100, 125, 150]
-
+  // graph paper: square boxes, 1 GB across and $25 up, numbered on the axes
   return (
-    <svg viewBox="0 0 560 400">
-      <clipPath id="sys-clip">
-        <rect x={L} y={T} width={W} height={Hh} />
-      </clipPath>
-      {ticksX.map((i) => (
-        <g key={i}>
-          <line x1={X(i)} y1={T} x2={X(i)} y2={T + Hh} stroke="var(--color-line)" strokeOpacity={0.6} />
-          <text x={X(i)} y={T + Hh + 18} textAnchor="middle" fontSize={12} fill="var(--color-muted)">{i}</text>
-        </g>
-      ))}
-      {ticksY.map((v) => (
-        <g key={v}>
-          <line x1={L} y1={Y(v)} x2={L + W} y2={Y(v)} stroke="var(--color-line)" strokeOpacity={0.6} />
-          <text x={L - 8} y={Y(v) + 4} textAnchor="end" fontSize={12} fill="var(--color-muted)">${v}</text>
-        </g>
-      ))}
-      <text x={L + W / 2} y={392} textAnchor="middle" fontSize={13} fill="var(--color-muted)">data used (GB)</text>
-
-      <g clipPath="url(#sys-clip)">
-        <line x1={X(0)} y1={Y(b1)} x2={X(XMAX)} y2={Y(b1 + m1 * XMAX)} stroke="var(--color-side-a)" strokeWidth={3.5} />
-        <line x1={X(0)} y1={Y(b2)} x2={X(XMAX)} y2={Y(b2 + m2 * XMAX)} stroke="var(--color-side-b)" strokeWidth={3.5} strokeDasharray={m1 === m2 && b1 === b2 ? '10 8' : undefined} />
-
-        {/* my usage line */}
-        <line x1={X(use)} y1={T} x2={X(use)} y2={T + Hh} stroke="var(--color-muted)" strokeDasharray="4 4" />
-        <circle cx={X(use)} cy={Y(b1 + m1 * use)} r={5} fill="var(--color-side-a)" />
-        <circle cx={X(use)} cy={Y(b2 + m2 * use)} r={5} fill="var(--color-side-b)" />
-
-        {hitOnScreen && (
+    <div>
+      <Plane xMin={0} xMax={XMAX} yMin={0} yMax={YMAX} xStep={1} yStep={25} yLabel={(v) => `$${v}`} box={48}>
+        {({ X, Y }) => (
           <>
-            <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={14} fill="var(--color-hi)" opacity={0.25} />
-            <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={7} fill="var(--color-hi)" />
+            <line x1={X(0)} y1={Y(b1)} x2={X(XMAX)} y2={Y(b1 + m1 * XMAX)} stroke="var(--color-side-a)" strokeWidth={3.5} />
+            <line x1={X(0)} y1={Y(b2)} x2={X(XMAX)} y2={Y(b2 + m2 * XMAX)} stroke="var(--color-side-b)" strokeWidth={3.5} strokeDasharray={m1 === m2 && b1 === b2 ? '10 8' : undefined} />
+            <line x1={X(use)} y1={Y(YMAX)} x2={X(use)} y2={Y(0)} stroke="var(--color-muted)" strokeDasharray="4 4" />
+            <circle cx={X(use)} cy={Y(b1 + m1 * use)} r={5} fill="var(--color-side-a)" />
+            <circle cx={X(use)} cy={Y(b2 + m2 * use)} r={5} fill="var(--color-side-b)" />
+            {hitOnScreen && hit !== null && (
+              <>
+                <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={14} fill="var(--color-hi)" opacity={0.25} />
+                <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={7} fill="var(--color-hi)" />
+                <text x={X(hit) + (hit > 7 ? -12 : 12)} y={Y(b1 + m1 * hit) - 14} textAnchor={hit > 7 ? 'end' : 'start'} fontSize={14} fontWeight={700} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={4}>
+                  ({round(hit, 1)} GB, ${round(b1 + m1 * hit, 2)})
+                </text>
+              </>
+            )}
           </>
         )}
-      </g>
-      {hitOnScreen && (
-        <text x={X(hit) + 12} y={Y(b1 + m1 * hit) - 14} fontSize={14} fontWeight={700} fill="var(--color-hi)">
-          ({round(hit, 1)} GB, ${round(b1 + m1 * hit, 2)})
-        </text>
-      )}
-    </svg>
+      </Plane>
+      <p className="text-center text-sm text-muted">data used (GB)</p>
+    </div>
   )
 }
 

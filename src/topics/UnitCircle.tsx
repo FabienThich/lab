@@ -8,8 +8,8 @@ import { num, toRad } from '../lib/math'
 
 const O = { x: 130, y: 190 }
 const R = 100
-const GX = 265 // where the wave graph starts
-const GW = 280 // width for 0°..360°
+const GX = 270 // where the wave graph starts
+const GW = 300 // width for 0°..360°: square boxes of 30° across and 0.25 up (25 px each)
 
 const r2 = <Frac n="√2" d={2} />
 const r3 = <Frac n="√3" d={2} />
@@ -48,7 +48,7 @@ function CircleWave({ theta, setTheta }: { theta: number; setTheta: (v: number) 
   const traced = Array.from({ length: Math.floor(theta) + 1 }, (_, d) => `${d ? 'L' : 'M'}${gx(d)},${O.y - R * Math.sin(toRad(d))}`).join(' ')
 
   return (
-    <svg ref={svgRef} viewBox="0 0 560 360">
+    <svg ref={svgRef} viewBox="0 0 585 360">
       {/* quadrant labels: CAST */}
       <g fontSize={13} fontWeight={700} fill="var(--color-muted)" opacity={0.7}>
         <text x={O.x + 70} y={O.y - 70}>A</text>
@@ -56,15 +56,34 @@ function CircleWave({ theta, setTheta }: { theta: number; setTheta: (v: number) 
         <text x={O.x - 80} y={O.y + 80}>T</text>
         <text x={O.x + 70} y={O.y + 80}>C</text>
       </g>
+      {/* graph paper: square boxes of 0.25 (25 px); across the wave one box is 30° */}
+      <g stroke="var(--color-line)" strokeWidth={0.6}>
+        {Array.from({ length: 11 }, (_, k) => (
+          <line key={`cv${k}`} x1={O.x - 125 + k * 25} x2={O.x - 125 + k * 25} y1={O.y - 125} y2={O.y + 125} />
+        ))}
+        {Array.from({ length: 13 }, (_, k) => (
+          <line key={`wv${k}`} x1={GX + k * 25} x2={GX + k * 25} y1={O.y - 125} y2={O.y + 125} />
+        ))}
+        {Array.from({ length: 11 }, (_, k) => (
+          <g key={`h${k}`}>
+            <line x1={O.x - 125} x2={O.x + 125} y1={O.y - 125 + k * 25} y2={O.y - 125 + k * 25} />
+            <line x1={GX} x2={GX + GW} y1={O.y - 125 + k * 25} y2={O.y - 125 + k * 25} />
+          </g>
+        ))}
+      </g>
       <line x1={O.x - R - 15} y1={O.y} x2={GX + GW + 10} y2={O.y} stroke="var(--color-muted)" />
       <line x1={O.x} y1={O.y - R - 15} x2={O.x} y2={O.y + R + 15} stroke="var(--color-muted)" />
       <line x1={GX} y1={O.y - R - 10} x2={GX} y2={O.y + R + 10} stroke="var(--color-muted)" />
       <circle cx={O.x} cy={O.y} r={R} fill="none" stroke="var(--color-ink)" strokeWidth={2} />
       {[90, 180, 270, 360].map((d) => (
-        <text key={d} x={gx(d)} y={O.y + 18} textAnchor="middle" fontSize={11} fill="var(--color-muted)">{d}°</text>
+        <text key={d} x={gx(d)} y={O.y + 15} textAnchor="middle" fontSize={11} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>{d}°</text>
       ))}
-      <text x={GX - 6} y={O.y - R + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)">1</text>
-      <text x={GX - 6} y={O.y + R + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)">−1</text>
+      {[1, 0.5, -0.5, -1].map((v) => (
+        <text key={v} x={GX - 4} y={O.y - v * R + 4} textAnchor="end" fontSize={11} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>{v < 0 ? `−${-v}` : v}</text>
+      ))}
+      {[30, 60, 120, 150, 210, 240, 300, 330].map((d) => (
+        <line key={d} x1={gx(d)} x2={gx(d)} y1={O.y - 3} y2={O.y + 3} stroke="var(--color-muted)" />
+      ))}
 
       <path d={wave} fill="none" stroke="var(--color-side-b)" strokeOpacity={0.2} strokeWidth={2} />
       <path d={traced} fill="none" stroke="var(--color-side-b)" strokeWidth={3.5} />

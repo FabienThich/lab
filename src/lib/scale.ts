@@ -16,8 +16,17 @@ export type Scale = {
 
 export const PAD = { l: 44, r: 16, t: 16, b: 34 }
 
-/** The math ↔ screen conversion a Graph with these bounds uses (handy for drag handlers). */
-export function makeScale(xMin: number, xMax: number, yMin: number, yMax: number, width = 560, height = 420, clip = '') {
+/** The height that makes every grid box square: one box is xStep across and yStep up. */
+export function squareHeight(xMin: number, xMax: number, yMin: number, yMax: number, width = 560, xStep = 1, yStep = 1) {
+  const W = width - PAD.l - PAD.r
+  const nx = (xMax - xMin) / xStep
+  const ny = (yMax - yMin) / yStep
+  return PAD.t + PAD.b + (W * ny) / nx
+}
+
+/** The math ↔ screen conversion a Graph with these bounds uses (handy for drag handlers). Square boxes by default. */
+export function makeScale(xMin: number, xMax: number, yMin: number, yMax: number, width = 560, height?: number, clip = '', xStep = 1, yStep = 1) {
+  height ??= squareHeight(xMin, xMax, yMin, yMax, width, xStep, yStep)
   const W = width - PAD.l - PAD.r
   const H = height - PAD.t - PAD.b
   return {

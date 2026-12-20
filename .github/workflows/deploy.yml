@@ -1,11 +1,11 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
+# Builds the site and publishes it to GitHub Pages on every push to master (or main).
 # With fabienthich.ca set as the custom domain of the FabienThich.github.io site, this repo ("lab") is served at
 # https://fabienthich.ca/lab/
 name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   workflow_dispatch:
 
 permissions:

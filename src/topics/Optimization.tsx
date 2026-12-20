@@ -31,7 +31,7 @@ type Problem = {
 }
 
 const niceStep = (span: number) => {
-  const raw = span / 5
+  const raw = span / 8
   const p = 10 ** Math.floor(Math.log10(raw))
   return [1, 2, 5, 10].map((k) => k * p).find((s) => s >= raw)!
 }
@@ -381,7 +381,9 @@ export function Optimization() {
   const prob = problems.find((p) => p.id === id)!
   const xx = Math.min(x, prob.xMax)
   const { f, df, best } = prob
-  const yTop = f(best) * 1.15
+  // y-axis: about 8 square boxes of a friendly size, ending on a whole box
+  const yStepNice = niceStep(f(best) * 1.15)
+  const yTop = Math.ceil((f(best) * 1.15) / yStepNice) * yStepNice
   const m = df(xx)
   const atMax = Math.abs(xx - best) < prob.step * 1.5 + 1e-9
   const d = prob.xMax / 7
@@ -424,7 +426,7 @@ export function Optimization() {
                   height={300}
                   xStep={prob.xStep}
                   xLabelEvery={prob.xLabelEvery}
-                  yStep={niceStep(yTop)}
+                  yStep={yStepNice}
                   xLabel={prob.id === 'sphere' ? 'y' : 'x'}
                   yLabel={prob.qty}
                 >

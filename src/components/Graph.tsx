@@ -1,5 +1,5 @@
 import { useId, type ReactNode, type Ref } from 'react'
-import { fnPath, makeScale, PAD, type Scale } from '../lib/scale'
+import { fnPath, makeScale, PAD, squareHeight, type Scale } from '../lib/scale'
 
 type GraphProps = {
   xMin: number
@@ -7,6 +7,7 @@ type GraphProps = {
   yMin: number
   yMax: number
   width?: number
+  /** ignored: the height always comes out so the grid boxes are square */
   height?: number
   /** grid spacing */
   xStep?: number
@@ -34,7 +35,6 @@ export function Graph({
   yMin,
   yMax,
   width = 560,
-  height = 420,
   xStep = 1,
   yStep = 1,
   xLabelEvery = 1,
@@ -47,10 +47,12 @@ export function Graph({
   children,
 }: GraphProps) {
   const id = 'clip' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  // square boxes: the height follows from the width and how many boxes there are each way
+  const height = squareHeight(xMin, xMax, yMin, yMax, width, xStep, yStep)
   const pad = PAD
   const W = width - pad.l - pad.r
   const H = height - pad.t - pad.b
-  const s = makeScale(xMin, xMax, yMin, yMax, width, height, `url(#${id})`)
+  const s = makeScale(xMin, xMax, yMin, yMax, width, height, `url(#${id})`, xStep, yStep)
   const { X, Y } = s
 
   const xs: number[] = []
