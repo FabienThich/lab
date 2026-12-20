@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { THEMES } from '../lib/themes'
+import { CocoaBackdrop } from './CocoaBackdrop'
+import { WinterBackdrop } from './WinterBackdrop'
+
+/**
+ * Colour theme switcher: a dropdown to jump to a theme, and a button that steps to the next one.
+ * Nothing is saved, so every visit starts on Slate.
+ */
+export function ThemePicker() {
+  const [i, setI] = useState(0)
+
+  useEffect(() => {
+    const id = THEMES[i].id
+    if (id === 'slate') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = id
+  }, [i])
+
+  return (
+    <div className="flex items-center gap-1">
+      {/* portal: the header's blur would otherwise trap a fixed layer inside the header */}
+      {THEMES[i].id === 'winter' && createPortal(<WinterBackdrop />, document.body)}
+      {THEMES[i].id === 'cocoa' && createPortal(<CocoaBackdrop />, document.body)}
+      <label className="sr-only" htmlFor="theme-select">Colour theme</label>
+      <select
+        id="theme-select"
+        value={i}
+        onChange={(e) => setI(Number(e.target.value))}
+        className="max-w-28 cursor-pointer rounded-full border border-line bg-panel px-2 py-1 text-xs font-semibold text-ink sm:max-w-none"
+      >
+        {THEMES.map((t, k) => (
+          <option key={t.id} value={k}>{t.name}</option>
+        ))}
+      </select>
+      <button
+        onClick={() => setI((i + 1) % THEMES.length)}
+        title="Next theme"
+        aria-label="Next theme"
+        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-line text-muted transition hover:rotate-45 hover:text-accent"
+      >
+        <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M10 2.5 A7.5 7.5 0 0 1 10 17.5 Z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  )
+}

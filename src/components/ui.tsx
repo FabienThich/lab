@@ -1,0 +1,269 @@
+import { useState, type PointerEvent, type ReactNode } from 'react'
+import { gcd } from '../lib/math'
+
+/* ---------- Math notation: stacked fractions (never write "/" for division) ---------- */
+export function Frac({ n, d }: { n: ReactNode; d: ReactNode }) {
+  return (
+    <span className="mx-[0.15em] inline-flex flex-col items-center text-[0.85em] leading-[1.15] not-italic" style={{ verticalAlign: 'middle' }}>
+      <span className="px-[0.2em]">{n}</span>
+      <span className="self-stretch border-t-[1.5px] border-current px-[0.2em] text-center">{d}</span>
+    </span>
+  )
+}
+
+/**
+ * A square root whose bar covers everything inside it, the way a textbook draws it. The hook stretches
+ * to the height of the radicand, so a fraction under the root gets a tall sign.
+ */
+export function Sqrt({ children }: { children: ReactNode }) {
+  return (
+    <span className="mx-[0.05em] inline-flex items-stretch not-italic" style={{ verticalAlign: 'middle' }}>
+      <svg viewBox="0 0 10 20" preserveAspectRatio="none" className="w-[0.6em] shrink-0 self-stretch" aria-hidden="true">
+        <path d="M0.5 12 L2.6 10.6 L5.6 19.2 L9.6 0.4 L10 0.4" fill="none" stroke="currentColor" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      </svg>
+      <span className="border-t-[1.5px] border-current pt-[0.08em] pr-[0.15em] pl-[0.05em] leading-[1.15]">{children}</span>
+      <span className="sr-only">square root</span>
+    </span>
+  )
+}
+
+/** A number n/d, reduced and shown as a stacked fraction (or a whole number when it divides evenly). */
+export function FracNum({ n, d }: { n: number; d: number }) {
+  if (d === 0) return <>undefined</>
+  const neg = n * d < 0
+  const g = gcd(n, d)
+  const top = Math.abs(n) / g
+  const bottom = Math.abs(d) / g
+  return (
+    <>
+      {neg && '−'}
+      {bottom === 1 ? top : <Frac n={top} d={bottom} />}
+    </>
+  )
+}
+
+/* ---------- Step: Hook / Play / Reveal / Check ---------- */
+const STEPS = {
+  hook: { n: 1, label: 'Hook', dot: 'bg-hi' },
+  play: { n: 2, label: 'Play', dot: 'bg-side-a' },
+  reveal: { n: 3, label: 'Reveal', dot: 'bg-side-c' },
+  check: { n: 4, label: 'Check', dot: 'bg-side-b' },
+} as const
+
+export function Step({
+  kind,
+  title,
+  children,
+}: {
+  kind: keyof typeof STEPS
+  title?: string
+  children: ReactNode
+}) {
+  const s = STEPS[kind]
+  return (
+    <section data-reveal className="mb-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
+      <div className="mb-3 flex items-center gap-2.5 text-xs font-bold tracking-widest text-muted uppercase">
+        <span className={`grid size-7 place-items-center rounded-full text-page ${s.dot}`}>{s.n}</span>
+        {s.label}
+      </div>
+      {title && <h2 className="mb-3 text-xl font-semibold">{title}</h2>}
+      <div className="space-y-3 leading-relaxed text-ink/90">{children}</div>
+    </section>
+  )
+}
+
+/* ---------- Layout for an interactive: visual on the left, controls on the right ---------- */
+export function Stage({ visual, children }: { visual: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.6fr)_minmax(250px,1fr)]">
+      <div className="touch-none overflow-hidden rounded-xl border border-line bg-panel-2 select-none">{visual}</div>
+      <div className="flex flex-col gap-4">{children}</div>
+    </div>
+  )
+}
+
+/* ---------- Slider ---------- */
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  display,
+  color,
+}: {
+  label: ReactNode
+  value: number
+  min: number
+  max: number
+  step?: number
+  onChange: (v: number) => void
+  display?: ReactNode
+  color?: string
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 flex justify-between text-sm font-semibold">
+        <span>{label}</span>
+        <span className="tabular-nums" style={color ? { color } : undefined}>
+          {display ?? value}
+        </span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={color ? { accentColor: color } : undefined}
+      />
+    </label>
+  )
+}
+
+/* ---------- Buttons ---------- */
+export function Button({
+  children,
+  onClick,
+  variant = 'primary',
+  disabled,
+}: {
+  children: ReactNode
+  onClick?: () => void
+  variant?: 'primary' | 'secondary'
+  disabled?: boolean
+}) {
+  const style =
+    variant === 'primary'
+      ? 'bg-accent text-accent-ink hover:brightness-110'
+      : 'bg-accent/15 text-accent hover:bg-accent/25'
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-default disabled:opacity-40 ${style}`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: ReactNode }[]
+  value: T
+  onChange: (v: T) => void
+}) {
+  return (
+    <div className="inline-flex flex-wrap gap-1 rounded-lg bg-page p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          onClick={() => onChange(o.value)}
+          className={`cursor-pointer rounded-md px-3 py-1.5 text-sm transition ${
+            o.value === value ? 'bg-panel font-semibold text-ink shadow' : 'text-muted hover:text-ink'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/* ---------- Readouts and math text ---------- */
+export function Readout({ children }: { children: ReactNode }) {
+  return <div className="space-y-1 rounded-xl bg-page/70 px-4 py-3 tabular-nums">{children}</div>
+}
+
+export function Row({ label, value }: { label: ReactNode; value: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <span className="text-muted">{label}</span>
+      <span className="font-semibold">{value}</span>
+    </div>
+  )
+}
+
+export function Eq({ children, big }: { children: ReactNode; big?: boolean }) {
+  return <span className={`math italic ${big ? 'block py-2 text-center text-3xl' : 'text-[1.1em]'}`}>{children}</span>
+}
+
+export const A = ({ children }: { children: ReactNode }) => <span className="font-semibold text-side-a">{children}</span>
+export const B = ({ children }: { children: ReactNode }) => <span className="font-semibold text-side-b">{children}</span>
+export const C = ({ children }: { children: ReactNode }) => <span className="font-semibold text-side-c">{children}</span>
+export const H = ({ children }: { children: ReactNode }) => <span className="font-semibold text-hi">{children}</span>
+
+export function Hint({ children }: { children: ReactNode }) {
+  return <p className="text-sm text-muted">{children}</p>
+}
+
+export function Callout({ children, tone = 'good' }: { children: ReactNode; tone?: 'good' | 'warn' }) {
+  const cls = tone === 'good' ? 'border-side-c/40 bg-side-c/10' : 'border-hi/40 bg-hi/10'
+  return <div className={`rounded-xl border px-4 py-3 ${cls}`}>{children}</div>
+}
+
+/** A numbered list of derivation lines, revealed one at a time. */
+export function Derivation({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] }) {
+  const [shown, setShown] = useState(1)
+  return (
+    <div>
+      <ol className="space-y-2">
+        {lines.slice(0, shown).map((l, i) => (
+          <li key={i} className="flex flex-wrap items-baseline gap-x-4 border-l-2 border-side-c/50 pl-4">
+            <span className="math max-w-full overflow-x-auto text-xl italic">{l.math}</span>
+            {l.note && <span className="text-sm text-muted">{l.note}</span>}
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 flex gap-2">
+        {shown < lines.length ? (
+          <Button variant="secondary" onClick={() => setShown(shown + 1)}>
+            Next step →
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={() => setShown(1)}>
+            Start over
+          </Button>
+        )}
+        {shown < lines.length && (
+          <Button variant="secondary" onClick={() => setShown(lines.length)}>
+            Show all
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- SVG drag handle ---------- */
+export function Handle({
+  x,
+  y,
+  color = 'var(--color-accent)',
+  onPointerDown,
+  label,
+}: {
+  x: number
+  y: number
+  color?: string
+  onPointerDown: (e: PointerEvent<SVGGElement>) => void
+  label?: string
+}) {
+  return (
+    <g transform={`translate(${x},${y})`} onPointerDown={onPointerDown} className="cursor-grab active:cursor-grabbing">
+      <circle r={18} fill={color} opacity={0.18} />
+      <circle r={8} fill={color} stroke="var(--color-page)" strokeWidth={2.5} />
+      {label && (
+        <text y={-22} textAnchor="middle" fontSize={13} fill={color} fontWeight={600}>
+          {label}
+        </text>
+      )}
+    </g>
+  )
+}
