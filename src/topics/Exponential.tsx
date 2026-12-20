@@ -122,7 +122,7 @@ export function Exponential() {
       <Step kind="play" title="y = a · bˣ">
         <Stage
           visual={
-            <Graph xMin={-5} xMax={5} yMin={-1} yMax={10} width={560} height={400}>
+            <Graph xMin={-5} xMax={5} yMin={-1} yMax={10}>
               {(s) => (
                 <>
                   <line x1={s.X(-5)} y1={s.Y(0)} x2={s.X(5)} y2={s.Y(0)} stroke="var(--color-hi)" strokeWidth={2} strokeDasharray="6 5" />

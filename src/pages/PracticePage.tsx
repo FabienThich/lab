@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { PracticeSet } from '../components/Practice'
 import { Button, Step } from '../components/ui'
 import { PRACTICE_SETS } from '../practice/sets'
@@ -16,6 +16,11 @@ export function PracticePage() {
 }
 
 function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box?: (typeof TOOLBOX)[string] }) {
+  // an assignment link from the tutor: ?topics=quad,sub&goal=10 picks the topics and how many questions to finish
+  const [params] = useSearchParams()
+  const topics = (params.get('topics') ?? '').split(',').filter((id) => info.kinds.some((k) => k.id === id))
+  const goal = Math.min(50, Math.max(0, Math.round(Number(params.get('goal')) || 0)))
+  const assignment = topics.length ? { topics, goal: goal || 10 } : undefined
   // Full screen: the same practice (so no progress is lost) shown alone over the page, Reveal hidden.
   const [full, setFull] = useState(false)
   const shell = useRef<HTMLDivElement>(null)
@@ -82,7 +87,7 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
             </div>
           )}
           <div className={full ? 'mx-auto max-w-5xl text-lg' : ''}>
-            <PracticeSet key={info.slug} kinds={info.kinds} minimal={full} />
+            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} />
           </div>
         </div>
       </Step>

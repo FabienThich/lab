@@ -6,9 +6,8 @@ type GraphProps = {
   xMax: number
   yMin: number
   yMax: number
+  /** the height follows from the width, so every grid box is square */
   width?: number
-  /** ignored: the height always comes out so the grid boxes are square */
-  height?: number
   /** grid spacing */
   xStep?: number
   yStep?: number

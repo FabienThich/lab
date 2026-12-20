@@ -324,6 +324,5 @@ export const TOPICS: Topic[] = [
   },
 ]
 
-export const topicBySlug = (slug: string) => TOPICS.find((t) => t.slug === slug)
 export const topicsAt = (level: Level) => TOPICS.filter((t) => t.level === level)
 export const levelInfo = (level: Level) => LEVELS.find((l) => l.id === level)!

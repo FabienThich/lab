@@ -4,8 +4,9 @@ import { TopicPage } from '../components/TopicPage'
 import { A, B, Button, C, Callout, Derivation, Eq, Frac, H, Hint, Readout, Row, Slider, Stage, Step } from '../components/ui'
 import { num, round, toRad } from '../lib/math'
 
-const M = 12 // px per metre (wheel and graph share it, so heights line up)
-const GROUND = 340
+const M = 8 // px per metre (wheel and graph share it, so heights line up)
+const GROUND = 240 // height 0: the graph runs from −10 m (below ground) to 26 m
+const LOW = -10, HIGH = 26
 const W0 = { x: 130 }
 const GX0 = 280
 const GX1 = 550
@@ -28,7 +29,10 @@ function Wheel({ a, c, T, t }: { a: number; c: number; T: number; t: number }) {
     }).join(' ')
 
   return (
-    <svg viewBox="0 0 560 380">
+    <svg viewBox="0 0 560 360">
+      {/* below the ground: heights here are impossible, so the region is tinted red */}
+      <rect x={10} y={GROUND} width={GX1 - 10} height={-LOW * M} fill="var(--color-bad)" fillOpacity={c - a < 0 ? 0.12 : 0.05} />
+      <text x={16} y={GROUND - LOW * M - 6} fontSize={10} fill="var(--color-bad)">below the ground</text>
       <line x1={10} y1={GROUND} x2={GX1} y2={GROUND} stroke="var(--color-muted)" strokeWidth={2} />
       {/* wheel */}
       <line x1={W0.x - 30} y1={GROUND} x2={W0.x} y2={cy} stroke="var(--color-line)" strokeWidth={4} />
@@ -46,28 +50,29 @@ function Wheel({ a, c, T, t }: { a: number; c: number; T: number; t: number }) {
 
       {/* graph */}
       {Array.from({ length: nBoxes + 1 }, (_, k) => (
-        <line key={`gv${k}`} x1={GX0 + k * BOX} x2={GX0 + k * BOX} y1={GROUND - 26 * M} y2={GROUND} stroke="var(--color-line)" strokeOpacity={0.6} />
+        <line key={`gv${k}`} x1={GX0 + k * BOX} x2={GX0 + k * BOX} y1={GROUND - HIGH * M} y2={GROUND - LOW * M} stroke="var(--color-line)" strokeOpacity={0.6} />
       ))}
-      {Array.from({ length: 14 }, (_, k) => (
-        <line key={`gh${k}`} x1={GX0} x2={GX0 + nBoxes * BOX} y1={GROUND - k * BOX} y2={GROUND - k * BOX} stroke="var(--color-line)" strokeOpacity={0.6} />
+      {Array.from({ length: (HIGH - LOW) / 2 + 1 }, (_, k) => LOW + 2 * k).map((m) => (
+        <line key={`gh${m}`} x1={GX0} x2={GX0 + nBoxes * BOX} y1={GROUND - m * M} y2={GROUND - m * M} stroke="var(--color-line)" strokeOpacity={0.6} />
       ))}
-      <line x1={GX0} y1={GROUND - 26 * M} x2={GX0} y2={GROUND} stroke="var(--color-muted)" strokeWidth={1.5} />
-      {[4, 8, 12, 16, 20, 24].map((m) => (
-        <text key={m} x={GX0 - 5} y={GROUND - m * M + 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">{m}</text>
+      <line x1={GX0} y1={GROUND - HIGH * M} x2={GX0} y2={GROUND - LOW * M} stroke="var(--color-muted)" strokeWidth={1.5} />
+      {[-8, -4, 4, 8, 12, 16, 20, 24].map((m) => (
+        <text key={m} x={GX0 - 5} y={GROUND - m * M + 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">{num(m)}</text>
       ))}
+      <text x={GX0 - 5} y={GROUND + 13} textAnchor="end" fontSize={10} fill="var(--color-muted)">0</text>
       {Array.from({ length: Math.floor(nBoxes / 2) }, (_, k) => (k + 1) * 2 * secs).map((time) => (
-        <text key={time} x={gx(time)} y={GROUND + 14} textAnchor="middle" fontSize={10} fill="var(--color-muted)">{time}</text>
+        <text key={time} x={gx(time)} y={GROUND + 13} textAnchor="middle" fontSize={10} fill="var(--color-muted)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>{time}</text>
       ))}
-      <text x={GX0 + nBoxes * BOX} y={GROUND - 26 * M - 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">height (m) · time (s)</text>
+      <text x={GX0 + nBoxes * BOX} y={GROUND - HIGH * M - 4} textAnchor="end" fontSize={10} fill="var(--color-muted)">height (m) · time (s)</text>
       <path d={curve(span)} fill="none" stroke="var(--color-side-b)" strokeOpacity={0.2} strokeWidth={2} />
       <path d={curve(Math.min(t, span))} fill="none" stroke="var(--color-side-b)" strokeWidth={3.5} />
       {/* period bracket */}
       <g stroke="var(--color-hi)" strokeWidth={1.5}>
-        <line x1={gx(0)} y1={GROUND + 26} x2={gx(T)} y2={GROUND + 26} />
-        <line x1={gx(0)} y1={GROUND + 21} x2={gx(0)} y2={GROUND + 31} />
-        <line x1={gx(T)} y1={GROUND + 21} x2={gx(T)} y2={GROUND + 31} />
+        <line x1={gx(0)} y1={GROUND - LOW * M + 14} x2={gx(T)} y2={GROUND - LOW * M + 14} />
+        <line x1={gx(0)} y1={GROUND - LOW * M + 9} x2={gx(0)} y2={GROUND - LOW * M + 19} />
+        <line x1={gx(T)} y1={GROUND - LOW * M + 9} x2={gx(T)} y2={GROUND - LOW * M + 19} />
       </g>
-      <text x={gx(T / 2)} y={GROUND + 40} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-hi)">period = {T} s</text>
+      <text x={gx(T / 2)} y={GROUND - LOW * M + 32} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-hi)">period = {T} s</text>
 
       {/* rider */}
       {t <= span && <line x1={rider.x} y1={rider.y} x2={gx(t)} y2={GROUND - height * M} stroke="var(--color-side-b)" strokeDasharray="3 4" />}
@@ -118,19 +123,26 @@ export function Sinusoidal() {
       </Step>
 
       <Step kind="play" title="Height vs. time">
-        <Stage visual={<Wheel a={a} c={Math.max(c, a + 0.5)} T={T} t={t} />}>
+        <Stage visual={<Wheel a={a} c={c} T={T} t={t} />}>
           <div className="flex gap-2">
             <Button onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Ride'}</Button>
             <Button variant="secondary" onClick={() => { setPlaying(false); setTime(0) }}>↺ Reset</Button>
           </div>
           <Slider label={<A>radius (amplitude a)</A>} value={a} min={3} max={12} step={0.5} onChange={reset(setA)} display={`${num(a)} m`} color="var(--color-side-a)" />
-          <Slider label={<C>axle height (axis c)</C>} value={c} min={4} max={14} step={0.5} onChange={reset(setC)} display={`${num(Math.max(c, a + 0.5))} m`} color="var(--color-side-c)" />
+          <Slider label={<C>axle height (axis c)</C>} value={c} min={2} max={14} step={0.5} onChange={reset(setC)} display={`${num(c)} m`} color="var(--color-side-c)" />
           <Slider label={<H>one turn takes (period)</H>} value={T} min={20} max={120} step={10} onChange={reset(setT)} display={`${T} s`} color="var(--color-hi)" />
           <Readout>
             <Row label="time" value={`${round(t, 1)} s`} />
-            <Row label={<B>your height</B>} value={`${round(h, 1)} m`} />
+            <Row label={<B>your height</B>} value={`${num(h)} m`} />
           </Readout>
-          <Hint>The axle height can't be less than the radius plus a bit, or the wheel would hit the ground!</Hint>
+          {c - a < 0 ? (
+            <div className="anim-rise rounded-lg border border-bad/50 bg-bad/10 px-4 py-3 text-base leading-relaxed">
+              Part of the ride is underground! The lowest point is <Eq><C>c</C> − <A>a</A> = {num(c)} − {num(a)} = {num(c - a)}</Eq> m, and a height
+              can't be negative. Shift the wave up: raise the axle until <Eq><C>c</C> ≥ <A>a</A></Eq>.
+            </div>
+          ) : (
+            <Hint>Lowest point: c − a = {num(c - a)} m. What happens if the axle is lower than the radius?</Hint>
+          )}
         </Stage>
       </Step>
 
@@ -144,7 +156,7 @@ export function Sinusoidal() {
             {
               math: (
                 <>
-                  ℎ(t) = −<A>{num(a)}</A> cos({round(k, 2)}t) + <C>{num(Math.max(c, a + 0.5))}</C>
+                  ℎ(t) = −<A>{num(a)}</A> cos({round(k, 2)}t) + <C>{num(c)}</C>
                 </>
               ),
               note: 'you start at the bottom, which is a cosine flipped upside down',

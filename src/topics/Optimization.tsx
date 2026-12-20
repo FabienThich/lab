@@ -423,7 +423,6 @@ export function Optimization() {
                   xMax={prob.xMax}
                   yMin={0}
                   yMax={yTop}
-                  height={300}
                   xStep={prob.xStep}
                   xLabelEvery={prob.xLabelEvery}
                   yStep={yStepNice}

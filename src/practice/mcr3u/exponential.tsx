@@ -1,5 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
+import { Plane } from '../../components/Plane'
 import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
@@ -276,30 +277,24 @@ function expGraph(rng: Rng): Problem {
   ]
   // the extra choice so there are always three in step 4
   if (steps[3].choices.length < 3) steps[3].choices.push({ key: 'both', content: 'increasing, then decreasing', hint: 'An exponential function always goes one way.' })
-  const visual = (done: boolean) => {
-    const X = (x: number) => 20 + (x + 6) * 20, Y = (y: number) => 130 - y * 10
-    const pts: string[] = []
-    for (let x = -6; x <= 6; x += 0.1) {
-      const y = f(x)
-      if (Math.abs(y) < 13) pts.push(`${X(x).toFixed(1)},${Y(y).toFixed(1)}`)
-    }
-    return (
-      <svg viewBox="0 0 280 260">
-        {[-6, -3, 3, 6].map((v) => <line key={v} x1={X(v)} x2={X(v)} y1={0} y2={260} stroke="var(--color-line)" strokeWidth={0.5} />)}
-        <line x1={0} x2={280} y1={Y(0)} y2={Y(0)} stroke="var(--color-muted)" />
-        <line x1={X(0)} x2={X(0)} y1={0} y2={260} stroke="var(--color-muted)" />
-        {done && (
-          <>
-            <line x1={0} x2={280} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="6 4" strokeWidth={2} />
-            <polyline points={pts.join(' ')} fill="none" stroke="var(--color-side-c)" strokeWidth={3} className="anim-rise" />
-            <circle cx={X(0)} cy={Y(yint)} r={5} fill="var(--color-side-b)" className="anim-pop" />
-            <text x={274} y={Y(c) - 5} textAnchor="end" fontSize={11} fill="var(--color-hi)">y = {nm(c)}</text>
-          </>
-        )}
-        {!done && <text x={140} y={250} textAnchor="middle" fontSize={11} fill="var(--color-muted)">the graph appears when you finish</text>}
-      </svg>
-    )
-  }
+  // graph paper: square boxes, 1 across and 2 up, numbered on the axes
+  const visual = (done: boolean) => (
+    <div>
+      <Plane xMin={-6} xMax={6} yMin={-12} yMax={12} xStep={1} yStep={2} xLabelEvery={2} yLabelEvery={2} box={21}>
+        {({ X, Y, path }) =>
+          done && (
+            <>
+              <line x1={X(-6)} x2={X(6)} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="6 4" strokeWidth={2} />
+              <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={3} className="anim-rise" />
+              <circle cx={X(0)} cy={Y(yint)} r={5} fill="var(--color-side-b)" className="anim-pop" />
+              <text x={X(6) - 4} y={Y(c) - 5} textAnchor="end" fontSize={11} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>y = {nm(c)}</text>
+            </>
+          )
+        }
+      </Plane>
+      {!done && <p className="text-center text-sm text-muted">the graph appears when you finish</p>}
+    </div>
+  )
   return prob(
     <>For <Big>{eq}</Big></>,
     steps,

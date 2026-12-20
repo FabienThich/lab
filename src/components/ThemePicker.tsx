@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { paintFavicon } from '../lib/favicon'
 import { THEMES } from '../lib/themes'
 import { CocoaBackdrop } from './CocoaBackdrop'
 import { WinterBackdrop } from './WinterBackdrop'
@@ -15,6 +16,7 @@ export function ThemePicker() {
     const id = THEMES[i].id
     if (id === 'slate') delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = id
+    paintFavicon(id) // the tab icon follows the theme too
   }, [i])
 
   return (

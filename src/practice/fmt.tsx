@@ -42,8 +42,6 @@ export function Terms({ t }: { t: [number, ReactNode][] }) {
 }
 /** ax² + bx + c in a variable */
 export const Quad = ({ a, b, c, v = 'x' }: { a: number; b: number; c: number; v?: string }) => <Terms t={[[a, `${v}²`], [b, v], [c, '']]} />
-/** (x + 3), (x − 2), or x when the constant is 0 */
-export const Lin = ({ k, v = 'x', a = 1 }: { k: number; v?: string; a?: number }) => (k === 0 && a === 1 ? <>{v}</> : <>(<Terms t={[[a, v], [k, '']]} />)</>)
 /** x − 3 without brackets */
 export const shift = (v: string, h: number) => (h === 0 ? v : h > 0 ? `${v} − ${h}` : `${v} + ${-h}`)
 /** " + 4", " − 4", or nothing */

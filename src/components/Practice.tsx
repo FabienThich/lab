@@ -1,4 +1,4 @@
-import { Children, isValidElement, useMemo, useState, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { makeRng } from '../lib/rng'
 import { FORMULAS, type FormulaCard } from '../practice/formulas'
@@ -12,9 +12,25 @@ const randomSeed = () => 1000 + Math.floor(Math.random() * 90000)
  * then open an animated worked solution that shows every step. Every question has a code (e.g. "conj.48213") that
  * always rebuilds the same question, so a teacher can project one or a student can share one.
  */
-export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal?: boolean }) {
-  // nothing is saved in the browser: every visit starts on the first category, so students aren't hit with every type at once
-  const [focus, setFocus] = useState<string[]>(() => kinds.filter((k) => k.group === kinds[0].group).map((k) => k.id))
+export type Assignment = { topics: string[]; goal: number }
+
+export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug: string; kinds: Kind[]; minimal?: boolean; assignment?: Assignment }) {
+  // nothing is saved in the browser: every visit starts on the first category (or the tutor's assigned topics),
+  // so students aren't hit with every type at once
+  const [focus, setFocus] = useState<string[]>(() => assignment?.topics ?? kinds.filter((k) => k.group === kinds[0].group).map((k) => k.id))
+  /** assignment progress: questions solved, and the codes the student needed help with (wrong first try or opened the solution) */
+  // Saved on this device only (localStorage): the ask-my-tutor list and assignment progress survive closing the page.
+  // Nothing is ever sent anywhere.
+  const assignKey = assignment && `lab.assignment.${slug}.${assignment.topics.join(',')}.${assignment.goal}`
+  const [doneCount, setDoneCount] = useState(() => load<{ done: number }>(assignKey)?.done ?? 0)
+  const [struggled, setStruggled] = useState<string[]>(() => load<{ struggled: string[] }>(assignKey)?.struggled ?? [])
+  useEffect(() => save(assignKey, { done: doneCount, struggled }), [assignKey, doneCount, struggled])
+  /** questions the student flagged to ask the tutor about (kept only while the page is open) */
+  const [askList, setAskList] = useState<string[]>(() => load<string[]>(`lab.ask.${slug}`) ?? [])
+  useEffect(() => save(`lab.ask.${slug}`, askList), [slug, askList])
+  const [copied, setCopied] = useState('')
+  const [showMaker, setShowMaker] = useState(false)
+  const [makerGoal, setMakerGoal] = useState(10)
   const [code, setCode] = useState(() => ({
     kind: focus[Math.floor(Math.random() * focus.length)],
     seed: randomSeed(),
@@ -48,11 +64,26 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
     setMissed(false)
     setShowSol(false)
   }
-  const nextQuestion = () =>
+  const thisCode = `${code.kind}.${code.seed}`
+  const nextQuestion = () => {
+    if (missed || showSol) setStruggled((l) => (l.includes(thisCode) ? l : [...l, thisCode]))
     reset({
       kind: focus[Math.floor(Math.random() * focus.length)],
       seed: randomSeed(),
     })
+  }
+  const copy = (text: string, what: string) => {
+    navigator.clipboard?.writeText(text).then(
+      () => setCopied(what),
+      () => setCopied(''),
+    )
+    window.setTimeout(() => setCopied(''), 2000)
+  }
+  const assignmentLink = () => {
+    const base = window.location.href.split('#')[0]
+    return `${base}#/practice/${slug}?topics=${focus.join(',')}&goal=${makerGoal}`
+  }
+  const flagged = askList.includes(thisCode)
 
   const toggle = (k: string) => {
     const next = focus.includes(k) ? focus.filter((x) => x !== k) : [...focus, k]
@@ -94,6 +125,10 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
     }
     setWrong([])
     setStep(step + 1)
+    if (step + 1 >= order.length) {
+      setDoneCount((n) => n + 1)
+      if (missed || showSol) setStruggled((l) => (l.includes(thisCode) ? l : [...l, thisCode]))
+    }
   }
 
   const [codeMsg, setCodeMsg] = useState('')
@@ -111,6 +146,53 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
 
   return (
     <div className="space-y-4">
+      {assignment && (
+        <div className="rounded-xl border border-accent/50 bg-accent/10 p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-semibold">Assignment</span>
+            <span className="text-sm text-muted">
+              {Math.min(doneCount, assignment.goal)} of {assignment.goal} questions solved
+            </span>
+            {doneCount > 0 && (
+              <button
+                onClick={() => {
+                  setDoneCount(0)
+                  setStruggled([])
+                }}
+                className="cursor-pointer text-xs text-muted underline hover:text-ink"
+              >
+                start over
+              </button>
+            )}
+            <div className="h-2 min-w-32 flex-1 overflow-hidden rounded-full bg-page">
+              <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${Math.min(100, (100 * doneCount) / assignment.goal)}%` }} />
+            </div>
+          </div>
+          {doneCount >= assignment.goal && (
+            <div className="anim-rise mt-3 space-y-2 border-t border-accent/30 pt-3">
+              <p className="font-semibold text-good">✓ Assignment done!</p>
+              {struggled.length ? (
+                <>
+                  <p className="text-sm">
+                    Bring these codes to your next session. You missed them on the first try or opened the solution:
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {struggled.map((c) => (
+                      <span key={c} className="rounded-md border border-line bg-page px-2 py-0.5 font-mono text-sm">{c}</span>
+                    ))}
+                    <button onClick={() => copy(struggled.join(', '), 'struggled')} className="cursor-pointer rounded-md border border-line px-2 py-0.5 text-sm hover:text-accent">
+                      {copied === 'struggled' ? 'Copied ✓' : 'Copy the list'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm">Every one right on the first try. Keep going if you like, or try another topic.</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* focus picker (hidden in full screen, which shows only the question) */}
       <div hidden={minimal} className="rounded-xl border border-line bg-panel-2 p-4">
         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -122,7 +204,37 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
             Unselect all
           </button>
           <span className="text-xs text-muted">· tap a category name to practice only that</span>
+          <button onClick={() => setShowMaker(!showMaker)} className="ml-auto cursor-pointer rounded-full border border-accent/60 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/10">
+            {showMaker ? 'Close' : '🔗 Share these topics'}
+          </button>
         </div>
+        {showMaker && (
+          <div className="anim-rise mb-3 space-y-2 rounded-lg border border-accent/40 bg-page p-3 text-sm">
+            <p className="text-muted">
+              Send a link that opens this page with only the ticked topics and a question goal. Whoever opens it sees a progress bar and, at the end, the
+              questions worth going over.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold">Questions:</span>
+              {[5, 10, 15, 20].map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setMakerGoal(n)}
+                  className={`cursor-pointer rounded-full border px-3 py-0.5 font-semibold ${makerGoal === n ? 'border-accent bg-accent/15 text-accent' : 'border-line text-ink'}`}
+                >
+                  {n}
+                </button>
+              ))}
+              <span className="text-muted">· {focus.length} type{focus.length === 1 ? '' : 's'} ticked</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="min-w-0 flex-1 overflow-x-auto rounded-md border border-line bg-panel px-2 py-1 whitespace-nowrap">{assignmentLink()}</code>
+              <button onClick={() => copy(assignmentLink(), 'link')} className="cursor-pointer rounded-md border border-accent px-3 py-1 font-semibold text-accent hover:bg-accent/10">
+                {copied === 'link' ? 'Copied ✓' : 'Copy link'}
+              </button>
+            </div>
+          </div>
+        )}
         <div className="space-y-2">
           {groups.map((g, gi) => {
             // Exam review names groups "Unit · topic": show each unit once as a heading above its topics
@@ -256,6 +368,9 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
           <Button variant="secondary" onClick={() => setShowSol(!showSol)}>
             {showSol ? 'Hide' : 'Show'} worked solution
           </Button>
+          <Button variant="secondary" onClick={() => setAskList((l) => (flagged ? l.filter((c) => c !== thisCode) : [...l, thisCode]))}>
+            {flagged ? '★ On my list for my tutor' : '☆ Ask my tutor about this'}
+          </Button>
           {FORMULAS[kind.id] && (
             <Button variant="secondary" onClick={() => setShowFormula(!showFormula)}>
               {showFormula ? 'Hide formula' : 'Formula'}
@@ -267,6 +382,39 @@ export function PracticeSet({ kinds, minimal = false }: { kinds: Kind[]; minimal
 
         {showSol && <Solution lines={problem.solution} />}
       </div>
+
+      {askList.length > 0 && (
+        <div className="rounded-xl border border-line bg-panel-2 p-4">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="font-semibold">Questions for my tutor ({askList.length})</span>
+            <button onClick={() => copy(askList.join(', '), 'ask')} className="ml-auto cursor-pointer rounded-md border border-line px-2 py-0.5 text-sm hover:text-accent">
+              {copied === 'ask' ? 'Copied ✓' : 'Copy all'}
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {askList.map((c) => {
+              const [k, sd] = c.split('.')
+              return (
+                <span key={c} className="flex items-center rounded-md border border-line bg-page font-mono text-sm">
+                  <button onClick={() => reset({ kind: k, seed: Number(sd) })} className="cursor-pointer px-2 py-0.5 hover:text-accent" title="open this question again">
+                    {c}
+                  </button>
+                  <button onClick={() => setAskList((l) => l.filter((x) => x !== c))} className="cursor-pointer border-l border-line px-1.5 py-0.5 text-muted hover:text-bad" aria-label={`remove ${c}`}>
+                    ✕
+                  </button>
+                </span>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            Kept on this device only, even after you close the page. Copy it to send to your tutor, or{' '}
+            <button onClick={() => setAskList([])} className="cursor-pointer underline hover:text-ink">
+              clear the list
+            </button>
+            .
+          </p>
+        </div>
+      )}
     </div>
   )
 }
@@ -327,4 +475,23 @@ function Solution({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] })
       ))}
     </ol>
   )
+}
+
+/** Read a saved value from this device; anything missing or unreadable (private mode, old data) counts as nothing saved. */
+function load<T>(key: string | undefined): T | undefined {
+  if (!key) return undefined
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : undefined
+  } catch {
+    return undefined
+  }
+}
+function save(key: string | undefined, value: unknown) {
+  if (!key) return
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // storage full or blocked: the page still works, it just won't remember
+  }
 }

@@ -1,38 +1,120 @@
 /* oxlint-disable react/only-export-components -- a lookup of toolbox sections */
 import { useState, type ReactNode } from 'react'
+import { Plane } from '../components/Plane'
 import { Derivation, Frac, Slider } from '../components/ui'
 
 /* ---------- Grade 11 identities: everything comes from the unit circle ---------- */
+/** Exact values on the unit circle at the special angles. Keys name a value; the sign comes from the quadrant. */
+type Ex = 'z' | 'one' | 'half' | 'r2' | 'r3'
+const EXACT_REF: Record<number, [Ex, Ex]> = { 0: ['one', 'z'], 30: ['r3', 'half'], 45: ['r2', 'r2'], 60: ['half', 'r3'], 90: ['z', 'one'] }
+const exNode = (e: Ex): ReactNode =>
+  ({ z: '0', one: '1', half: <Frac n="1" d="2" />, r2: <Frac n="√2" d="2" />, r3: <Frac n="√3" d="2" /> })[e]
+/** the square of each exact value, for cos² θ + sin² θ */
+const exSquare = (e: Ex): ReactNode => ({ z: '0', one: '1', half: <Frac n="1" d="4" />, r2: <Frac n="1" d="2" />, r3: <Frac n="3" d="4" /> })[e]
+
+/** every multiple of 30° and 45° from 0° to 330° */
+const SPECIAL_ANGLES = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330]
+
 function UnitCircleProof() {
   const [deg, setDeg] = useState(35)
   const t = (deg * Math.PI) / 180
   const c = Math.cos(t), s = Math.sin(t)
   const cx = 130, cy = 130, R = 100
   const px = cx + R * c, py = cy - R * s
+  // the principal angle: measured counterclockwise from the positive x-axis, 0° ≤ θ < 360°
+  const theta = deg % 360
+  const fmt = (v: number) => {
+    const t = Math.abs(v).toFixed(2).replace(/\.?0+$/, '') // 1.00 → 1, 0.50 → 0.5
+    return t === '0' ? '0' : `${v < 0 ? '−' : ''}${t}`
+  }
+  // exact form at the special angles (multiples of 30° and 45°): reference angle from the quadrant, sign from the point
+  const special = theta % 30 === 0 || theta % 45 === 0
+  const ref = [theta, 180 - theta, theta - 180, 360 - theta][Math.floor(theta / 90)]
+  const ex = special ? EXACT_REF[ref] : undefined
+  const signed = (e: Ex, v: number): ReactNode => (e === 'z' ? '0' : <>{v < 0 ? '−' : ''}{exNode(e)}</>)
+  const xNode = ex ? signed(ex[0], c) : fmt(c)
+  const yNode = ex ? signed(ex[1], s) : fmt(s)
+
+  const ra = 18
+  const arc = theta > 0 ? `M${cx + ra},${cy} A${ra},${ra} 0 ${theta > 180 ? 1 : 0} 0 ${cx + ra * c},${cy - ra * s}` : ''
+  const mid = (theta / 2) * (Math.PI / 180)
+  // the point's label sits just outside it, kept inside the picture
+  const lx = Math.max(cx - R + 36, Math.min(cx + R - 36, px))
+  const lh = ex ? 34 : 18
+  const ly = s >= 0 ? py - 8 - lh : py + 8
+  const label = { paintOrder: 'stroke', stroke: 'var(--color-panel)', strokeWidth: 3 } as const
   return (
     <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div>
         <svg viewBox="0 0 260 260">
-          <line x1={10} y1={cy} x2={250} y2={cy} stroke="var(--color-line)" />
-          <line x1={cx} y1={10} x2={cx} y2={250} stroke="var(--color-line)" />
-          <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--color-muted)" strokeWidth={2} />
-          <line x1={cx} y1={cy} x2={px} y2={cy} stroke="var(--color-side-a)" strokeWidth={5} />
-          <line x1={px} y1={cy} x2={px} y2={py} stroke="var(--color-side-b)" strokeWidth={5} />
-          <line x1={cx} y1={cy} x2={px} y2={py} stroke="var(--color-side-c)" strokeWidth={4} />
-          <circle cx={px} cy={py} r={7} fill="var(--color-hi)" />
-          <text x={(cx + px) / 2} y={cy + (s >= 0 ? 18 : -8)} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-side-a)">cos θ</text>
-          <text x={px + (c >= 0 ? 8 : -8)} y={(cy + py) / 2} textAnchor={c >= 0 ? 'start' : 'end'} fontSize={13} fontWeight={700} fill="var(--color-side-b)">sin θ</text>
-          <text x={(cx + px) / 2 - 10 * s} y={(cy + py) / 2 - 8 * c} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-side-c)">1</text>
+          {/* graph paper: square boxes of 0.25, numbered on the axes */}
+          {Array.from({ length: 11 }, (_, i) => (
+            <g key={i} stroke="var(--color-line)" strokeWidth={0.5}>
+              <line x1={cx - 125 + i * 25} x2={cx - 125 + i * 25} y1={cy - 125} y2={cy + 125} />
+              <line x1={cx - 125} x2={cx + 125} y1={cy - 125 + i * 25} y2={cy - 125 + i * 25} />
+            </g>
+          ))}
+          <line x1={cx - 125} y1={cy} x2={cx + 125} y2={cy} stroke="var(--color-muted)" strokeWidth={1} />
+          <line x1={cx} y1={cy - 125} x2={cx} y2={cy + 125} stroke="var(--color-muted)" strokeWidth={1} />
+          {[-1, -0.5, 0.5, 1].map((v) => (
+            <g key={v} fontSize={8.5} fill="var(--color-muted)" {...label}>
+              <text x={cx + v * R + (v === 1 ? 6 : v === -1 ? -6 : 0)} y={cy + 11} textAnchor="middle">{v < 0 ? `−${-v}` : v}</text>
+              <text x={cx - 3} y={cy - v * R + (v === 1 ? -4 : v === -1 ? 10 : 3)} textAnchor="end">{v < 0 ? `−${-v}` : v}</text>
+            </g>
+          ))}
+          <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--color-muted)" strokeWidth={1.5} />
+          {/* the special angles (multiples of 30° and 45°): tap one to jump there */}
+          {SPECIAL_ANGLES.map((a) => {
+            const r = (a * Math.PI) / 180
+            const x = cx + R * Math.cos(r), y = cy - R * Math.sin(r)
+            return (
+              <g key={a} onClick={() => setDeg(a)} className="cursor-pointer">
+                <title>{a}°</title>
+                <circle cx={x} cy={y} r={7} fill="transparent" />
+                <circle cx={x} cy={y} r={2.6} fill="var(--color-panel)" stroke="var(--color-ink)" strokeWidth={1.2} />
+              </g>
+            )
+          })}
+          {/* the legs are bands that sit inside the triangle, so they meet in a clean right angle and never spill past the axis */}
+          <rect x={Math.min(cx, px)} y={s >= 0 ? cy - 2.2 : cy} width={Math.abs(px - cx)} height={2.2} fill="var(--color-side-a)" />
+          <rect x={c >= 0 ? px - 2.2 : px} y={Math.min(cy, py)} width={2.2} height={Math.abs(py - cy)} fill="var(--color-side-b)" />
+          <line x1={cx} y1={cy} x2={px} y2={py} stroke="var(--color-side-c)" strokeWidth={1.8} strokeLinecap="round" />
+          <path d={arc} fill="none" stroke="var(--color-hi)" strokeWidth={1.5} />
+          {theta >= 15 && (
+            <text x={cx + 32 * Math.cos(mid)} y={cy - 32 * Math.sin(mid) + 3} textAnchor="middle" fontSize={9} fontWeight={700} fill="var(--color-hi)" {...label}>
+              {theta}°
+            </text>
+          )}
+          <circle cx={px} cy={py} r={4} fill="var(--color-hi)" />
+          {/* HTML inside the SVG, so exact values can use real stacked fractions */}
+          <foreignObject x={lx - 50} y={ly} width={100} height={lh} overflow="visible">
+            <div className="math flex h-full items-center justify-center text-[10px] leading-none font-bold whitespace-nowrap text-hi">
+              <span className="rounded bg-panel/85 px-1">
+                ({xNode}, {yNode})
+              </span>
+            </div>
+          </foreignObject>
+          <text x={(cx + px) / 2} y={cy + (s >= 0 ? 24 : -8)} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-side-a)" {...label}>cos θ</text>
+          <text x={px + (c >= 0 ? 6 : -6)} y={(cy + py) / 2 + 3} textAnchor={c >= 0 ? 'start' : 'end'} fontSize={10} fontWeight={700} fill="var(--color-side-b)" {...label}>sin θ</text>
+          <text x={(cx + px) / 2 - 8 * s} y={(cy + py) / 2 - 6 * c + 3} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-side-c)" {...label}>1</text>
         </svg>
         <Slider label="θ" value={deg} min={0} max={360} onChange={setDeg} display={`${deg}°`} color="var(--color-hi)" />
       </div>
       <div className="space-y-2 text-lg">
+        <div className="text-base">
+          principal angle <span className="font-bold text-hi">θ = {theta}°</span>
+        </div>
         <div className="math">
-          <span className="text-side-a">cos² θ</span> + <span className="text-side-b">sin² θ</span> = {(c * c).toFixed(3)} + {(s * s).toFixed(3)} = <span className="text-side-c">{(c * c + s * s).toFixed(3)}</span>
+          (<span className="text-side-a">cos θ</span>, <span className="text-side-b">sin θ</span>) = <span className="text-hi">({xNode}, {yNode})</span>
+          {ex && !(ex[0] === 'z' || ex[0] === 'one') && <span className="text-muted"> ≈ ({fmt(c)}, {fmt(s)})</span>}
+        </div>
+        <div className="math">
+          <span className="text-side-a">cos² θ</span> + <span className="text-side-b">sin² θ</span> ={' '}
+          {ex ? <>{exSquare(ex[0])} + {exSquare(ex[1])}</> : <>{(c * c).toFixed(3)} + {(s * s).toFixed(3)}</>} = <span className="text-side-c">1</span>
         </div>
         <p className="text-base text-muted">
-          Drag θ anywhere: the total never moves. The point on the unit circle is (cos θ, sin θ), and Pythagoras in the triangle says the two legs squared add to the
-          hypotenuse squared, 1² = 1.
+          Drag θ anywhere, or tap a dot on the circle to jump to a special angle: the total never moves. The point on the unit circle is (cos θ, sin θ), and Pythagoras in the triangle says the two legs squared add to the
+          hypotenuse squared, 1² = 1. At the special angles (multiples of 30° and 45°) the values come out exact.
         </p>
       </div>
     </div>
@@ -51,22 +133,24 @@ const identityLines = [
 
 /* ---------- trig equations: CAST ---------- */
 function Cast({ rad }: { rad: boolean }) {
+  // a big circle with each quadrant's label block centred well inside it, so nothing crosses the circle
+  const c = 130, R = 118, o = 52
   const q = [
-    { x: 190, y: 75, l: 'A', w: 'All positive', a: rad ? 'α' : 'α' },
-    { x: 70, y: 75, l: 'S', w: 'sin positive', a: rad ? 'π − α' : '180° − α' },
-    { x: 70, y: 185, l: 'T', w: 'tan positive', a: rad ? 'π + α' : '180° + α' },
-    { x: 190, y: 185, l: 'C', w: 'cos positive', a: rad ? '2π − α' : '360° − α' },
+    { x: c + o, y: c - o, l: 'A', w: 'All positive', a: 'α' },
+    { x: c - o, y: c - o, l: 'S', w: 'sin positive', a: rad ? 'π − α' : '180° − α' },
+    { x: c - o, y: c + o, l: 'T', w: 'tan positive', a: rad ? 'π + α' : '180° + α' },
+    { x: c + o, y: c + o, l: 'C', w: 'cos positive', a: rad ? '2π − α' : '360° − α' },
   ]
   return (
     <svg viewBox="0 0 260 260" className="max-w-xs">
-      <line x1={10} y1={130} x2={250} y2={130} stroke="var(--color-line)" />
-      <line x1={130} y1={10} x2={130} y2={250} stroke="var(--color-line)" />
-      <circle cx={130} cy={130} r={100} fill="none" stroke="var(--color-muted)" strokeWidth={2} />
+      <line x1={c - R} y1={c} x2={c + R} y2={c} stroke="var(--color-line)" />
+      <line x1={c} y1={c - R} x2={c} y2={c + R} stroke="var(--color-line)" />
+      <circle cx={c} cy={c} r={R} fill="none" stroke="var(--color-muted)" strokeWidth={2} />
       {q.map((p) => (
-        <g key={p.l}>
-          <text x={p.x} y={p.y} textAnchor="middle" fontSize={34} fontWeight={800} fill="var(--color-side-c)">{p.l}</text>
-          <text x={p.x} y={p.y + 20} textAnchor="middle" fontSize={11} fill="var(--color-muted)">{p.w}</text>
-          <text x={p.x} y={p.y + 38} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-hi)">{p.a}</text>
+        <g key={p.l} textAnchor="middle">
+          <text x={p.x} y={p.y - 8} fontSize={22} fontWeight={800} fill="var(--color-side-c)">{p.l}</text>
+          <text x={p.x} y={p.y + 8} fontSize={11} fill="var(--color-muted)">{p.w}</text>
+          <text x={p.x} y={p.y + 25} fontSize={13} fontWeight={700} fill="var(--color-hi)">{p.a}</text>
         </g>
       ))}
     </svg>
@@ -94,21 +178,22 @@ const quadSeqLines = [
 function OneToOne() {
   const [y, setY] = useState(8)
   const x = Math.log2(y)
-  const X = (v: number) => 30 + (v + 2) * 40, Y = (v: number) => 210 - v * 11
-  const pts = Array.from({ length: 61 }, (_, i) => -2 + (i * 6.3) / 60).map((v) => `${X(v).toFixed(1)},${Y(2 ** v).toFixed(1)}`)
+  // graph paper: square boxes, 1 across and 2 up, numbered on the axes
   return (
     <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <svg viewBox="0 0 300 230">
-        <line x1={10} y1={Y(0)} x2={295} y2={Y(0)} stroke="var(--color-line)" />
-        <line x1={X(0)} y1={8} x2={X(0)} y2={225} stroke="var(--color-line)" />
-        <polyline points={pts.join(' ')} fill="none" stroke="var(--color-side-c)" strokeWidth={3} />
-        <line x1={10} y1={Y(y)} x2={295} y2={Y(y)} stroke="var(--color-side-b)" strokeWidth={2} strokeDasharray="6 4" />
-        <line x1={X(x)} y1={Y(y)} x2={X(x)} y2={Y(0)} stroke="var(--color-side-a)" strokeWidth={2} />
-        <circle cx={X(x)} cy={Y(y)} r={6} fill="var(--color-hi)" />
-        <text x={X(x)} y={Y(0) + 16} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--color-side-a)">x = {Math.round(x * 100) / 100}</text>
-        <text x={290} y={Y(y) - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="var(--color-side-b)">y = {y}</text>
-        <text x={X(3.6)} y={Y(2 ** 3.6) + 2} textAnchor="end" fontSize={12} fill="var(--color-side-c)">y = 2ˣ</text>
-      </svg>
+      <Plane xMin={-3} xMax={5} yMin={-2} yMax={18} xStep={1} yStep={2} yLabelEvery={2} box={24}>
+        {({ X, Y, path }) => (
+          <>
+            <path d={path((v) => 2 ** v)} fill="none" stroke="var(--color-side-c)" strokeWidth={3} />
+            <line x1={X(-3)} y1={Y(y)} x2={X(5)} y2={Y(y)} stroke="var(--color-side-b)" strokeWidth={2} strokeDasharray="6 4" />
+            <line x1={X(x)} y1={Y(y)} x2={X(x)} y2={Y(0)} stroke="var(--color-side-a)" strokeWidth={2} />
+            <circle cx={X(x)} cy={Y(y)} r={6} fill="var(--color-hi)" />
+            <text x={X(x) + 6} y={Y(0) - 6} fontSize={12} fontWeight={700} fill="var(--color-side-a)" paintOrder="stroke" stroke="var(--color-panel)" strokeWidth={3}>x = {Math.round(x * 100) / 100}</text>
+            <text x={X(5) - 4} y={Y(y) - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="var(--color-side-b)" paintOrder="stroke" stroke="var(--color-panel)" strokeWidth={3}>y = {y}</text>
+            <text x={X(-2.8)} y={Y(3)} fontSize={12} fill="var(--color-side-c)" paintOrder="stroke" stroke="var(--color-panel)" strokeWidth={3}>y = 2ˣ</text>
+          </>
+        )}
+      </Plane>
       <div className="space-y-3">
         <Slider label="output y" value={y} min={1} max={16} step={1} onChange={setY} />
         <p className="text-muted">
