@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Eq, Frac, H, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -18,18 +18,18 @@ function Graphs({ n, a }: { n: number; a: number }) {
   const d = (x: number) => n * x ** (n - 1)
   const m = d(a)
   return (
-    <Plane xMin={-3} xMax={3} yMin={-4} yMax={8} xLabelEvery={1} yLabelEvery={2} box={24}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-3} xMax={3} yMin={-4} yMax={8} xLabelEvery={1} yLabelEvery={2} box={24}>
+      {({ pt, X, Y, path }) => (
         <>
           <path d={path(d)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} strokeDasharray="7 4" />
           <path d={path(f)} fill="none" stroke="var(--color-ink)" strokeWidth={2.5} />
           <path d={path((x) => f(a) + m * (x - a), a - 1.4, a + 1.4)} fill="none" stroke="var(--color-hi)" strokeWidth={2.5} />
           <line x1={X(a)} x2={X(a)} y1={Y(Math.max(-4, Math.min(8, f(a))))} y2={Y(Math.max(-4, Math.min(8, m)))} stroke="var(--color-muted)" strokeDasharray="3 3" />
-          {f(a) >= -4 && f(a) <= 8 && <circle cx={X(a)} cy={Y(f(a))} r={5} fill="var(--color-hi)" />}
-          {m >= -4 && m <= 8 && <circle cx={X(a)} cy={Y(m)} r={5} fill="var(--color-side-c)" />}
+          {f(a) >= -4 && f(a) <= 8 && <circle cx={X(a)} cy={Y(f(a))} r={pt} fill="var(--color-hi)" />}
+          {m >= -4 && m <= 8 && <circle cx={X(a)} cy={Y(m)} r={pt} fill="var(--color-side-c)" />}
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

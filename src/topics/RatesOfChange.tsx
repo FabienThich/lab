@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Eq, Frac, H, Readout, Row, Slider, Stage, Step } from '../components/ui'
@@ -9,32 +9,29 @@ import { num } from '../lib/math'
 /* Colours: the run Δx is side-a (sky), the rise Δy side-b (amber), the secant hi (pink), the tangent (the answer: the
    instantaneous rate) side-c (green). */
 
-const f = (x: number) => (x * x) / 2 // distance in km after x minutes, say
-const HS = [3, 2, 1, 0.5, 0.1, 0.01]
+const f = (x: number) => x ** 3 / 6 // distance in km after x minutes, say
+const df = (x: number) => (x * x) / 2 // its tangent slope (proved below)
+const HS = [2, 1.5, 1, 0.5, 0.1, 0.01]
 
+/** The secant is centred on a: it runs from a − h to a + h, so the gap opens and closes on both sides at once. */
 function Secant({ a, h }: { a: number; h: number }) {
-  const b = a + h
-  const m = (f(b) - f(a)) / h
+  const l = a - h, r = a + h
+  const m = (f(r) - f(l)) / (2 * h)
   return (
-    <Plane xMin={-1} xMax={8} yMin={-2} yMax={22} yStep={2} xLabelEvery={1} yLabelEvery={2} box={26}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-2} xMax={6} yMin={-4} yMax={22} yStep={2} xLabelEvery={1} yLabelEvery={2} box={26}>
+      {({ pt, X, Y, path }) => (
         <>
           <path d={path(f)} fill="none" stroke="var(--color-ink)" strokeWidth={2.2} />
           {/* tangent: where the secant is heading */}
-          <path d={path((x) => f(a) + a * (x - a))} fill="none" stroke="var(--color-side-c)" strokeWidth={2} strokeDasharray="6 4" />
+          <path d={path((x) => f(a) + df(a) * (x - a))} fill="none" stroke="var(--color-side-c)" strokeWidth={2} strokeDasharray="6 4" />
           {/* secant through both points */}
-          <path d={path((x) => f(a) + m * (x - a))} fill="none" stroke="var(--color-hi)" strokeWidth={2.5} />
-          {h >= 0.5 && (
-            <>
-              <line x1={X(a)} y1={Y(f(a))} x2={X(b)} y2={Y(f(a))} stroke="var(--color-side-a)" strokeWidth={3} />
-              <line x1={X(b)} y1={Y(f(a))} x2={X(b)} y2={Y(f(b))} stroke="var(--color-side-b)" strokeWidth={3} />
-            </>
-          )}
-          <circle cx={X(a)} cy={Y(f(a))} r={5} fill="var(--color-ink)" />
-          <circle cx={X(b)} cy={Y(f(b))} r={5} fill="var(--color-hi)" />
+          <path d={path((x) => f(l) + m * (x - l))} fill="none" stroke="var(--color-hi)" strokeWidth={2.5} />
+          <circle cx={X(l)} cy={Y(f(l))} r={pt} fill="var(--color-hi)" />
+          <circle cx={X(r)} cy={Y(f(r))} r={pt} fill="var(--color-hi)" />
+          <circle cx={X(a)} cy={Y(f(a))} r={pt} fill="var(--color-side-c)" />
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 
@@ -42,7 +39,7 @@ export function RatesOfChange() {
   const [a, setA] = useState(2)
   const [hi, setHi] = useState(1)
   const h = HS[hi]
-  const aroc = (f(a + h) - f(a)) / h
+  const aroc = (f(a + h) - f(a - h)) / (2 * h)
 
   return (
     <TopicPage slug="rates-of-change">
@@ -56,33 +53,38 @@ export function RatesOfChange() {
       <Step kind="play" title="Shrink the gap">
         <Stage visual={<Secant a={a} h={h} />}>
           <p className="math text-lg">
-            f(x) = <Frac n="x²" d="2" />
+            f(x) = <Frac n="x³" d="6" />
           </p>
-          <Slider label="point x = a" value={a} min={0} max={4} step={0.5} onChange={setA} display={num(a)} />
-          <Slider label={<A>gap h (the run)</A>} value={hi} min={0} max={HS.length - 1} onChange={setHi} display={`h = ${h}`} color="var(--color-side-a)" />
+          <Slider label="point x = a" value={a} min={0} max={3} step={0.5} onChange={setA} display={num(a)} />
+          <Slider label={<A>gap h on each side of a</A>} value={hi} min={0} max={HS.length - 1} onChange={setHi} display={`h = ${h}`} color="var(--color-side-a)" />
           <Readout>
-            <Row label={<A>run Δx</A>} value={num(h, 2)} />
-            <Row label={<B>rise Δy</B>} value={num(f(a + h) - f(a), 4)} />
+            <Row label={<A>run Δx = 2h</A>} value={num(2 * h, 2)} />
+            <Row label={<B>rise Δy</B>} value={num(f(a + h) - f(a - h), 4)} />
             <Row label={<H>AROC (secant slope)</H>} value={num(aroc, 4)} />
-            <Row label={<C>IROC (tangent slope)</C>} value={num(a, 4)} />
+            <Row label={<C>IROC (tangent slope)</C>} value={num(df(a), 4)} />
           </Readout>
-          <p className="text-base text-muted">The pink secant swings onto the green tangent as h shrinks. Its slope closes in on a.</p>
+          <p className="text-base text-muted">The pink points sit h on either side of the green point. As h shrinks they squeeze in, and the secant’s slope closes in on the tangent’s.</p>
         </Stage>
       </Step>
 
       <Step kind="reveal" title="From average to instant">
         <Derivation
           lines={[
-            { math: <><H>AROC</H> = <Frac n={<B>Δy</B>} d={<A>Δx</A>} /> = <Frac n="f(a + h) − f(a)" d="h" /></>, note: 'the slope of the secant: rise over run between two points' },
-            { math: <>= <Frac n={<><Frac n="(a + h)²" d="2" /> − <Frac n="a²" d="2" /></>} d="h" /></>, note: <>put in f(x) = <Frac n="x²" d="2" /></> },
-            { math: <>= <Frac n="a² + 2ah + h² − a²" d="2h" /> = <Frac n="2ah + h²" d="2h" /></>, note: 'expand (a + h)² and put everything over 2h' },
-            { math: <>= <Frac n="h(2a + h)" d="2h" /> = a + <Frac n="h" d="2" /></>, note: 'factor out h and cancel it: allowed, because h is never exactly 0' },
-            { math: <><C>IROC</C> = lim<sub>h→0</sub> (a + <Frac n="h" d="2" />) = <C>a</C></>, note: <>let the gap shrink to nothing (the <Link to="/limits" className="text-accent underline">limits</Link> page)</> },
+            { math: <><H>AROC</H> = <Frac n={<B>Δy</B>} d={<A>Δx</A>} /> = <Frac n="f(a + h) − f(a − h)" d="2h" /></>, note: 'the slope of the secant from h before a to h after a: the run is 2h' },
+            { math: <>= <Frac n={<><Frac n="(a + h)³" d="6" /> − <Frac n="(a − h)³" d="6" /></>} d="2h" /> = <Frac n="(a + h)³ − (a − h)³" d="12h" /></>, note: <>put in f(x) = <Frac n="x³" d="6" />, then put everything over 12h</> },
+            { math: <>(a ± h)³ = a³ ± 3a²h + 3ah² ± h³</>, note: 'expand both cubes: the a³ and the 3ah² terms are the same in both, so they cancel when you subtract' },
+            { math: <>= <Frac n="6a²h + 2h³" d="12h" /> = <Frac n="h(6a² + 2h²)" d="12h" /> = <Frac n="a²" d="2" /> + <Frac n="h²" d="6" /></>, note: 'factor out h and cancel it: allowed, because h is never exactly 0' },
+            { math: <><C>IROC</C> = lim<sub>h→0</sub> (<Frac n="a²" d="2" /> + <Frac n="h²" d="6" />) = <C><Frac n="a²" d="2" /></C></>, note: <>let the gap shrink to nothing (the <Link to="/limits" className="text-accent underline">limits</Link> page): the error <Frac n="h²" d="6" /> vanishes</> },
           ]}
         />
         <Callout>
-          Check it against the readout: at a = 2 with h = 1, AROC = 2 + <Eq><Frac n="1" d="2" /></Eq> = 2.5. The instant has no time in it, but the
-          averages around it close in on one number, and that number is the speed at that instant.
+          Check it against the readout: at a = 2 with h = 1, AROC = 2 + <Eq><Frac n="1" d="6" /></Eq> ≈ 2.17, and the IROC is <Eq><Frac n="4" d="2" /></Eq> = 2.
+          Halve h and the error drops to a quarter. The instant has no time in it, but the averages around it close in on one number, and that number is
+          the rate at that instant.
+        </Callout>
+        <Callout>
+          Why a cubic and not a parabola? On a parabola, a secant centred on a is <em>always</em> parallel to the tangent, whatever h is: the
+          estimate is exact straight away, so there would be nothing to watch.
         </Callout>
       </Step>
 

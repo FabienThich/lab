@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
-import { Graph, Plot } from '../components/Graph'
-import { makeScale } from '../lib/scale'
+import { Plot } from '../components/Graph'
+import { PT } from '../components/Plane'
+import { ZoomGraph } from '../components/ZoomPlane'
+import type { Scale } from '../lib/scale'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, Callout, C, Eq, H, Handle, Hint, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -62,14 +64,16 @@ const RELS: Rel[] = [
 
 function LineTest({ rel, lineX, setLineX }: { rel: Rel; lineX: number; setLineX: (v: number) => void }) {
   const svgRef = useRef<SVGSVGElement>(null)
-  const sc = makeScale(-6, 6, -6, 6)
-  const drag = useSvgDrag(svgRef, (p) => setLineX(round(clamp(sc.fromX(p.x), -6, 6), 1)))
+  // drag positions go through the graph's current view (it can be zoomed or moved), kept here on every draw
+  const view = useRef<Scale | null>(null)
+  const drag = useSvgDrag(svgRef, (p) => view.current && setLineX(round(clamp(view.current.fromX(p.x), -6, 6), 1)))
   const hits = rel.ys(lineX)
   const bad = hits.length > 1
 
   return (
-    <Graph xMin={-6} xMax={6} yMin={-6} yMax={6} svgRef={svgRef}>
+    <ZoomGraph xMin={-6} xMax={6} yMin={-6} yMax={6} svgRef={svgRef}>
       {(s) => {
+        view.current = s
         return (
           <>
             {rel.draw === 'fn' && <Plot f={rel.f!} s={s} color="var(--color-accent)" />}
@@ -80,15 +84,15 @@ function LineTest({ rel, lineX, setLineX }: { rel: Rel; lineX: number; setLineX:
               </>
             )}
             {rel.draw === 'circle' && <circle cx={s.X(0)} cy={s.Y(0)} r={s.X(4) - s.X(0)} fill="none" stroke="var(--color-accent)" strokeWidth={3} />}
-            <line x1={s.X(lineX)} y1={s.Y(6)} x2={s.X(lineX)} y2={s.Y(-6)} stroke={bad ? 'var(--color-bad)' : 'var(--color-side-c)'} strokeWidth={3} />
+            <line x1={s.X(lineX)} y1={s.Y(s.yMax)} x2={s.X(lineX)} y2={s.Y(s.yMin)} stroke={bad ? 'var(--color-bad)' : 'var(--color-side-c)'} strokeWidth={3} />
             {hits.map((y, i) => (
-              <circle key={i} cx={s.X(lineX)} cy={s.Y(y)} r={8} fill={bad ? 'var(--color-hi)' : 'var(--color-side-c)'} stroke="var(--color-page)" strokeWidth={2} />
+              <circle key={i} cx={s.X(lineX)} cy={s.Y(y)} r={PT} fill={bad ? 'var(--color-hi)' : 'var(--color-side-c)'} stroke="var(--color-page)" strokeWidth={2} />
             ))}
-            <Handle x={s.X(lineX)} y={s.Y(-5.3)} onPointerDown={drag} color={bad ? 'var(--color-bad)' : 'var(--color-side-c)'} />
+            <Handle x={s.X(lineX)} y={s.Y(s.yMin + 0.06 * (s.yMax - s.yMin))} onPointerDown={drag} color={bad ? 'var(--color-bad)' : 'var(--color-side-c)'} />
           </>
         )
       }}
-    </Graph>
+    </ZoomGraph>
   )
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Eq, Frac, H, Hint, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -47,19 +47,19 @@ function Graph({ c, k }: { c: number[]; k: number }) {
   const R = evalP(c, k)
   const shown = Math.max(-15.4, Math.min(15.4, R))
   return (
-    <Plane xMin={-5} xMax={5} yMin={-16} yMax={16} yStep={2} yLabelEvery={2} box={22}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-5} xMax={5} yMin={-16} yMax={16} yStep={2} yLabelEvery={2} box={22}>
+      {({ pt, X, Y, path }) => (
         <>
           <path d={path((x) => evalP(c, x))} fill="none" stroke="var(--color-side-c)" strokeWidth={3} />
           <line x1={X(k)} x2={X(k)} y1={Y(0)} y2={Y(shown)} stroke="var(--color-hi)" strokeWidth={3} strokeDasharray={R === 0 ? undefined : '5 4'} />
-          <circle cx={X(k)} cy={Y(0)} r={5} fill="var(--color-side-b)" />
-          <circle cx={X(k)} cy={Y(shown)} r={7} fill={R === 0 ? 'var(--color-side-c)' : 'var(--color-hi)'} stroke="var(--color-page)" strokeWidth={2} />
+          <circle cx={X(k)} cy={Y(0)} r={pt} fill="var(--color-side-b)" />
+          <circle cx={X(k)} cy={Y(shown)} r={pt} fill={R === 0 ? 'var(--color-side-c)' : 'var(--color-hi)'} stroke="var(--color-page)" strokeWidth={2} />
           <text x={X(k) + 10} y={Y(shown) + (R > 0 ? 18 : -8)} fontSize={13} fontWeight={700} fill={R === 0 ? 'var(--color-side-c)' : 'var(--color-hi)'} paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
             P({mn(k)}) = {mn(R)}
           </text>
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Graph } from '../components/Graph'
+import { PT } from '../components/Plane'
+import { ZoomGraph } from '../components/ZoomPlane'
 import { type Scale } from '../lib/scale'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
@@ -9,11 +10,11 @@ import { clamp, num } from '../lib/math'
 
 type Parent = { id: string; label: ReactNode; f: (x: number) => number; ranges: [number, number][]; keys: number[] }
 const PARENTS: Parent[] = [
-  { id: 'sq', label: 'x²', f: (x) => x * x, ranges: [[-4, 4]], keys: [-2, -1, 0, 1, 2] },
-  { id: 'root', label: '√x', f: Math.sqrt, ranges: [[0, 16]], keys: [0, 1, 4] },
-  { id: 'abs', label: '|x|', f: Math.abs, ranges: [[-9, 9]], keys: [-2, 0, 2] },
-  { id: 'cube', label: 'x³', f: (x) => x ** 3, ranges: [[-2.3, 2.3]], keys: [-1, 0, 1] },
-  { id: 'recip', label: <Frac n={1} d="x" />, f: (x) => 1 / x, ranges: [[-9, -0.12], [0.12, 9]], keys: [-1, 1, 2] },
+  { id: 'sq', label: 'x²', f: (x) => x * x, ranges: [[-15, 15]], keys: [-2, -1, 0, 1, 2] },
+  { id: 'root', label: '√x', f: Math.sqrt, ranges: [[0, 400]], keys: [0, 1, 4] },
+  { id: 'abs', label: '|x|', f: Math.abs, ranges: [[-200, 200]], keys: [-2, 0, 2] },
+  { id: 'cube', label: 'x³', f: (x) => x ** 3, ranges: [[-7, 7]], keys: [-1, 0, 1] },
+  { id: 'recip', label: <Frac n={1} d="x" />, f: (x) => 1 / x, ranges: [[-200, -0.02], [0.02, 200]], keys: [-1, 1, 2] },
 ]
 
 const STAGES = [
@@ -35,10 +36,11 @@ function curve(parent: Parent, s: Scale, p: number, a: number, k: number, d: num
   return parent.ranges
     .map(([lo, hi]) => {
       let path = ''
-      for (let i = 0; i <= 300; i++) {
-        const x = lo + ((hi - lo) * i) / 300
+      // wide ranges so the curve still reaches the edges zoomed out, sampled finely enough to stay smooth zoomed in
+      for (let i = 0; i <= 4000; i++) {
+        const x = lo + ((hi - lo) * i) / 4000
         const q = partial(x, parent.f(x), p, a, k, d, c)
-        if (Math.abs(q.y) > 200) continue
+        if (Math.abs(q.y) > 2000) continue
         path += `${path ? 'L' : 'M'}${s.X(q.x).toFixed(1)},${s.Y(q.y).toFixed(1)}`
       }
       return path
@@ -73,7 +75,7 @@ export function Transformations() {
       <Step kind="play" title="y = a · 𝑓(k(x − d)) + c">
         <Stage
           visual={
-            <Graph xMin={-9} xMax={9} yMin={-8} yMax={8} xLabelEvery={2} yLabelEvery={2}>
+            <ZoomGraph xMin={-9} xMax={9} yMin={-8} yMax={8} xLabelEvery={2} yLabelEvery={2}>
               {(s) => (
                 <>
                   <path d={curve(parent, s, 0, a, k, d, c)} fill="none" stroke="var(--color-muted)" strokeWidth={2} strokeDasharray="6 5" clipPath={s.clip} />
@@ -84,14 +86,14 @@ export function Transformations() {
                     return (
                       <g key={x0} clipPath={s.clip}>
                         <line x1={s.X(from.x)} y1={s.Y(from.y)} x2={s.X(to.x)} y2={s.Y(to.y)} stroke="var(--color-hi)" strokeOpacity={0.5} strokeDasharray="3 3" />
-                        <circle cx={s.X(from.x)} cy={s.Y(from.y)} r={4} fill="var(--color-muted)" />
-                        <circle cx={s.X(to.x)} cy={s.Y(to.y)} r={6} fill="var(--color-hi)" />
+                        <circle cx={s.X(from.x)} cy={s.Y(from.y)} r={PT} fill="var(--color-muted)" />
+                        <circle cx={s.X(to.x)} cy={s.Y(to.y)} r={PT} fill="var(--color-hi)" />
                       </g>
                     )
                   })}
                 </>
               )}
-            </Graph>
+            </ZoomGraph>
           }
         >
           <Segmented value={pid} onChange={setPid} options={PARENTS.map((x) => ({ value: x.id, label: x.label }))} />

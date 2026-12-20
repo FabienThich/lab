@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Graph, Plot } from '../components/Graph'
+import { Plot } from '../components/Graph'
+import { PT } from '../components/Plane'
+import { ZoomGraph } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Button, C, Callout, Derivation, Eq, Frac, H, Handle, Hint, Readout, Row, Slider, Sqrt, Stage, Step } from '../components/ui'
@@ -418,7 +420,7 @@ export function Optimization() {
             <div>
               <Picture prob={prob} x={xx} setX={setX} />
               <div className="border-t border-line">
-                <Graph
+                <ZoomGraph
                   xMin={0}
                   xMax={prob.xMax}
                   yMin={0}
@@ -434,10 +436,10 @@ export function Optimization() {
                       <Plot s={s} f={f} color="var(--color-side-c)" />
                       <Plot s={s} f={(t) => f(xx) + m * (t - xx)} from={Math.max(0, xx - d)} to={Math.min(prob.xMax, xx + d)} color="var(--color-hi)" />
                       <line x1={s.X(xx)} y1={s.Y(0)} x2={s.X(xx)} y2={s.Y(f(xx))} stroke="var(--color-side-b)" strokeDasharray="4 4" />
-                      <circle cx={s.X(xx)} cy={s.Y(f(xx))} r={7} fill={atMax ? 'var(--color-hi)' : 'var(--color-side-c)'} stroke="var(--color-page)" strokeWidth={2} />
+                      <circle cx={s.X(xx)} cy={s.Y(f(xx))} r={PT} fill={atMax ? 'var(--color-hi)' : 'var(--color-side-c)'} stroke="var(--color-page)" strokeWidth={2} />
                     </>
                   )}
-                </Graph>
+                </ZoomGraph>
               </div>
             </div>
           }

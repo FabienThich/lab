@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Graph, Plot } from '../components/Graph'
+import {  Plot } from '../components/Graph'
+import { PT } from '../components/Plane'
+import { ZoomGraph } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Button, C, Callout, Eq, Frac, H, Hint, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -122,16 +124,16 @@ export function Exponential() {
       <Step kind="play" title="y = a · bˣ">
         <Stage
           visual={
-            <Graph xMin={-5} xMax={5} yMin={-1} yMax={10}>
+            <ZoomGraph xMin={-5} xMax={5} yMin={-1} yMax={10}>
               {(s) => (
                 <>
-                  <line x1={s.X(-5)} y1={s.Y(0)} x2={s.X(5)} y2={s.Y(0)} stroke="var(--color-hi)" strokeWidth={2} strokeDasharray="6 5" />
+                  <line x1={s.X(s.xMin)} y1={s.Y(0)} x2={s.X(s.xMax)} y2={s.Y(0)} stroke="var(--color-hi)" strokeWidth={2} strokeDasharray="6 5" />
                   <Plot f={(x) => a * b ** x} s={s} />
-                  <circle cx={s.X(0)} cy={s.Y(a)} r={6} fill="var(--color-side-c)" />
+                  <circle cx={s.X(0)} cy={s.Y(a)} r={PT} fill="var(--color-side-c)" />
                   <text x={s.X(0) + 10} y={s.Y(a) - 8} fontSize={13} fontWeight={700} fill="var(--color-side-c)">(0, {num(a)})</text>
                 </>
               )}
-            </Graph>
+            </ZoomGraph>
           }
         >
           <Slider label={<C>a: starting value</C>} value={a} min={0.5} max={4} step={0.5} onChange={setA} color="var(--color-side-c)" />

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Eq, Frac, H, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -58,21 +58,21 @@ function Approach({ c, h }: { c: Case; h: number }) {
   const yl = c.f(xl), yr = c.f(xr)
   const clampY = (y: number) => Math.max(-2.6, Math.min(8.6, y))
   return (
-    <Plane xMin={-2} xMax={6} yMin={-2} yMax={8} box={30}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-2} xMax={6} yMin={-2} yMax={8} box={30}>
+      {({ pt, X, Y, path, xMin, yMin, yMax }) => (
         <>
-          {c === CASES.blow && <line x1={X(A0)} x2={X(A0)} y1={Y(8)} y2={Y(-2)} stroke="var(--color-muted)" strokeDasharray="4 4" />}
+          {c === CASES.blow && <line x1={X(A0)} x2={X(A0)} y1={Y(yMax)} y2={Y(yMin)} stroke="var(--color-muted)" strokeDasharray="4 4" />}
           {c === CASES.jump ? (
             <>
               <path d={path(c.f, -2, A0 - 0.001)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
               <path d={path(c.f, A0, 6)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
-              <circle cx={X(A0)} cy={Y(3)} r={4.5} fill="var(--color-panel-2)" stroke="var(--color-side-c)" strokeWidth={2} />
-              <circle cx={X(A0)} cy={Y(0)} r={4.5} fill="var(--color-side-c)" />
+              <circle cx={X(A0)} cy={Y(3)} r={pt * 1.15} fill="var(--color-panel-2)" stroke="var(--color-side-c)" strokeWidth={2} />
+              <circle cx={X(A0)} cy={Y(0)} r={pt} fill="var(--color-side-c)" />
             </>
           ) : (
             <path d={path(c.f)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
           )}
-          {c === CASES.hole && <circle cx={X(A0)} cy={Y(4)} r={5} fill="var(--color-panel-2)" stroke="var(--color-hi)" strokeWidth={2.2} />}
+          {c === CASES.hole && <circle cx={X(A0)} cy={Y(4)} r={pt * 1.15} fill="var(--color-panel-2)" stroke="var(--color-hi)" strokeWidth={2.2} />}
           {/* the two points closing in */}
           {[
             { x: xl, y: yl, col: 'var(--color-side-a)' },
@@ -80,13 +80,13 @@ function Approach({ c, h }: { c: Case; h: number }) {
           ].map((p, i) => (
             <g key={i}>
               <line x1={X(p.x)} x2={X(p.x)} y1={Y(0)} y2={Y(clampY(p.y))} stroke={p.col} strokeDasharray="3 3" />
-              <line x1={X(-2)} x2={X(p.x)} y1={Y(clampY(p.y))} y2={Y(clampY(p.y))} stroke={p.col} strokeDasharray="3 3" strokeOpacity={0.6} />
-              {p.y < 8.6 && <circle cx={X(p.x)} cy={Y(p.y)} r={5} fill={p.col} />}
+              <line x1={X(xMin)} x2={X(p.x)} y1={Y(clampY(p.y))} y2={Y(clampY(p.y))} stroke={p.col} strokeDasharray="3 3" strokeOpacity={0.6} />
+              {p.y < 8.6 && <circle cx={X(p.x)} cy={Y(p.y)} r={pt} fill={p.col} />}
             </g>
           ))}
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

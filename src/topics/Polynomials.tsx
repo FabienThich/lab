@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Plane } from '../components/Plane'
+import type { PlaneApi } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Eq, Frac, H, Handle, Hint, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -22,8 +23,9 @@ function endWords(a: number, n: number) {
 function Builder({ a, zeros, setZero }: { a: number; zeros: Zero[]; setZero: (i: number, r: number) => void }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const f = (x: number) => zeros.reduce((p, z) => p * (z.m ? (x - z.r) ** z.m : 1), a)
-  // the plane maps x in [−6, 6] onto 30 + 12 boxes × 26 px
-  const fromX = (px: number) => clamp(Math.round(-6 + (px - 30) / 26), -5, 5)
+  // drag positions go through the plane's current view (it can be zoomed or moved), kept here on every draw
+  const view = useRef<PlaneApi | null>(null)
+  const fromX = (px: number) => clamp(Math.round(view.current ? view.current.fromPx(px, 0).x : 0), -5, 5)
   // scale y so the bumps between the zeros fit: 6 boxes above and below, each a friendly number (1, 2, 5, 10, …)
   const rs = zeros.filter((z) => z.m).map((z) => z.r)
   const spread = Math.max(...rs) - Math.min(...rs)
@@ -39,23 +41,27 @@ function Builder({ a, zeros, setZero }: { a: number; zeros: Zero[]; setZero: (i:
   const drag2 = useSvgDrag(svgRef, (p) => setZero(2, fromX(p.x)))
   const drags = [drag0, drag1, drag2]
   return (
-    <Plane xMin={-6} xMax={6} yMin={-6 * yStep} yMax={6 * yStep} yStep={yStep} yLabelEvery={2} box={26} svgRef={svgRef}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-6} xMax={6} yMin={-6 * yStep} yMax={6 * yStep} yStep={yStep} yLabelEvery={2} box={26} svgRef={svgRef}>
+      {(api) => {
+        view.current = api
+        const { pt, X, Y, path } = api
+        return (
         <>
           <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={3.5} />
           {zeros.map((z, i) =>
             z.m ? (
               <g key={i}>
-                <Handle x={X(z.r)} y={Y(0)} color="var(--color-side-b)" onPointerDown={drags[i]} />
-                <text x={X(z.r)} y={Y(0) - 22} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--color-side-b)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+                <Handle x={X(z.r)} y={Y(0)} size={pt} color="var(--color-side-b)" onPointerDown={drags[i]} />
+                <text x={X(z.r)} y={Y(0) - pt * 2.8} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--color-side-b)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
                   {z.r < 0 ? `−${-z.r}` : z.r}
                 </text>
               </g>
             ) : null,
           )}
         </>
-      )}
-    </Plane>
+        )
+      }}
+    </ZoomPlane>
   )
 }
 

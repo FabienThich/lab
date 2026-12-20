@@ -457,9 +457,11 @@ function Formula({ card }: { card: FormulaCard }) {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm text-muted">
-        Learn it first: <Link to={`/${card.learn.slug}`} className="text-accent underline">{card.learn.title}</Link>, where the formula is proved.
-      </p>
+      {card.learn && (
+        <p className="mt-4 text-sm text-muted">
+          Learn it first: <Link to={`/${card.learn.slug}`} className="text-accent underline">{card.learn.title}</Link>, where the formula is proved.
+        </p>
+      )}
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { choose, type Choice } from './types'
 /** A number the way a textbook writes it: real minus sign, at most `d` decimals, no trailing zeros. */
 export function nm(x: number, d = 2): string {
   const r = Math.round(x * 10 ** d) / 10 ** d
-  const s = Math.abs(r).toFixed(d).replace(/\.?0+$/, '')
+  const s = d > 0 ? Math.abs(r).toFixed(d).replace(/\.?0+$/, '') : Math.abs(r).toFixed(0)
   return r < 0 && s !== '0' ? `−${s}` : s
 }
 /** Money: $1,234.56 */
@@ -17,7 +17,9 @@ export const M = ({ children }: { children: ReactNode }) => <span className="mat
 /** Math on its own large line inside a prompt. */
 export const Big = ({ children }: { children: ReactNode }) => <span className="math my-3 block text-2xl">{children}</span>
 
-const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', n: 'ⁿ' }
+const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '⁺', n: 'ⁿ' }
+/** subscripts for chemical formulas: H₂O */
+export const subs = (n: number | string) => String(n).split('').map((c) => (c >= '0' && c <= '9' ? '₀₁₂₃₄₅₆₇₈₉'[Number(c)] : c)).join('')
 export const sup = (n: number | string) => String(n).replace('−', '-').split('').map((c) => SUP[c] ?? c).join('')
 
 /** A sum of terms, e.g. [[2,'x²'],[-3,'x'],[1,'']] → 2x² − 3x + 1. Zero terms are dropped, 1x shows as x. */
@@ -49,7 +51,7 @@ export const plus = (c: number) => (c === 0 ? '' : c > 0 ? ` + ${nm(c, 4)}` : ` 
 export const Fr = FracNum
 
 /** Choices for a numeric answer: keys are the rounded value, so two wrong answers that land on the same number merge. */
-export function numChoices(rng: Rng, value: number, wrong: [number, ReactNode][], show: (x: number) => ReactNode, spread = () => value * (1 + (rng.int(1, 4) * (rng.chance(0.5) ? 1 : -1)) / 10)): Choice[] {
+export function numChoices(rng: Rng, value: number, wrong: [number, ReactNode][], show: (x: number) => ReactNode, spread = () => (value === 0 ? rng.int(1, 5) * (rng.chance(0.5) ? 1 : -1) : value * (1 + (rng.int(1, 4) * (rng.chance(0.5) ? 1 : -1)) / 10))): Choice[] {
   const key = (x: number) => `n:${(Math.round(x * 100) / 100).toFixed(2)}`
   return choose(
     rng,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { B, Button, C, Callout, Derivation, Eq, Frac, H, Hint, Slider, Stage, Step } from '../components/ui'
@@ -98,17 +98,17 @@ function Parabola({ b, c }: { b: number; c: number }) {
   const k = c - h * h
   // graph paper: square boxes, 1 across and 10 up (the vertex can sit as low as −56), numbered on the axes
   return (
-    <Plane xMin={-10} xMax={4} yMin={-60} yMax={30} xStep={1} yStep={10} xLabelEvery={2} box={24}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-10} xMax={4} yMin={-60} yMax={30} xStep={1} yStep={10} xLabelEvery={2} box={24}>
+      {({ pt, X, Y, path }) => (
         <>
           <path d={path((x) => x * x + b * x + c)} fill="none" stroke="var(--color-accent)" strokeWidth={3} />
-          <circle cx={X(-h)} cy={Y(k)} r={6} fill="var(--color-hi)" />
+          <circle cx={X(-h)} cy={Y(k)} r={pt} fill="var(--color-hi)" />
           <text x={X(-h) + 10} y={Y(k) + 18} fontSize={13} fontWeight={700} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={4}>
             vertex ({num(-h)}, {num(k)})
           </text>
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

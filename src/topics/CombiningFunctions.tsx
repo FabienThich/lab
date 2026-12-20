@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -29,13 +29,13 @@ function Picture({ op, x }: { op: Op; x: number }) {
   const innerCol = op === 'fog' ? 'var(--color-side-b)' : 'var(--color-side-a)'
   const outerCol = op === 'fog' ? 'var(--color-side-a)' : 'var(--color-side-b)'
   return (
-    <Plane xMin={-5} xMax={5} yMin={Y0} yMax={Y1} yStep={2} xLabelEvery={1} yLabelEvery={2} box={19}>
-      {({ X, Y, path }) => {
+    <ZoomPlane xMin={-5} xMax={5} yMin={Y0} yMax={Y1} yStep={2} xLabelEvery={1} yLabelEvery={2} box={19}>
+      {({ pt, X, Y, path, xMin, xMax }) => {
         const u = inner(x), v = h(x)
         const inView = (yy: number) => yy >= Y0 && yy <= Y1
         return (
           <>
-            {compose && <line x1={X(-5)} y1={Y(-5)} x2={X(5)} y2={Y(5)} stroke="var(--color-hi)" strokeDasharray="6 4" />}
+            {compose && <line x1={X(xMin)} y1={Y(xMin)} x2={X(xMax)} y2={Y(xMax)} stroke="var(--color-hi)" strokeDasharray="6 4" />}
             <path d={path(f)} fill="none" stroke="var(--color-side-a)" strokeWidth={2} strokeOpacity={0.85} />
             <path d={path(g)} fill="none" stroke="var(--color-side-b)" strokeWidth={2} strokeOpacity={0.85} />
             <path d={path(h)} fill="none" stroke="var(--color-side-c)" strokeWidth={3} />
@@ -48,8 +48,8 @@ function Picture({ op, x }: { op: Op; x: number }) {
             )}
             {op === 'prod' && (
               <>
-                <circle cx={X(x)} cy={Y(clip(f(x)))} r={4} fill="var(--color-side-a)" />
-                <circle cx={X(x)} cy={Y(clip(g(x)))} r={4} fill="var(--color-side-b)" />
+                <circle cx={X(x)} cy={Y(clip(f(x)))} r={pt} fill="var(--color-side-a)" />
+                <circle cx={X(x)} cy={Y(clip(g(x)))} r={pt} fill="var(--color-side-b)" />
               </>
             )}
             {compose && (
@@ -61,17 +61,17 @@ function Picture({ op, x }: { op: Op; x: number }) {
                     <line x1={X(x)} y1={Y(u)} x2={X(u)} y2={Y(u)} stroke="var(--color-hi)" strokeWidth={1.6} strokeDasharray="3 3" />
                     <line x1={X(u)} y1={Y(u)} x2={X(u)} y2={Y(clip(v))} stroke={outerCol} strokeWidth={2} strokeDasharray="3 3" />
                     <line x1={X(u)} y1={Y(clip(v))} x2={X(x)} y2={Y(clip(v))} stroke="var(--color-side-c)" strokeWidth={1.6} strokeDasharray="3 3" />
-                    {inView(u) && <circle cx={X(u)} cy={Y(u)} r={3.5} fill="var(--color-hi)" />}
+                    {inView(u) && <circle cx={X(u)} cy={Y(u)} r={pt} fill="var(--color-hi)" />}
                   </>
                 )}
-                {inView(u) && <circle cx={X(x)} cy={Y(u)} r={4} fill={innerCol} />}
+                {inView(u) && <circle cx={X(x)} cy={Y(u)} r={pt} fill={innerCol} />}
               </>
             )}
-            {inView(v) && <circle cx={X(x)} cy={Y(v)} r={5} fill="var(--color-side-c)" />}
+            {inView(v) && <circle cx={X(x)} cy={Y(v)} r={pt} fill="var(--color-side-c)" />}
           </>
         )
       }}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

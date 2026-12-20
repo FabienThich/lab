@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Callout, Derivation, Eq, Frac, H, Readout, Row, Slider, Stage, Step } from '../components/ui'
@@ -20,31 +20,31 @@ function RationalGraph({ k, z, p }: { k: number; z: number; p: number }) {
   const f = (x: number) => (k * (x - z)) / (x - p)
   const hole = z === p
   return (
-    <Plane xMin={-8} xMax={8} yMin={-8} yMax={8} xLabelEvery={2} yLabelEvery={2} box={19}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-8} xMax={8} yMin={-8} yMax={8} xLabelEvery={2} yLabelEvery={2} box={19}>
+      {({ pt, X, Y, path, xMin, xMax, yMin, yMax }) => (
         <>
-          <line x1={X(-8)} x2={X(8)} y1={Y(k)} y2={Y(k)} stroke="var(--color-side-a)" strokeWidth={1.6} strokeDasharray="6 4" />
-          {!hole && <line x1={X(p)} x2={X(p)} y1={Y(8)} y2={Y(-8)} stroke="var(--color-hi)" strokeWidth={1.6} strokeDasharray="6 4" />}
+          <line x1={X(xMin)} x2={X(xMax)} y1={Y(k)} y2={Y(k)} stroke="var(--color-side-a)" strokeWidth={1.6} strokeDasharray="6 4" />
+          {!hole && <line x1={X(p)} x2={X(p)} y1={Y(yMax)} y2={Y(yMin)} stroke="var(--color-hi)" strokeWidth={1.6} strokeDasharray="6 4" />}
           <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
           {hole ? (
-            <circle cx={X(p)} cy={Y(k)} r={5} fill="var(--color-panel-2)" stroke="var(--color-hi)" strokeWidth={2} />
+            <circle cx={X(p)} cy={Y(k)} r={pt * 1.15} fill="var(--color-panel-2)" stroke="var(--color-hi)" strokeWidth={2} />
           ) : (
             <>
-              <circle cx={X(z)} cy={Y(0)} r={5} fill="var(--color-side-b)" />
-              {p !== 0 && Math.abs(f(0)) < 8 && <circle cx={X(0)} cy={Y(f(0))} r={4} fill="var(--color-ink)" />}
+              <circle cx={X(z)} cy={Y(0)} r={pt} fill="var(--color-side-b)" />
+              {p !== 0 && Math.abs(f(0)) < 8 && <circle cx={X(0)} cy={Y(f(0))} r={pt} fill="var(--color-ink)" />}
             </>
           )}
-          <text x={X(7.8)} y={Y(k) - 5} textAnchor="end" fontSize={11} fontWeight={700} fill="var(--color-side-a)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+          <text x={X(xMax) - 4} y={Y(k) - 5} textAnchor="end" fontSize={11} fontWeight={700} fill="var(--color-side-a)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
             y = {num(k)}
           </text>
           {!hole && (
-            <text x={X(p) + 5} y={Y(7.4)} fontSize={11} fontWeight={700} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
+            <text x={X(p) + 5} y={Y(yMax) + 14} fontSize={11} fontWeight={700} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>
               x = {num(p)}
             </text>
           )}
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

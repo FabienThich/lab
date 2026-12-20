@@ -248,19 +248,24 @@ export function Handle({
   color = 'var(--color-accent)',
   onPointerDown,
   label,
+  size = 6,
 }: {
   x: number
   y: number
   color?: string
   onPointerDown: (e: PointerEvent<SVGGElement>) => void
   label?: string
+  /** the dot's radius: pass a Plane's `pt` so a handle matches the points on its graph */
+  size?: number
 }) {
   return (
     <g transform={`translate(${x},${y})`} onPointerDown={onPointerDown} className="cursor-grab active:cursor-grabbing">
-      <circle r={18} fill={color} opacity={0.18} />
-      <circle r={8} fill={color} stroke="var(--color-page)" strokeWidth={2.5} />
+      {/* a big invisible circle to grab (fingers), a faint ring that says "drag me", then the dot itself */}
+      <circle r={size * 3.2} fill="transparent" />
+      <circle r={size * 1.8} fill={color} opacity={0.2} />
+      <circle r={size} fill={color} stroke="var(--color-page)" strokeWidth={1.5} />
       {label && (
-        <text y={-22} textAnchor="middle" fontSize={13} fill={color} fontWeight={600}>
+        <text y={-size * 2.6} textAnchor="middle" fontSize={13} fill={color} fontWeight={600}>
           {label}
         </text>
       )}

@@ -16,7 +16,12 @@ export type PlaneApi = {
   xMax: number
   yMin: number
   yMax: number
+  /** the radius for a point on this plane: the same size on screen on every graph (about 6 px), whatever its scale */
+  pt: number
 }
+
+/** point radius in viewBox units for a 560-wide drawing (stages show graphs about 540 px wide) */
+export const PT = 6
 
 export function Plane({
   xMin,
@@ -88,7 +93,7 @@ export function Plane({
     }
     return d
   }
-  const api: PlaneApi = { X, Y, fromPx, path, svgRef, xMin, xMax, yMin, yMax }
+  const api: PlaneApi = { X, Y, fromPx, path, svgRef, xMin, xMax, yMin, yMax, pt: PT * k }
   const near = (v: number) => Math.abs(v - Math.round(v)) < 1e-9
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="graph-svg touch-none select-none">

@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Plane } from '../../components/Plane'
+import { ZoomPlane } from '../../components/ZoomPlane'
 import { Frac, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { Big, Fr, close, nm, numChoices, plus } from '../fmt'
@@ -436,18 +436,18 @@ function fourWays(rng: Rng): Problem {
     const y0 = Math.min(c - amp, 0) - 1, y1 = Math.max(c + amp, 0) + 1
     const nx = Math.round((x1 - x0) / sx)
     return (
-      <Plane xMin={x0} xMax={x1} yMin={y0} yMax={y1} xStep={sx} yStep={1} xLabelEvery={3} yLabelEvery={y1 - y0 > 12 ? 2 : 1} xLabel={(v) => `${nm(Math.round(v))}°`} box={Math.min(22, 300 / nx)}>
-        {({ X, Y, path }) => (
+      <ZoomPlane xLadder="double" xMin={x0} xMax={x1} yMin={y0} yMax={y1} xStep={sx} yStep={1} xLabelEvery={3} yLabelEvery={y1 - y0 > 12 ? 2 : 1} xLabel={(v) => `${nm(Math.round(v))}°`} box={Math.min(22, 300 / nx)}>
+        {({ pt, X, Y, path, xMin, xMax }) => (
           <>
-            <line x1={X(x0)} x2={X(x1)} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="5 4" />
+            <line x1={X(xMin)} x2={X(xMax)} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="5 4" />
             <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
-            <circle cx={X(xmax)} cy={Y(c + amp)} r={4} fill="var(--color-side-b)" />
+            <circle cx={X(xmax)} cy={Y(c + amp)} r={pt} fill="var(--color-side-b)" />
             <text x={X(xmax)} y={Y(c + amp) - 7} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-side-b)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>({nm(xmax)}°, {c + amp})</text>
-            <circle cx={X(xmax + P / 2)} cy={Y(c - amp)} r={4} fill="var(--color-side-a)" />
+            <circle cx={X(xmax + P / 2)} cy={Y(c - amp)} r={pt} fill="var(--color-side-a)" />
             <text x={X(xmax + P / 2)} y={Y(c - amp) + 15} textAnchor="middle" fontSize={10} fontWeight={700} fill="var(--color-side-a)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>({nm(xmax + P / 2)}°, {nm(c - amp)})</text>
           </>
         )}
-      </Plane>
+      </ZoomPlane>
     )
   }
   return prob(

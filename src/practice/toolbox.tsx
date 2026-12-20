@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { Plane } from '../components/Plane'
 import { Derivation, Frac, Slider } from '../components/ui'
+import { BohrDiagram, ELEMENTS } from './snc1w/chemistry'
 
 /* ---------- Grade 11 identities: everything comes from the unit circle ---------- */
 /** Exact values on the unit circle at the special angles. Keys name a value; the sign comes from the quadrant. */
@@ -182,12 +183,12 @@ function OneToOne() {
   return (
     <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <Plane xMin={-3} xMax={5} yMin={-2} yMax={18} xStep={1} yStep={2} yLabelEvery={2} box={24}>
-        {({ X, Y, path }) => (
+        {({ pt, X, Y, path }) => (
           <>
             <path d={path((v) => 2 ** v)} fill="none" stroke="var(--color-side-c)" strokeWidth={3} />
             <line x1={X(-3)} y1={Y(y)} x2={X(5)} y2={Y(y)} stroke="var(--color-side-b)" strokeWidth={2} strokeDasharray="6 4" />
             <line x1={X(x)} y1={Y(y)} x2={X(x)} y2={Y(0)} stroke="var(--color-side-a)" strokeWidth={2} />
-            <circle cx={X(x)} cy={Y(y)} r={6} fill="var(--color-hi)" />
+            <circle cx={X(x)} cy={Y(y)} r={pt} fill="var(--color-hi)" />
             <text x={X(x) + 6} y={Y(0) - 6} fontSize={12} fontWeight={700} fill="var(--color-side-a)" paintOrder="stroke" stroke="var(--color-panel)" strokeWidth={3}>x = {Math.round(x * 100) / 100}</text>
             <text x={X(5) - 4} y={Y(y) - 6} textAnchor="end" fontSize={12} fontWeight={700} fill="var(--color-side-b)" paintOrder="stroke" stroke="var(--color-panel)" strokeWidth={3}>y = {y}</text>
             <text x={X(-2.8)} y={Y(3)} fontSize={12} fill="var(--color-side-c)" paintOrder="stroke" stroke="var(--color-panel)" strokeWidth={3}>y = 2ˣ</text>
@@ -272,9 +273,155 @@ const sequenceLines = [
   { math: <>recursive: t₁ = a, tₙ = tₙ₋₁ + d   or   tₙ = r tₙ₋₁</>, note: 'where to start, and how to get the next term from the last one' },
 ]
 
+const chemistryLines = [
+  { math: <>pure substance: element (one kind of atom) or compound (elements chemically joined)</>, note: 'mixture: a solution looks the same throughout; a mechanical mixture has parts you can see' },
+  { math: <>chemical change → a new substance</>, note: 'clues: new colour, gas bubbles, heat or light, a precipitate, hard to reverse' },
+  { math: <>D = <Frac n="m" d="V" />, &nbsp; m = D × V, &nbsp; V = <Frac n="m" d="D" /></>, note: 'water is 1.00 g/cm³: less dense floats, more dense sinks' },
+  { math: <>protons = atomic number, &nbsp; neutrons = mass number − atomic number</>, note: 'electrons = protons in a neutral atom' },
+  { math: <>shells fill 2, 8, 8</>, note: 'period (row) = number of shells; groups 1–2 and 13–18 give the valence electrons (subtract 10 for 13–18)' },
+  { math: <>metals lose electrons → positive ions; non-metals gain → negative ions</>, note: 'each one ends up with a full outer shell, like a noble gas' },
+  { math: <>criss-cross the charges, then reduce: Mg²⁺ + Cl⁻ → MgCl₂</>, note: 'name the metal, then the non-metal with “-ide”: magnesium chloride' },
+  { math: <>Ca(OH)₂: Ca 1, O 2, H 2</>, note: 'a subscript after a bracket multiplies everything inside' },
+]
+
+const biologyLines = [
+  { math: <>biotic: living or once living · abiotic: never alive</>, note: 'light, water, temperature, soil and air are abiotic' },
+  { math: <>producer → primary consumer → secondary consumer → tertiary consumer</>, note: 'trophic levels 1, 2, 3, 4; the arrows show which way the energy flows' },
+  { math: <>10% rule: each level keeps about 10% of the energy of the level below</>, note: 'the other 90% is used for living or lost as heat, so food chains are short' },
+  { math: <>photosynthesis: carbon dioxide + water + light → glucose + oxygen</>, note: 'in the chloroplasts of plants and algae' },
+  { math: <>cellular respiration: glucose + oxygen → carbon dioxide + water + energy</>, note: 'in the mitochondria of every living cell, plant or animal' },
+  { math: <>mutualism +/+ · commensalism +/0 · parasitism +/− · predation +/− · competition −/−</>, note: 'how each species is affected' },
+  { math: <>population change = (births + immigration) − (deaths + emigration)</>, note: 'immigration moves in; emigration moves out' },
+  { math: <>biomagnification: the toxin multiplies at each step up the chain</>, note: 'top predators get the highest concentration' },
+]
+
+const spaceLines = [
+  { math: <>Mercury, Venus, Earth, Mars · Jupiter, Saturn · Uranus, Neptune</>, note: 'terrestrial (rocky) · gas giants · ice giants' },
+  { math: <>meteoroid (in space) → meteor (burning up) → meteorite (on the ground)</>, note: 'comets are icy with tails; asteroids are rocky, mostly between Mars and Jupiter' },
+  { math: <>nebula → main sequence → red giant → white dwarf</>, note: 'a Sun-like star; a massive star becomes a red supergiant, explodes as a supernova, and leaves a neutron star or black hole' },
+  { math: <>rotation (24 h) → day and night · revolution (365 days) → a year</>, note: 'the 23.5° tilt of the axis causes the seasons' },
+  { math: <>solar eclipse: Sun · Moon · Earth &nbsp;&nbsp; lunar eclipse: Sun · Earth · Moon</>, note: 'the middle one casts the shadow' },
+  { math: <>1 light-year = 9.46 × 10¹² km &nbsp;&nbsp; 1 AU = 1.5 × 10⁸ km</>, note: 'light from a star 50 light-years away left it 50 years ago' },
+]
+
+const electricityLines = [
+  { math: <>only electrons move · like charges repel · opposite charges attract</>, note: 'rubbing: the material lower in the electrostatic series takes electrons and becomes negative' },
+  { math: <>contact gives the same charge · induction gives the opposite charge on the near side</>, note: 'grounding lets extra charge flow away into Earth' },
+  { math: <>V = IR</>, note: 'proved on the Ohm’s law page: the slope of the V–I graph is R' },
+  { math: <>series: R<sub>T</sub> = R₁ + R₂ + … &nbsp;&nbsp; parallel: <Frac n="1" d={<>R<sub>T</sub></>} /> = <Frac n="1" d="R₁" /> + <Frac n="1" d="R₂" /> + …</>, note: 'series: same current, voltages add · parallel: same voltage, currents add' },
+  { math: <>P = VI &nbsp;&nbsp; E = P × t &nbsp;&nbsp; cost = E × price per kWh</>, note: 'change watts to kilowatts (÷ 1000) before finding kWh' },
+  { math: <>efficiency = <Frac n="useful energy out" d="total energy in" /> × 100%</>, note: 'never more than 100%: the rest is wasted, mostly as heat' },
+]
+
+const polyLines = [
+  { math: <>degree n, leading coefficient a: odd n → ends go opposite ways; even n → same way; a &gt; 0 → right end up</>, note: 'for huge x the leading term axⁿ outgrows all the others' },
+  { math: <>P(x) = (x − a)Q(x) + R → P(a) = 0 × Q(a) + R = R</>, note: 'the remainder theorem: put x = a into the division statement' },
+  { math: <>R = 0 ⟺ (x − a) is a factor ⟺ P(a) = 0</>, note: 'the factor theorem is the remainder theorem with no remainder' },
+  { math: <>sign chart: the sign flips at each zero of odd order, and the right end has the sign of a</>, note: 'how to solve a polynomial inequality' },
+  { math: <>f(x) = <Frac n="ax + b" d="cx + d" /> = <Frac n="a + b ÷ x" d="c + d ÷ x" /> → <Frac n="a" d="c" /> as x grows</>, note: 'divide top and bottom by x: the horizontal asymptote' },
+]
+const logLines = [
+  { math: <>log<sub>b</sub> y = x ⟺ b<sup>x</sup> = y</>, note: 'the log is the inverse of the exponential: it returns the exponent' },
+  { math: <>b<sup>m</sup> × b<sup>n</sup> = b<sup>m + n</sup> → log MN = log M + log N</>, note: 'each log law is an exponent law read backwards' },
+  { math: <>(b<sup>m</sup>)<sup>k</sup> = b<sup>mk</sup> → log M<sup>k</sup> = k log M</>, note: 'the power law: it brings an unknown exponent down' },
+  { math: <>b<sup>x</sup> = c → x log b = log c → x = <Frac n="log c" d="log b" /></>, note: 'take log of both sides, then divide' },
+  { math: <>check every answer: log of zero or a negative number is undefined</>, note: 'why log equations can have extraneous roots' },
+]
+const rateLines = [
+  { math: <>AROC = <Frac n="f(b) − f(a)" d="b − a" /></>, note: 'the slope of the secant through two points on the graph' },
+  { math: <>IROC = slope of the tangent ≈ <Frac n="f(a + h) − f(a)" d="h" /> with tiny h</>, note: 'as h shrinks the secant turns into the tangent (proved on the Rates of change page)' },
+  { math: <>(f ∘ g)(x) = f(g(x))</>, note: 'inside function first, then the outer one; the order matters' },
+  { math: <>even: f(−x) = f(x) &nbsp;&nbsp; odd: f(−x) = −f(x)</>, note: 'a polynomial with only even powers is even; only odd powers is odd' },
+]
+
+const quad10Lines = [
+  { math: <>(px + q)(rx + s) = prx² + (ps + qr)x + qs</>, note: 'four products (the algebra tiles page draws them as four rectangles)' },
+  { math: <>x² + bx + c = (x + m)(x + n) when mn = c and m + n = b</>, note: 'factoring runs the expansion backwards' },
+  { math: <>x² + bx = (x + <Frac n="b" d="2" />)² − (<Frac n="b" d="2" />)²</>, note: 'completing the square: the missing corner of the square' },
+  { math: <>ax² + bx + c = 0 → x = <Frac n={<>−b ± √(b² − 4ac)</>} d="2a" /></>, note: 'complete the square on the general equation; b² − 4ac decides how many roots' },
+]
+const geo10Lines = [
+  { math: <>d = √(Δx² + Δy²)</>, note: 'the segment is the hypotenuse of a right triangle with legs Δx and Δy' },
+  { math: <>M = (<Frac n={<>x₁ + x₂</>} d="2" />, <Frac n={<>y₁ + y₂</>} d="2" />)</>, note: 'the midpoint averages the endpoints' },
+  { math: <>m₁ × m₂ = −1</>, note: 'turn a line 90° and its rise and run swap, with one sign flipped' },
+  { math: <>x² + y² = r²</>, note: 'Pythagoras for every point a distance r from the origin' },
+  { math: <>add or subtract the equations to eliminate a variable</>, note: 'the solution is the point that lies on both lines' },
+]
+const trig10Lines = [
+  { math: <>similar triangles → equal ratios of matching sides</>, note: 'so in every right triangle with angle θ, opposite over hypotenuse is the same number: sin θ' },
+  { math: <>SOH CAH TOA</>, note: 'sin = opposite ÷ hypotenuse, cos = adjacent ÷ hypotenuse, tan = opposite ÷ adjacent' },
+  { math: <><Frac n="a" d="sin A" /> = <Frac n="b" d="sin B" /></>, note: 'drop an altitude h: h = b sin A = a sin B' },
+  { math: <>c² = a² + b² − 2ab cos C</>, note: 'Pythagoras with a correction term; when C = 90°, cos C = 0' },
+]
+
+const number9Lines = [
+  { math: <>a<sup>m</sup> × a<sup>n</sup> = a<sup>m + n</sup></>, note: 'count the factors: m of them, then n more' },
+  { math: <>a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m − n</sup>, so a⁰ = a<sup>n</sup> ÷ a<sup>n</sup> = 1</>, note: 'n factors cancel; a number divided by itself is 1' },
+  { math: <>(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></>, note: 'n groups of m factors' },
+  { math: <>p% = <Frac n="p" d="100" /></>, note: 'percent means “out of 100”; a p% increase multiplies by 1 + p ÷ 100' },
+  { math: <>I = Prt</>, note: 'simple interest: the same P × r every year, for t years' },
+]
+const algebra9Lines = [
+  { math: <>k(a + b) = ka + kb</>, note: 'the distributive property: a rectangle k wide split into two pieces' },
+  { math: <>do the same thing to both sides</>, note: 'undo operations in reverse order (the opposite of BEDMAS)' },
+  { math: <>m = <Frac n="rise" d="run" /></>, note: 'the slope is the same between any two points on a line (similar triangles)' },
+  { math: <>y = mx + b</>, note: 'start at b when x = 0, then add m for every step of 1 in x' },
+  { math: <>equal first differences ⟺ linear</>, note: 'a constant rate of change is a straight line' },
+]
+const geometry9Lines = [
+  { math: <>a² + b² = c²</>, note: 'four copies of the triangle rearranged in a square (the Pythagoras page)' },
+  { math: <>triangle angles add to 180°</>, note: 'tear off the corners and they make a straight line (the angle sum page)' },
+  { math: <>A = πr²</>, note: 'cut the circle into thin slices and unroll them into a rectangle πr by r' },
+  { math: <>V = (base area) × h; pyramids and cones get <Frac n="1" d="3" /></>, note: 'stack copies of the base; a point-topped shape holds one third' },
+  { math: <>surface area = add the areas of the net</>, note: 'unfold the shape flat and add the pieces' },
+]
+
+const derivLines = [
+  { math: <>f′(x) = lim<sub>h→0</sub> <Frac n="f(x + h) − f(x)" d="h" /></>, note: 'the slope of a secant, as the second point slides onto the first' },
+  { math: <>(x + h)ⁿ = xⁿ + nxⁿ⁻¹h + (terms with h²) → (xⁿ)′ = nxⁿ⁻¹</>, note: 'only the second term survives dividing by h and letting h → 0 (the power rule page)' },
+  { math: <>(uv)′ = u′v + uv′</>, note: 'a rectangle u by v grows by two strips, u′v and uv′; the corner is too small to count' },
+  { math: <><Frac n="dy" d="dx" /> = <Frac n="dy" d="du" /> × <Frac n="du" d="dx" /></>, note: 'rates multiply: if u changes 3 times as fast as x, and y 2 times as fast as u, y changes 6 times as fast as x' },
+  { math: <>(eˣ)′ = eˣ</>, note: 'e is the one base whose growth rate equals its own height' },
+]
+const appLines = [
+  { math: <>f′(x) = 0 at a local max or min</>, note: 'the tangent is flat at the top of a hill or the bottom of a valley' },
+  { math: <>f′ &gt; 0 increasing, f′ &lt; 0 decreasing</>, note: 'the sign of the slope' },
+  { math: <>f″ &gt; 0 concave up, f″ &lt; 0 concave down</>, note: 'the slope itself is increasing or decreasing' },
+  { math: <>v = s′, a = v′ = s″</>, note: 'velocity is the rate of change of position; acceleration of velocity' },
+  { math: <>related rates: differentiate the equation with respect to t</>, note: 'chain rule on every variable that changes with time' },
+]
+const vecLines = [
+  { math: <>|u| = √(x² + y² + z²)</>, note: 'Pythagoras twice: across the floor, then up' },
+  { math: <>u · v = |u||v| cos θ = u₁v₁ + u₂v₂ + u₃v₃</>, note: 'the cosine law on the triangle u, v, u − v makes the two forms equal' },
+  { math: <>|u × v| = |u||v| sin θ</>, note: 'base × height of the parallelogram' },
+  { math: <>r = r₀ + tm</>, note: 'start at a point, travel any multiple of the direction' },
+  { math: <>n · (r − r₀) = 0 → Ax + By + Cz + D = 0</>, note: 'every vector lying in the plane is perpendicular to the normal' },
+]
+
 export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'exponential-11': { title: 'Why equal bases mean equal exponents', body: <><OneToOne /><Derivation lines={expEqLines} /></> },
   'discrete-11': { title: 'Why tₙ = a + (n − 1)d and tₙ = arⁿ⁻¹, and why constant second differences mean a quadratic', body: <><Jumps /><Derivation lines={sequenceLines} /><Derivation lines={quadSeqLines} /></> },
   'trig-11': { title: 'Where the identities come from, and how to find every angle', body: <><UnitCircleProof /><Derivation lines={identityLines} /><Cast rad={false} /><Derivation lines={equationLines(false)} /></> },
+  'chemistry-9': { title: 'The rules these questions use', body: <><div className="grid gap-2 sm:grid-cols-2"><div><BohrDiagram el={ELEMENTS[10]} e={11} /><p className="text-center text-sm text-muted">sodium: 2, 8, 1</p></div><div><BohrDiagram el={ELEMENTS[16]} e={18} /><p className="text-center text-sm text-muted">the chloride ion Cl⁻: 2, 8, 8</p></div></div><Derivation lines={chemistryLines} /></> },
+  'biology-9': { title: 'The rules these questions use', body: <Derivation lines={biologyLines} /> },
+  'space-9': { title: 'The facts these questions use', body: <Derivation lines={spaceLines} /> },
+  'physics-9': { title: 'The rules these questions use', body: <Derivation lines={electricityLines} /> },
+  'exam-9-science': { title: 'Every rule in the course', body: <><Derivation lines={chemistryLines} /><Derivation lines={biologyLines} /><Derivation lines={spaceLines} /><Derivation lines={electricityLines} /></> },
+  'polynomials-12': { title: 'Why these rules work', body: <Derivation lines={polyLines} /> },
+  'logs-12': { title: 'Where the log laws come from', body: <Derivation lines={logLines} /> },
+  'rates-12': { title: 'Secants, tangents and compositions', body: <Derivation lines={rateLines} /> },
+  'exam-12-mhf4u': { title: 'The rules for the whole course', body: <><Derivation lines={polyLines} /><Derivation lines={logLines} /><Derivation lines={compoundLines} /><Derivation lines={rateLines} /></> },
+  'quadratics-10': { title: 'Where the quadratic tools come from', body: <Derivation lines={quad10Lines} /> },
+  'geometry-10': { title: 'Distance, midpoint, slopes and circles', body: <Derivation lines={geo10Lines} /> },
+  'trig-10': { title: 'Why the trig ratios and laws work', body: <Derivation lines={trig10Lines} /> },
+  'exam-10': { title: 'The rules for the whole course', body: <><Derivation lines={geo10Lines} /><Derivation lines={quad10Lines} /><Derivation lines={trig10Lines} /></> },
+  'number-9': { title: 'Why the number rules work', body: <Derivation lines={number9Lines} /> },
+  'algebra-9': { title: 'Why the algebra rules work', body: <Derivation lines={algebra9Lines} /> },
+  'geometry-9': { title: 'Where the measurement formulas come from', body: <Derivation lines={geometry9Lines} /> },
+  'exam-9': { title: 'The rules for the whole course', body: <><Derivation lines={number9Lines} /><Derivation lines={algebra9Lines} /><Derivation lines={geometry9Lines} /></> },
+  'derivatives-12': { title: 'Where the derivative rules come from', body: <Derivation lines={derivLines} /> },
+  'applications-12': { title: 'What the derivative tells you', body: <Derivation lines={appLines} /> },
+  'vectors-12': { title: 'Why the vector formulas work', body: <Derivation lines={vecLines} /> },
+  'exam-12-mcv4u': { title: 'The rules for the whole course', body: <><Derivation lines={derivLines} /><Derivation lines={appLines} /><Derivation lines={vecLines} /></> },
   'trig-12': { title: 'Proving the compound angle formula', body: <><UnitCircleProof /><Derivation lines={compoundLines} /><Cast rad /><Derivation lines={equationLines(true)} /></> },
 }

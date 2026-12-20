@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Plane } from '../../components/Plane'
+import { ZoomPlane } from '../../components/ZoomPlane'
 import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
@@ -280,18 +280,18 @@ function expGraph(rng: Rng): Problem {
   // graph paper: square boxes, 1 across and 2 up, numbered on the axes
   const visual = (done: boolean) => (
     <div>
-      <Plane xMin={-6} xMax={6} yMin={-12} yMax={12} xStep={1} yStep={2} xLabelEvery={2} yLabelEvery={2} box={21}>
-        {({ X, Y, path }) =>
+      <ZoomPlane xMin={-6} xMax={6} yMin={-12} yMax={12} xStep={1} yStep={2} xLabelEvery={2} yLabelEvery={2} box={21}>
+        {({ pt, X, Y, path, xMin, xMax }) =>
           done && (
             <>
-              <line x1={X(-6)} x2={X(6)} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="6 4" strokeWidth={2} />
+              <line x1={X(xMin)} x2={X(xMax)} y1={Y(c)} y2={Y(c)} stroke="var(--color-hi)" strokeDasharray="6 4" strokeWidth={2} />
               <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={3} className="anim-rise" />
-              <circle cx={X(0)} cy={Y(yint)} r={5} fill="var(--color-side-b)" className="anim-pop" />
-              <text x={X(6) - 4} y={Y(c) - 5} textAnchor="end" fontSize={11} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>y = {nm(c)}</text>
+              <circle cx={X(0)} cy={Y(yint)} r={pt} fill="var(--color-side-b)" className="anim-pop" />
+              <text x={X(xMax) - 4} y={Y(c) - 5} textAnchor="end" fontSize={11} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>y = {nm(c)}</text>
             </>
           )
         }
-      </Plane>
+      </ZoomPlane>
       {!done && <p className="text-center text-sm text-muted">the graph appears when you finish</p>}
     </div>
   )

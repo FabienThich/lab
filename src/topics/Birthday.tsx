@@ -54,15 +54,15 @@ const smooth = (x: number) => {
 function Curve({ n, runs }: { n: number; runs: { n: number; hits: number; total: number }[] }) {
   return (
     <Plane xMin={0} xMax={70} yMin={0} yMax={1} xStep={5} yStep={0.1} xLabelEvery={2} yLabelEvery={5} box={20} yLabel={(v) => String(Math.round(v * 10) / 10)}>
-      {({ X, Y, path }) => (
+      {({ pt, X, Y, path }) => (
         <>
           <line x1={X(0)} x2={X(70)} y1={Y(0.5)} y2={Y(0.5)} stroke="var(--color-muted)" strokeDasharray="4 4" />
           <path d={path(smooth, 1, 70)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
           {runs.map((r) => (
-            <circle key={r.n} cx={X(r.n)} cy={Y(r.hits / r.total)} r={4} fill="var(--color-side-b)" />
+            <circle key={r.n} cx={X(r.n)} cy={Y(r.hits / r.total)} r={pt} fill="var(--color-side-b)" />
           ))}
           <line x1={X(n)} x2={X(n)} y1={Y(0)} y2={Y(pShare(n))} stroke="var(--color-hi)" strokeDasharray="3 3" />
-          <circle cx={X(n)} cy={Y(pShare(n))} r={5} fill="var(--color-side-c)" />
+          <circle cx={X(n)} cy={Y(pShare(n))} r={pt} fill="var(--color-side-c)" />
         </>
       )}
     </Plane>

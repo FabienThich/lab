@@ -54,15 +54,17 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
         </span>
         <h1 className="mb-2 text-3xl font-bold tracking-tight sm:text-4xl">{info.title}</h1>
         <p className="max-w-2xl text-lg text-muted">{info.blurb}</p>
-        <p className="mt-2 text-sm text-muted">
-          Learn it first:{' '}
-          {info.learn.map((l, i) => (
-            <span key={l.slug}>
-              {i > 0 && ', '}
-              <Link to={`/${l.slug}`} className="text-accent underline">{l.title}</Link>
-            </span>
-          ))}
-        </p>
+        {info.learn.length > 0 && (
+          <p className="mt-2 text-sm text-muted">
+            Learn it first:{' '}
+            {info.learn.map((l, i) => (
+              <span key={l.slug}>
+                {i > 0 && ', '}
+                <Link to={`/${l.slug}`} className="text-accent underline">{l.title}</Link>
+              </span>
+            ))}
+          </p>
+        )}
       </header>
       <Step kind="play" title="Practice">
         <div className="-mt-12 mb-2 flex justify-end">

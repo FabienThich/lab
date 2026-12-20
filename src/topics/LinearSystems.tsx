@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Callout, Derivation, Eq, H, Readout, Row, Slider, Stage, Step } from '../components/ui'
@@ -13,18 +13,18 @@ function Plot({ b1, m1, b2, m2, use }: { b1: number; m1: number; b2: number; m2:
   // graph paper: square boxes, 1 GB across and $25 up, numbered on the axes
   return (
     <div>
-      <Plane xMin={0} xMax={XMAX} yMin={0} yMax={YMAX} xStep={1} yStep={25} yLabel={(v) => `$${v}`} box={48}>
-        {({ X, Y }) => (
+      <ZoomPlane xMin={0} xMax={XMAX} yMin={0} yMax={YMAX} xStep={1} yStep={25} yLabel={(v) => `$${v}`} box={48}>
+        {({ pt, X, Y, xMin, xMax, yMin, yMax }) => (
           <>
-            <line x1={X(0)} y1={Y(b1)} x2={X(XMAX)} y2={Y(b1 + m1 * XMAX)} stroke="var(--color-side-a)" strokeWidth={3.5} />
-            <line x1={X(0)} y1={Y(b2)} x2={X(XMAX)} y2={Y(b2 + m2 * XMAX)} stroke="var(--color-side-b)" strokeWidth={3.5} strokeDasharray={m1 === m2 && b1 === b2 ? '10 8' : undefined} />
-            <line x1={X(use)} y1={Y(YMAX)} x2={X(use)} y2={Y(0)} stroke="var(--color-muted)" strokeDasharray="4 4" />
-            <circle cx={X(use)} cy={Y(b1 + m1 * use)} r={5} fill="var(--color-side-a)" />
-            <circle cx={X(use)} cy={Y(b2 + m2 * use)} r={5} fill="var(--color-side-b)" />
+            <line x1={X(xMin)} y1={Y(b1 + m1 * xMin)} x2={X(xMax)} y2={Y(b1 + m1 * xMax)} stroke="var(--color-side-a)" strokeWidth={3.5} />
+            <line x1={X(xMin)} y1={Y(b2 + m2 * xMin)} x2={X(xMax)} y2={Y(b2 + m2 * xMax)} stroke="var(--color-side-b)" strokeWidth={3.5} strokeDasharray={m1 === m2 && b1 === b2 ? '10 8' : undefined} />
+            <line x1={X(use)} y1={Y(yMax)} x2={X(use)} y2={Y(yMin)} stroke="var(--color-muted)" strokeDasharray="4 4" />
+            <circle cx={X(use)} cy={Y(b1 + m1 * use)} r={pt} fill="var(--color-side-a)" />
+            <circle cx={X(use)} cy={Y(b2 + m2 * use)} r={pt} fill="var(--color-side-b)" />
             {hitOnScreen && hit !== null && (
               <>
-                <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={14} fill="var(--color-hi)" opacity={0.25} />
-                <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={7} fill="var(--color-hi)" />
+                <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={pt * 2} fill="var(--color-hi)" opacity={0.25} />
+                <circle cx={X(hit)} cy={Y(b1 + m1 * hit)} r={pt} fill="var(--color-hi)" />
                 <text x={X(hit) + (hit > 7 ? -12 : 12)} y={Y(b1 + m1 * hit) - 14} textAnchor={hit > 7 ? 'end' : 'start'} fontSize={14} fontWeight={700} fill="var(--color-hi)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={4}>
                   ({round(hit, 1)} GB, ${round(b1 + m1 * hit, 2)})
                 </text>
@@ -32,7 +32,7 @@ function Plot({ b1, m1, b2, m2, use }: { b1: number; m1: number; b2: number; m2:
             )}
           </>
         )}
-      </Plane>
+      </ZoomPlane>
       <p className="text-center text-sm text-muted">data used (GB)</p>
     </div>
   )

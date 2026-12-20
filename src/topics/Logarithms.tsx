@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Plane } from '../components/Plane'
+import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, C, Callout, Derivation, Eq, Frac, Readout, Row, Segmented, Slider, Stage, Step } from '../components/ui'
@@ -14,17 +14,17 @@ const sub = (b: number) => String(b).replace(/\d/g, (d) => '₀₁₂₃₄₅�
 function Mirror({ b, k }: { b: number; k: number }) {
   const v = b ** k
   return (
-    <Plane xMin={-3} xMax={9} yMin={-3} yMax={9} box={22}>
-      {({ X, Y, path }) => (
+    <ZoomPlane xMin={-3} xMax={9} yMin={-3} yMax={9} box={22}>
+      {({ pt, X, Y, path, xMin, xMax }) => (
         <>
-          <line x1={X(-3)} y1={Y(-3)} x2={X(9)} y2={Y(9)} stroke="var(--color-hi)" strokeDasharray="6 4" />
+          <line x1={X(xMin)} y1={Y(xMin)} x2={X(xMax)} y2={Y(xMax)} stroke="var(--color-hi)" strokeDasharray="6 4" />
           <path d={path((x) => b ** x)} fill="none" stroke="var(--color-side-a)" strokeWidth={2.5} />
           <path d={path((x) => (x > 0 ? Math.log(x) / Math.log(b) : NaN), 0.01, 9)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
           {v <= 9.5 && (
             <>
               <line x1={X(k)} y1={Y(v)} x2={X(v)} y2={Y(k)} stroke="var(--color-muted)" strokeDasharray="3 3" />
-              <circle cx={X(k)} cy={Y(v)} r={5} fill="var(--color-side-a)" />
-              <circle cx={X(v)} cy={Y(k)} r={5} fill="var(--color-side-c)" />
+              <circle cx={X(k)} cy={Y(v)} r={pt} fill="var(--color-side-a)" />
+              <circle cx={X(v)} cy={Y(k)} r={pt} fill="var(--color-side-c)" />
               <line x1={X(v)} y1={Y(0)} x2={X(v)} y2={Y(k)} stroke="var(--color-side-b)" strokeWidth={2.5} />
             </>
           )}
@@ -32,7 +32,7 @@ function Mirror({ b, k }: { b: number; k: number }) {
           <text x={X(5)} y={Y(Math.log(5) / Math.log(b)) - 10} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-side-c)" paintOrder="stroke" stroke="var(--color-panel-2)" strokeWidth={3}>y = log{sub(b)} x</text>
         </>
       )}
-    </Plane>
+    </ZoomPlane>
   )
 }
 

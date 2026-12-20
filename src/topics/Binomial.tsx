@@ -24,7 +24,7 @@ function Bars({ n, p, k, counts, trials }: { n: number; p: number; k: number; co
     // bar k sits at x = k + 1, so the y-axis stays clear of the k = 0 bar
     <Plane xMin={0} xMax={Math.max(n + 2, 8)} yMin={0} yMax={yMax} xStep={1} yStep={yMax / 6} xLabelEvery={1} yLabelEvery={3} box={24}
       xLabel={(v) => (v >= 1 && v <= n + 1 ? String(v - 1) : '')} yLabel={(v) => String(Math.round(v * 100) / 100)}>
-      {({ X, Y }) => (
+      {({ pt, X, Y }) => (
         <>
           {Array.from({ length: n + 1 }, (_, j) => {
             const v = prob(n, p, j)
@@ -33,7 +33,7 @@ function Bars({ n, p, k, counts, trials }: { n: number; p: number; k: number; co
                 fill={j === k ? 'var(--color-hi)' : 'var(--color-side-c)'} fillOpacity={j === k ? 0.9 : 0.55} />
             )
           })}
-          {trials > 0 && counts.slice(0, n + 1).map((c, j) => <circle key={j} cx={X(j + 1)} cy={Y(Math.min(yMax, c / trials))} r={4.5} fill="var(--color-side-b)" />)}
+          {trials > 0 && counts.slice(0, n + 1).map((c, j) => <circle key={j} cx={X(j + 1)} cy={Y(Math.min(yMax, c / trials))} r={pt} fill="var(--color-side-b)" />)}
         </>
       )}
     </Plane>

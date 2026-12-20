@@ -106,7 +106,7 @@ const Cols = ({ children }: { children: ReactNode }) => <div className="inline-g
 const Label = ({ children }: { children: ReactNode }) => <div className="mb-1 text-xs font-bold tracking-wider text-muted uppercase">{children}</div>
 
 type Form = 'simple' | 'leading' | 'two'
-const STEPS: Record<Form, number> = { simple: 5, leading: 6, two: 4 }
+const STEPS: Record<Form, number> = { simple: 5, leading: 7, two: 7 }
 
 function MatchForm() {
   const [form, setForm] = useState<Form>('simple')
@@ -127,8 +127,8 @@ function MatchForm() {
         onChange={pick}
         options={[
           { value: 'simple', label: '(x + n)(x + m)' },
-          { value: 'leading', label: '(ax + m)(bx + n)' },
-          { value: 'two', label: '(ax + m)(by + n)' },
+          { value: 'leading', label: '(px + q)(rx + s)' },
+          { value: 'two', label: '(px + qy)(rx + sy)' },
         ]}
       />
 
@@ -190,107 +190,7 @@ function MatchForm() {
           </>
         )}
 
-        {form === 'leading' && (
-          <>
-            <div className="anim-rise">
-              <Label>Start</Label>
-              <div className="math text-2xl">(ax + <B>m</B>)(bx + <B>n</B>)</div>
-              <p className="mt-1 text-sm text-muted">a and b are already used inside the brackets, so standard form uses capitals: Ax² + Bx + C.</p>
-            </div>
-            {show(2) && (
-              <div className="anim-rise">
-                <Label>Multiply every term by every term</Label>
-                <div className="math text-2xl">
-                  abx² + <span className="text-side-c">anx + bmx</span> + <B>mn</B>
-                </div>
-              </div>
-            )}
-            {show(3) && (
-              <div className="anim-rise">
-                <Label>Collect the x terms, then match to standard form</Label>
-                <Cols>
-                  <Pill tone="a">abx²</Pill>
-                  <Pill tone="c" delay={0.1}>(an + bm)x</Pill>
-                  <Pill tone="b" delay={0.2}>mn</Pill>
-                  <Arrow delay={0.35} />
-                  <Arrow delay={0.45} />
-                  <Arrow delay={0.55} />
-                  <Pill tone="a" delay={0.6}>Ax²</Pill>
-                  <Pill tone="c" delay={0.7}>Bx</Pill>
-                  <Pill tone="b" delay={0.8}>C</Pill>
-                </Cols>
-              </div>
-            )}
-            {show(4) && (
-              <div className="anim-rise flex flex-wrap items-center gap-3">
-                <Pill tone="a">A = ab</Pill>
-                <Pill tone="c" delay={0.1}>B = an + bm</Pill>
-                <Pill tone="b" delay={0.2}>C = mn</Pill>
-              </div>
-            )}
-            {show(5) && (
-              <div className="anim-rise space-y-2">
-                <Label>The two middle numbers are an and bm</Label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Pill tone="hi">an × bm = ab × mn = A × C</Pill>
-                  <Pill tone="c" delay={0.15}>an + bm = B</Pill>
-                </div>
-                <p className="text-lg">
-                  So look for two numbers that <strong className="text-hi">multiply to AC</strong> and <strong className="text-side-c">add to B</strong>.
-                </p>
-              </div>
-            )}
-            {show(6) && (
-              <div className="anim-rise space-y-1 rounded-lg border border-line p-3">
-                <Label>Example: 6x² + 7x + 2</Label>
-                <div className="math text-xl">AC = 6 × 2 = 12: &nbsp;<span className="text-hi">3 × 4 = 12</span>, &nbsp;<span className="text-side-c">3 + 4 = 7</span></div>
-                <div className="math text-xl">6x² + 3x + 4x + 2 = 3x(2x + 1) + 2(2x + 1) = (3x + 2)(2x + 1)</div>
-                <div className="text-sm text-muted">split 7x into 3x + 4x, then group in pairs</div>
-              </div>
-            )}
-          </>
-        )}
-
-        {form === 'two' && (
-          <>
-            <div className="anim-rise">
-              <Label>Start</Label>
-              <div className="math text-2xl">(ax + <B>m</B>)(by + <B>n</B>)</div>
-            </div>
-            {show(2) && (
-              <div className="anim-rise">
-                <Label>Multiply every term by every term: four different terms, nothing to collect</Label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Pill tone="a">abxy</Pill>
-                  <Pill tone="a" delay={0.1}>anx</Pill>
-                  <Pill tone="b" delay={0.2}>bmy</Pill>
-                  <Pill tone="b" delay={0.3}>mn</Pill>
-                </div>
-              </div>
-            )}
-            {show(3) && (
-              <div className="anim-rise">
-                <Label>Group them in pairs, and take out what each pair shares</Label>
-                <div className="flex flex-wrap items-center gap-2 text-xl">
-                  <Pill tone="a">ax(by + n)</Pill>
-                  <span>+</span>
-                  <Pill tone="b" delay={0.15}>m(by + n)</Pill>
-                  <span className="mx-1">=</span>
-                  <Pill tone="c" delay={0.35}>(ax + m)(by + n)</Pill>
-                </div>
-              </div>
-            )}
-            {show(4) && (
-              <div className="anim-rise space-y-1 rounded-lg border border-line p-3">
-                <Label>Example: 6xy + 3x + 4y + 2</Label>
-                <div className="math text-xl">
-                  <span className="text-side-a">3x(2y + 1)</span> + <span className="text-side-b">2(2y + 1)</span> = <span className="text-side-c">(3x + 2)(2y + 1)</span>
-                </div>
-                <div className="text-sm text-muted">factoring by grouping is the expansion run backwards</div>
-              </div>
-            )}
-          </>
-        )}
+        {form !== 'simple' && <LeadingProof y={form === 'two'} show={show} />}
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -304,6 +204,105 @@ function MatchForm() {
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * (px + q)(rx + s), or with y: (px + qy)(rx + sy). Expanding splits the middle term into two pieces, ps and qr. Those
+ * pieces add to b and multiply to (ps)(qr) = (pr)(qs) = ac. So to factor, find two numbers that add to b and multiply to
+ * ac: they ARE ps and qr, and splitting bx into them and grouping in pairs runs the expansion backwards.
+ */
+function LeadingProof({ y, show }: { y: boolean; show: (k: number) => boolean }) {
+  const Y = (t: string) => (y ? t : '') // the y that rides along in the two-variable version
+  const mid = y ? 'xy' : 'x'
+  const end = y ? 'y²' : ''
+  const one = y ? 'y' : '1'
+  return (
+    <>
+      <div className="anim-rise">
+        <Label>Start</Label>
+        <div className="math text-2xl">(<A>p</A>x + <B>q</B>{Y('y')})(<A>r</A>x + <B>s</B>{Y('y')})</div>
+        <p className="mt-1 text-sm text-muted">
+          p and r are the numbers in front of x; q and s are the {y ? 'numbers in front of y' : 'constants'}. Goal: see why factoring {y ? 'ax² + bxy + cy²' : 'ax² + bx + c'} means finding two numbers that add to b and multiply to ac.
+        </p>
+      </div>
+      {show(2) && (
+        <div className="anim-rise">
+          <Label>1. Expand: the middle term comes out already split into two pieces</Label>
+          <div className="math text-2xl">
+            <A>pr</A>x² + <span className="text-side-c">ps{mid} + qr{mid}</span> + <B>qs</B>{end}
+          </div>
+        </div>
+      )}
+      {show(3) && (
+        <div className="anim-rise">
+          <Label>Match to standard form</Label>
+          <Cols>
+            <Pill tone="a">prx²</Pill>
+            <Pill tone="c" delay={0.1}>(ps + qr){mid}</Pill>
+            <Pill tone="b" delay={0.2}>qs{end}</Pill>
+            <Arrow delay={0.35} />
+            <Arrow delay={0.45} />
+            <Arrow delay={0.55} />
+            <Pill tone="a" delay={0.6}>ax²</Pill>
+            <Pill tone="c" delay={0.7}>b{mid}</Pill>
+            <Pill tone="b" delay={0.8}>c{end}</Pill>
+          </Cols>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Pill tone="a">a = pr</Pill>
+            <Pill tone="c" delay={0.1}>b = ps + qr</Pill>
+            <Pill tone="b" delay={0.2}>c = qs</Pill>
+          </div>
+        </div>
+      )}
+      {show(4) && (
+        <div className="anim-rise space-y-2">
+          <Label>2. The two pieces, ps and qr, are the two numbers</Label>
+          <div className="flex flex-wrap items-center gap-3">
+            <Pill tone="c">ps + qr = b</Pill>
+            <Pill tone="hi" delay={0.15}>(pr)(qs) = ac</Pill>
+          </div>
+          <p className="text-lg">
+            They <strong className="text-side-c">add to b</strong>. Multiply them and the same four letters regroup into (pr)(qs): they <strong className="text-hi">multiply to ac</strong>.
+            So the two numbers you look for are exactly the two pieces the middle term was made from.
+          </p>
+        </div>
+      )}
+      {show(5) && (
+        <div className="anim-rise space-y-2">
+          <Label>3. Grouping runs the expansion backwards</Label>
+          <div className="math text-xl">
+            <A>pr</A>x² + <span className="text-side-c">ps{mid} + qr{mid}</span> + <B>qs</B>{end}
+          </div>
+          <div className="math text-xl">
+            = px(rx + s{Y('y')}) + q{Y('y')}(rx + s{Y('y')}) = <span className="text-side-c">(px + q{Y('y')})(rx + s{Y('y')})</span>
+          </div>
+          <p className="text-lg">Split b{mid} into those two pieces and you are back at step 1, so grouping in pairs must give the brackets back.</p>
+        </div>
+      )}
+      {show(6) && (
+        <div className="anim-rise space-y-2">
+          <Label>4. When a = 1 (p = r = 1)</Label>
+          <p className="text-lg">
+            The pieces are just s and q: they add to b and multiply to qs = c. That is the rule on the first tab: two numbers that <strong className="text-side-b">multiply to c</strong> and <strong className="text-side-c">add to b</strong>. It is the same rule, since ac = c when a = 1.
+          </p>
+        </div>
+      )}
+      {show(7) && (
+        <div className="anim-rise space-y-1 rounded-lg border border-line p-3">
+          <Label>Example: 6x² + 7{mid} + 2{end}</Label>
+          <div className="math text-xl">
+            a = 6, b = 7, c = 2: &nbsp;<span className="text-hi">ac = 12 = 3 × 4</span>, &nbsp;<span className="text-side-c">3 + 4 = 7</span>
+          </div>
+          <div className="math text-xl">
+            6x² + 3{mid} + 4{mid} + 2{end} = 3x(2x + {one}) + 2{Y('y')}(2x + {one}) = (3x + 2{Y('y')})(2x + {one})
+          </div>
+          <div className="text-sm text-muted">
+            split 7{mid} into 3{mid} + 4{mid}, then group in pairs. Check: p = 3, q = 2, r = 2, s = 1 gives the pieces ps = 3 and qr = 4.
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 

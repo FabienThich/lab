@@ -26,9 +26,9 @@ function Staircase({ N }: { N: number }) {
   const rows = n + (r > 0 ? 1 : 0)
   const widest = 4 + n + (r > 0 ? 1 : 0)
   const small = rows <= 12
-  const cw = Math.min(30, 520 / widest) // cell width
+  const cw = Math.min(30, 450 / widest) // cell width (leaves room on the right for the "n digits" label)
   const rh = Math.min(30, 330 / Math.max(rows, 1)) // row height
-  const H = rows * rh + 40
+  const H = rows * rh + 52 // room under the rows for the two sum labels
   const x0 = 20, y0 = 20
 
   return (
@@ -62,7 +62,7 @@ function Staircase({ N }: { N: number }) {
       })}
       {n > 0 && (
         <>
-          <text x={x0 + 2 * cw} y={y0 + rows * rh + 22} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-side-a)">1234 × {n}</text>
+          <text x={Math.max(x0 + 2 * cw, x0 + 36)} y={y0 + rows * rh + 22} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-side-a)">1234 × {n}</text>
           <text x={x0 + (4 + n) * cw + 8} y={y0 + (n - 0.5) * rh + 5} fontSize={13} fontWeight={700} fill="var(--color-ink)">{n + 4} digits</text>
           <text x={x0 + (4 + n / 2) * cw + 10} y={y0 + rows * rh + 22} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-side-b)">
             {n === 1 ? '5' : n === 2 ? '5 + 10' : `5 + 10 + … + ${5 * n}`}

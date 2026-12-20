@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Graph } from '../components/Graph'
-import { makeScale, type Scale } from '../lib/scale'
+import { PT } from '../components/Plane'
+import { ZoomGraph } from '../components/ZoomPlane'
+import type { Scale } from '../lib/scale'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
 import { A, B, Button, Callout, Derivation, Eq, Frac, Handle, Hint, Readout, Row, Segmented, Stage, Step } from '../components/ui'
@@ -14,7 +15,6 @@ const FNS: Fn[] = [
   { id: 'sq', label: <>𝑓(x) = x²</>, inv: <>y = ±√x (not a function!)</>, f: (x) => x * x, from: -2.6, to: 2.6, oneToOne: false },
   { id: 'exp', label: <>𝑓(x) = 2ˣ</>, inv: <>𝑓⁻¹(x) = log₂ x (Grade 12!)</>, f: (x) => 2 ** x, from: -6, to: 2.6, oneToOne: true },
 ]
-const SC = makeScale(-6, 6, -6, 6)
 
 function path(fn: Fn, s: Scale, t: number, from: number, to: number) {
   let d = ''
@@ -32,25 +32,28 @@ function path(fn: Fn, s: Scale, t: number, from: number, to: number) {
 function Mirror({ fn, x0, setX0, t, restrict }: { fn: Fn; x0: number; setX0: (v: number) => void; t: number; restrict: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const from = restrict ? 0 : fn.from
-  const drag = useSvgDrag(svgRef, (p) => setX0(Math.round(clamp(SC.fromX(p.x), from, fn.to) * 10) / 10))
+  // drag positions go through the graph's current view (it can be zoomed or moved), kept here on every draw
+  const view = useRef<Scale | null>(null)
+  const drag = useSvgDrag(svgRef, (p) => view.current && setX0(Math.round(clamp(view.current.fromX(p.x), from, fn.to) * 10) / 10))
   const y0 = fn.f(x0)
   return (
-    <Graph xMin={-6} xMax={6} yMin={-6} yMax={6} svgRef={svgRef}>
+    <ZoomGraph xMin={-6} xMax={6} yMin={-6} yMax={6} svgRef={svgRef}>
       {(s) => (
         <>
-          <line x1={s.X(-6)} y1={s.Y(-6)} x2={s.X(6)} y2={s.Y(6)} stroke="var(--color-muted)" strokeWidth={2} strokeDasharray="7 6" />
+          {void (view.current = s)}
+          <line x1={s.X(s.xMin)} y1={s.Y(s.xMin)} x2={s.X(s.xMax)} y2={s.Y(s.xMax)} stroke="var(--color-muted)" strokeWidth={2} strokeDasharray="7 6" />
           <text x={s.X(5.2)} y={s.Y(5.6)} fontSize={13} fill="var(--color-muted)">y = x</text>
           <path d={path(fn, s, 0, from, fn.to)} fill="none" stroke="var(--color-side-a)" strokeWidth={3.5} clipPath={s.clip} />
           {t > 0.01 && <path d={path(fn, s, t, from, fn.to)} fill="none" stroke="var(--color-side-b)" strokeWidth={3.5} clipPath={s.clip} />}
           {/* a point and its mirror image */}
           <line x1={s.X(x0)} y1={s.Y(y0)} x2={s.X(y0)} y2={s.Y(x0)} stroke="var(--color-hi)" strokeDasharray="4 4" clipPath={s.clip} />
-          <circle cx={s.X(y0)} cy={s.Y(x0)} r={7} fill="var(--color-side-b)" stroke="var(--color-page)" strokeWidth={2} clipPath={s.clip} />
+          <circle cx={s.X(y0)} cy={s.Y(x0)} r={PT} fill="var(--color-side-b)" stroke="var(--color-page)" strokeWidth={2} clipPath={s.clip} />
           <text x={s.X(y0) + 10} y={s.Y(x0) + 18} fontSize={13} fontWeight={700} fill="var(--color-side-b)">({num(y0, 2)}, {num(x0)})</text>
           <Handle x={s.X(x0)} y={s.Y(y0)} color="var(--color-side-a)" onPointerDown={drag} />
           <text x={s.X(x0) - 10} y={s.Y(y0) - 18} textAnchor="end" fontSize={13} fontWeight={700} fill="var(--color-side-a)">({num(x0)}, {num(y0, 2)})</text>
         </>
       )}
-    </Graph>
+    </ZoomGraph>
   )
 }
 
