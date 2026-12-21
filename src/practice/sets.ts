@@ -356,7 +356,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'vectors-12', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Vectors, lines & planes',
     blurb: 'Vector operations and magnitude, dot and cross products, angles and areas, lines in 3-space, and planes.',
     kinds: topics(vectorKinds),
-    learn: [{ slug: 'vectors', title: 'Vectors' }],
+    learn: [{ slug: 'vectors', title: 'Vectors' }, { slug: 'lines-planes', title: 'Lines and planes in 3-D' }],
   },
   {
     slug: 'exam-12-mdm4u', grade: 'Grade 12', course: 'MDM4U Data Management', title: 'Data Management exam review', featured: true,

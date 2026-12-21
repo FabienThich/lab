@@ -47,6 +47,13 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
   })
   useEffect(() => save(sessionKey, session), [sessionKey, session])
   const [showSummary, setShowSummary] = useState(false)
+  // clearing asks once more first, so a stray tap doesn't wipe the student's results
+  const [confirmClear, setConfirmClear] = useState(false)
+  const clearSummary = () => {
+    setSession({ at: 0, res: {} })
+    setShowSummary(false)
+    setConfirmClear(false)
+  }
   const recorded = useRef('')
   useEffect(() => save(`lab.ask.${slug}`, askList), [slug, askList])
   const [copied, setCopied] = useState('')
@@ -270,7 +277,6 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
     return k ? `${k.group} · ${k.label}` : id
   }
   const done = solved || showSol
-  // a fixed-list question counts toward the round once it is solved or its solution is opened
   // the picture on the right: a question's own visual, or its Show-graph graph. A hint picture stays hidden (with a
   // placeholder holding its place) until asked for or solved
   const pic = problem.visual ?? (problem.graph ? () => problem.graph!() : undefined)
@@ -541,77 +547,91 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
               {showFormula ? 'Hide formula' : 'Formula'}
             </Button>
           )}
+          {/* exam reviews: the session summary, opened on request (no running score on screen) */}
+          {hasSummary && summary.total > 0 && (
+            <div className="sm:ml-auto">
+              <Button variant="secondary" onClick={() => { setShowSummary(!showSummary); setConfirmClear(false) }}>
+                {showSummary ? 'Hide my summary' : '📋 My summary'}
+              </Button>
+            </div>
+          )}
         </div>
 
         {showFormula && FORMULAS[kind.id] && <Formula card={FORMULAS[kind.id]} />}
 
-        {showSol && <Solution lines={problem.solution} />}
+        {showSol && <Solution key={thisCode} lines={problem.solution} />}
       </div>
 
-      {hasSummary && summary.total > 0 && (
-        <div className="rounded-xl border border-line bg-panel-2 p-4">
+      {hasSummary && showSummary && summary.total > 0 && (
+        <div className="anim-rise space-y-3 rounded-xl border border-line bg-panel-2 p-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="font-semibold">
-              This session: {summary.total} question{summary.total === 1 ? '' : 's'} · {summary.right} right on the first try
-            </span>
-            <button onClick={() => setShowSummary(!showSummary)} className="ml-auto cursor-pointer rounded-md border border-accent px-3 py-1 text-sm font-semibold text-accent hover:bg-accent/10">
-              {showSummary ? 'Hide my summary' : '📋 See my summary'}
-            </button>
-          </div>
-          {showSummary && (
-            <div className="anim-rise mt-3 space-y-3">
-              <div className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-lg border border-good/40 bg-good/10 p-3">
-                  <div className="mb-1 font-semibold text-good">✓ Got these</div>
-                  {summary.got.length ? (
-                    <ul className="space-y-1 text-base">
-                      {summary.got.map(([k, r]) => (
-                        <li key={k} className="flex justify-between gap-3">
-                          <span>{labelOf(k)}</span>
-                          <span className="shrink-0 text-muted">{r.right} of {r.right} right</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-muted">Nothing yet with every question right the first time. Keep going!</p>
-                  )}
-                </div>
-                <div className="rounded-lg border border-bad/40 bg-bad/10 p-3">
-                  <div className="mb-1 font-semibold text-bad">↻ Practice more</div>
-                  {summary.work.length ? (
-                    <ul className="space-y-1 text-base">
-                      {summary.work.map(([k, r]) => (
-                        <li key={k} className="flex justify-between gap-3">
-                          <span>{labelOf(k)}</span>
-                          <span className="shrink-0 text-muted">{r.right} of {r.right + r.missed} right</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-sm text-muted">Nothing missed this session. Nice work!</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                {summary.work.length > 0 && (
-                  <button
-                    onClick={() => { applyFocus(summary.work.map(([k]) => k)); setShowSummary(false) }}
-                    className="cursor-pointer rounded-md border border-accent px-3 py-1 font-semibold text-accent hover:bg-accent/10"
-                  >
-                    Practice only the topics I missed
+            <p className="font-semibold">
+              This session: {summary.total} question{summary.total === 1 ? '' : 's'}, {summary.right} right on the first try
+            </p>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {confirmClear ? (
+                <>
+                  <span className="text-sm">Clear all results for this session?</span>
+                  <button onClick={clearSummary} className="cursor-pointer rounded-md border border-bad px-3 py-1 text-sm font-semibold text-bad hover:bg-bad/10">
+                    Yes, clear
                   </button>
-                )}
-                <p className="text-xs text-muted">
-                  “Missed” means a wrong pick or opening the worked solution. Kept on this device only; a new session starts after 3 hours
-                  away, or{' '}
-                  <button onClick={() => { setSession({ at: 0, res: {} }); setShowSummary(false) }} className="cursor-pointer underline hover:text-ink">
-                    start a new session now
+                  <button onClick={() => setConfirmClear(false)} className="cursor-pointer rounded-md border border-line px-3 py-1 text-sm hover:text-accent">
+                    Cancel
                   </button>
-                  .
-                </p>
-              </div>
+                </>
+              ) : (
+                <button onClick={() => setConfirmClear(true)} className="cursor-pointer rounded-md border border-line px-3 py-1 text-sm text-muted hover:border-bad hover:text-bad">
+                  🗑 Clear summary
+                </button>
+              )}
             </div>
-          )}
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-lg border border-good/40 bg-good/10 p-3">
+              <div className="mb-1 font-semibold text-good">✓ Got these</div>
+              {summary.got.length ? (
+                <ul className="space-y-1 text-base">
+                  {summary.got.map(([k, r]) => (
+                    <li key={k} className="flex justify-between gap-3">
+                      <span>{labelOf(k)}</span>
+                      <span className="shrink-0 text-muted">{r.right} of {r.right} right</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">Nothing yet with every question right the first time. Keep going!</p>
+              )}
+            </div>
+            <div className="rounded-lg border border-bad/40 bg-bad/10 p-3">
+              <div className="mb-1 font-semibold text-bad">↻ Practice more</div>
+              {summary.work.length ? (
+                <ul className="space-y-1 text-base">
+                  {summary.work.map(([k, r]) => (
+                    <li key={k} className="flex justify-between gap-3">
+                      <span>{labelOf(k)}</span>
+                      <span className="shrink-0 text-muted">{r.right} of {r.right + r.missed} right</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">Nothing missed this session. Nice work!</p>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {summary.work.length > 0 && (
+              <button
+                onClick={() => { applyFocus(summary.work.map(([k]) => k)); setShowSummary(false) }}
+                className="cursor-pointer rounded-md border border-accent px-3 py-1 font-semibold text-accent hover:bg-accent/10"
+              >
+                Practice only the topics I missed
+              </button>
+            )}
+            <p className="text-xs text-muted">
+              “Missed” means a wrong pick or opening the worked solution. Kept on this device only; a new session starts after 3 hours
+              away, or when you clear it.
+            </p>
+          </div>
         </div>
       )}
 
@@ -698,16 +718,32 @@ function Formula({ card }: { card: FormulaCard }) {
   )
 }
 
+/** the worked solution, one step at a time: a student can try the rest before looking (or show every step at once) */
 function Solution({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] }) {
+  const [shown, setShown] = useState(1)
+  const n = Math.min(shown, lines.length)
   return (
-    <ol className="mt-6 space-y-5 border-t border-line pt-6">
-      {lines.map((l, i) => (
-        <li key={i} className="anim-rise border-l-2 border-side-c/50 pl-5" style={{ animationDelay: `${i * 0.35}s` }}>
-          <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{rootify(l.math)}</div>
-          {l.note && <div className="mt-1 text-sm text-muted">{rootify(l.note)}</div>}
-        </li>
-      ))}
-    </ol>
+    <div className="mt-6 border-t border-line pt-6">
+      <ol className="space-y-5">
+        {lines.slice(0, n).map((l, i) => (
+          <li key={i} className="anim-rise border-l-2 border-side-c/50 pl-5">
+            <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{rootify(l.math)}</div>
+            {l.note && <div className="mt-1 text-sm text-muted">{rootify(l.note)}</div>}
+          </li>
+        ))}
+      </ol>
+      {n < lines.length && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button variant="secondary" onClick={() => setShown(n + 1)}>
+            Show next step ({n + 1} of {lines.length})
+          </Button>
+          <button onClick={() => setShown(lines.length)} className="cursor-pointer text-sm text-muted underline hover:text-ink">
+            Show all steps
+          </button>
+          <span className="text-sm text-muted">Try the next step yourself first.</span>
+        </div>
+      )}
+    </div>
   )
 }
 

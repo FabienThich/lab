@@ -468,6 +468,16 @@ export const TOPICS: Topic[] = [
     blurb: 'Drag two arrows: add them tip to tail, find the angle with the dot product, and the parallelogram area.',
   },
   {
+    level: '12',
+    course: 'Calculus and Vectors (MCV4U)',
+    slug: 'lines-planes',
+    title: 'Lines and Planes in 3-D',
+    short: 'Lines & planes',
+    grade: 'Grade 12',
+    tag: 'Vectors',
+    blurb: 'Walk along a line with r = P₀ + td, tilt a plane by its normal, and find where a drone’s flight path hits a roof.',
+  },
+  {
     level: 'p9',
     slug: 'static-electricity',
     title: "Static Electricity",

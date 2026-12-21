@@ -99,6 +99,16 @@ const THUMBS: Record<string, ReactNode> = {
       <text x="62" y="78" fontSize="22" fontWeight="700" fill={C} fontStyle="italic">e</text>
     </svg>
   ),
+  'lines-planes': (
+    <svg viewBox="0 0 120 90">
+      <polygon points="14,58 70,40 106,58 50,78" fill={B} fillOpacity="0.18" stroke={B} />
+      <line x1="30" y1="10" x2="76" y2="82" stroke={INK} strokeWidth="2" strokeDasharray="4 3" />
+      <line x1="44" y1="32" x2="58" y2="54" stroke={C} strokeWidth="3" />
+      <circle cx="44" cy="32" r="4" fill={A} />
+      <line x1="80" y1="56" x2="80" y2="24" stroke={B} strokeWidth="2.5" /><path d="M80,20 L76,28 L84,28 Z" fill={B} />
+      <circle cx="62" cy="59" r="4.5" fill={HI} />
+    </svg>
+  ),
   vectors: (
     <svg viewBox="0 0 120 90">
       <polygon points="20,76 76,64 96,22 40,34" fill={C} fillOpacity="0.2" stroke={C} />

@@ -9,13 +9,18 @@ import { num } from '../lib/math'
 /* Colours: rising (f′ > 0) is side-a (sky), falling (f′ < 0) side-b (amber), the derivative f′ side-c (green), the
    tangent and f″ hi (pink). */
 
+/** where f′(x) = 3x² + 2bx + c = 0: the hill and the valley (none when the cubic never levels off) */
+const critical = (b: number, c: number) => {
+  const disc = 4 * b * b - 12 * c
+  return disc > 0 ? [(-2 * b - Math.sqrt(disc)) / 6, (-2 * b + Math.sqrt(disc)) / 6] : []
+}
+
 const signed = (v: number, x: string) => (v === 0 ? '' : `${v < 0 ? ' − ' : ' + '}${Math.abs(v) === 1 && x ? '' : num(Math.abs(v))}${x}`)
 
 function Sketch({ b, c, a }: { b: number; c: number; a: number }) {
   const f = (x: number) => x ** 3 + b * x ** 2 + c * x
   const d1 = (x: number) => 3 * x ** 2 + 2 * b * x + c
-  const disc = 4 * b * b - 12 * c
-  const crit = disc > 0 ? [(-2 * b - Math.sqrt(disc)) / 6, (-2 * b + Math.sqrt(disc)) / 6] : []
+  const crit = critical(b, c)
   const infl = -b / 3
   return (
     <ZoomPlane xMin={-4} xMax={4} yMin={-8} yMax={8} xLabelEvery={1} yLabelEvery={2} box={24}>
@@ -49,8 +54,7 @@ export function CurveSketching() {
   const [c, setC] = useState(-3)
   const [a, setA] = useState(-1.5)
   const d1 = 3 * a * a + 2 * b * a + c, d2 = 6 * a + 2 * b
-  const disc = 4 * b * b - 12 * c
-  const crit = disc > 0 ? [(-2 * b - Math.sqrt(disc)) / 6, (-2 * b + Math.sqrt(disc)) / 6] : []
+  const crit = critical(b, c)
   const shape = `${Math.abs(d1) < 0.05 ? 'flat (a critical point)' : d1 > 0 ? 'rising' : 'falling'}, ${Math.abs(d2) < 0.05 ? 'changing concavity' : d2 > 0 ? 'concave up' : 'concave down'}`
 
   return (
@@ -103,9 +107,9 @@ export function CurveSketching() {
       <Step kind="check" title="Check yourself">
         <Quiz
           questions={[
-            { q: 'f′(x) = (x − 1)(x − 4). On which interval is f decreasing?', choices: ['1 < x < 4', 'x < 1', 'x > 4', 'nowhere'], answer: 0, explain: 'Between 1 and 4, one bracket is positive and the other negative, so f′ < 0.', hint: 'Test x = 2 in f′.' },
-            { q: 'f′ changes from positive to negative at x = 3. What is at x = 3?', choices: ['a local maximum', 'a local minimum', 'an inflection point', 'a vertical asymptote'], answer: 0, explain: 'Rising, then falling: the top of a hill.' },
-            { q: 'f″(2) = −5. Near x = 2 the graph is…', choices: ['concave down', 'concave up', 'increasing', 'decreasing'], answer: 0, explain: 'A negative second derivative means the slope is shrinking: the curve bends down. It says nothing about rising or falling.' },
+            { q: 'f′(x) = (x − 1)(x − 4). On which interval is f decreasing?', choices: ['x < 1', 'x > 4', '1 < x < 4', 'nowhere'], answer: 2, explain: 'Between 1 and 4, one bracket is positive and the other negative, so f′ < 0.', hint: 'Test x = 2 in f′.' },
+            { q: 'f′ changes from positive to negative at x = 3. What is at x = 3?', choices: ['a local minimum', 'a local maximum', 'an inflection point', 'a vertical asymptote'], answer: 1, explain: 'Rising, then falling: the top of a hill.' },
+            { q: 'f″(2) = −5. Near x = 2 the graph is…', choices: ['concave up', 'increasing', 'decreasing', 'concave down'], answer: 3, explain: 'A negative second derivative means the slope is shrinking: the curve bends down. It says nothing about rising or falling.' },
             { q: 'Where is the inflection point of f(x) = x³ − 6x²?', choices: ['x = 2', 'x = 0', 'x = 4', 'x = 6'], answer: 0, explain: 'f″(x) = 6x − 12 = 0 at x = 2, and it changes sign there.', hint: 'Differentiate twice.' },
           ]}
         />

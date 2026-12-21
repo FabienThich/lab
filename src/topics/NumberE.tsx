@@ -125,10 +125,10 @@ export function NumberE() {
       <Step kind="check" title="Check yourself">
         <Quiz
           questions={[
-            { q: 'What is the derivative of eˣ?', choices: ['eˣ', 'xeˣ⁻¹', 'e', '1'], answer: 0, explain: 'e is the one base whose exponential is its own slope.' },
-            { q: '$1 at 100% a year compounded monthly grows to about…', choices: ['$2.61', '$2.00', '$2.72', '$12.00'], answer: 0, explain: <>(1 + <Frac n="1" d="12" />)<sup>12</sup> ≈ 2.613: close to e but below it.</>, hint: 'Use the Compound more often mode with n = 12.' },
+            { q: 'What is the derivative of eˣ?', choices: ['xeˣ⁻¹', 'eˣ', 'e', '1'], answer: 1, explain: 'e is the one base whose exponential is its own slope.' },
+            { q: '$1 at 100% a year compounded monthly grows to about…', choices: ['$2.00', '$2.72', '$12.00', '$2.61'], answer: 3, explain: <>(1 + <Frac n="1" d="12" />)<sup>12</sup> ≈ 2.613: close to e but below it.</>, hint: 'Use the Compound more often mode with n = 12.' },
             { q: 'The slope of 2ˣ at x = 0 is about 0.693. What is the derivative of 2ˣ?', choices: ['0.693 × 2ˣ', 'x · 2ˣ⁻¹', '2ˣ', '0.693'], answer: 0, explain: 'Every exponential’s slope is its slope at 0 times itself; 0.693 is ln 2.' },
-            { q: 'Why does compounding every second not make you rich?', choices: ['(1 + 1 over n)ⁿ approaches e ≈ 2.72', 'banks round down', 'interest stops after a year', 'it does: the amount has no limit'], answer: 0, explain: 'Each payment gets smaller as n grows, and the total levels off at e.' },
+            { q: 'Why does compounding every second not make you rich?', choices: ['banks round down', 'interest stops after a year', '(1 + 1 over n)ⁿ approaches e ≈ 2.72', 'it does: the amount has no limit'], answer: 2, explain: 'Each payment gets smaller as n grows, and the total levels off at e.' },
           ]}
         />
       </Step>

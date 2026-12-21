@@ -147,9 +147,9 @@ export function Vectors() {
       <Step kind="check" title="Check yourself">
         <Quiz
           questions={[
-            { q: 'u = [2, 5] and v = [3, −1]. What is u + v?', choices: ['[5, 4]', '[6, −5]', '[−1, 6]', '[5, 6]'], answer: 0, explain: 'Add matching components: [2 + 3, 5 + (−1)].' },
-            { q: 'u = [3, 4]. What is |u|?', choices: ['5', '7', '25', '√7'], answer: 0, explain: '√(9 + 16) = √25 = 5.', hint: 'Pythagoras.' },
-            { q: 'u = [2, 3] and v = [3, −2]. What is the angle between them?', choices: ['90°', '0°', '45°', '180°'], answer: 0, explain: 'u · v = 6 − 6 = 0, so cos θ = 0.', hint: 'Find u · v first.' },
+            { q: 'u = [2, 5] and v = [3, −1]. What is u + v?', choices: ['[6, −5]', '[−1, 6]', '[5, 6]', '[5, 4]'], answer: 3, explain: 'Add matching components: [2 + 3, 5 + (−1)].' },
+            { q: 'u = [3, 4]. What is |u|?', choices: ['7', '5', '25', '√7'], answer: 1, explain: '√(9 + 16) = √25 = 5.', hint: 'Pythagoras.' },
+            { q: 'u = [2, 3] and v = [3, −2]. What is the angle between them?', choices: ['0°', '45°', '90°', '180°'], answer: 2, explain: 'u · v = 6 − 6 = 0, so cos θ = 0.', hint: 'Find u · v first.' },
             { q: 'What is the area of the parallelogram made by [4, 0] and [1, 3]?', choices: ['12', '4', '13', '7'], answer: 0, explain: '|4(3) − 0(1)| = 12: base 4, height 3.' },
           ]}
         />
