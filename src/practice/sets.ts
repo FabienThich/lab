@@ -217,6 +217,8 @@ const MHF4U: [string, Kind[]][] = [['Polynomials', polynomialKinds], ['Logarithm
 const MCV4U: [string, Kind[]][] = [['Derivatives', derivativeKinds], ['Applications', applicationKinds], ['Vectors', vectorKinds]]
 /** Grade 12 (MDM4U) exam review */
 const MDM4U: [string, Kind[]][] = [['Counting & probability', countingKinds], ['Distributions', distributionKinds], ['Statistics', statisticsKinds]]
+/** Grade 11 physics (SPH3U) exam review */
+const SPH3U: [string, Kind[]][] = [['Kinematics', kinematicsKinds], ['Forces', forcesKinds], ['Energy', energyKinds]]
 /** Grade 9 (MTH1W) exam review */
 const MTH1W: [string, Kind[]][] = [['Number', numberKinds9], ['Algebra', algebraKinds9], ['Geometry', geometryKinds9]]
 /** Grade 10 (MPM2D) exam review */
@@ -348,13 +350,13 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'applications-12', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Applications of derivatives',
     blurb: 'Critical points, increasing and decreasing, concavity, optimization, related rates, and motion.',
     kinds: topics(applicationKinds),
-    learn: [{ slug: 'optimization', title: 'Optimization' }, { slug: 'related-rates', title: 'Related rates' }],
+    learn: [{ slug: 'optimization', title: 'Optimization' }, { slug: 'related-rates', title: 'Related rates' }, { slug: 'curve-sketching', title: 'Curve sketching' }],
   },
   {
     slug: 'vectors-12', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Vectors, lines & planes',
     blurb: 'Vector operations and magnitude, dot and cross products, angles and areas, lines in 3-space, and planes.',
     kinds: topics(vectorKinds),
-    learn: [],
+    learn: [{ slug: 'vectors', title: 'Vectors' }],
   },
   {
     slug: 'exam-12-mdm4u', grade: 'Grade 12', course: 'MDM4U Data Management', title: 'Data Management exam review', featured: true,
@@ -414,6 +416,12 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'space-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Space',
     blurb: 'Objects in space and the planets, stars and the Sun, seasons, phases, eclipses and constellations, AU, light-years and light travel time, the Big Bang, and Canada in space.',
     kinds: topics(spaceKinds),
+    learn: [],
+  },
+  {
+    slug: 'exam-11-physics', grade: 'Grade 11 Physics', course: 'SPH3U Physics', title: 'Physics exam review', featured: true,
+    blurb: 'Every SPH3U question type from Units 1–3 mixed together, like the real exam. Use Focus to narrow it to the units you need.',
+    kinds: SPH3U.flatMap(([strand, kinds]) => topics(kinds).map((k) => ({ ...k, group: `${strand} · ${k.group}` }))),
     learn: [],
   },
   {

@@ -42,6 +42,9 @@ const Logarithms = lazy(() => import('./topics/Logarithms').then((m) => ({ defau
 const RatesOfChange = lazy(() => import('./topics/RatesOfChange').then((m) => ({ default: m.RatesOfChange })))
 const CombiningFunctions = lazy(() => import('./topics/CombiningFunctions').then((m) => ({ default: m.CombiningFunctions })))
 const PowerRule = lazy(() => import('./topics/PowerRule').then((m) => ({ default: m.PowerRule })))
+const CurveSketching = lazy(() => import('./topics/CurveSketching').then((m) => ({ default: m.CurveSketching })))
+const NumberE = lazy(() => import('./topics/NumberE').then((m) => ({ default: m.NumberE })))
+const Vectors = lazy(() => import('./topics/Vectors').then((m) => ({ default: m.Vectors })))
 const RelatedRates = lazy(() => import('./topics/RelatedRates').then((m) => ({ default: m.RelatedRates })))
 const Birthday = lazy(() => import('./topics/Birthday').then((m) => ({ default: m.Birthday })))
 const ExpectedValue = lazy(() => import('./topics/ExpectedValue').then((m) => ({ default: m.ExpectedValue })))
@@ -101,6 +104,9 @@ const PAGES: Record<string, ReactNode> = {
   'combining-functions': <CombiningFunctions />,
   'power-rule': <PowerRule />,
   'related-rates': <RelatedRates />,
+  'curve-sketching': <CurveSketching />,
+  'number-e': <NumberE />,
+  vectors: <Vectors />,
   'birthday-paradox': <Birthday />,
   'expected-value': <ExpectedValue />,
   'binomial-distribution': <Binomial />,

@@ -83,6 +83,30 @@ const THUMBS: Record<string, ReactNode> = {
       <rect x="22" y="30" width="48" height="48" fill={A} fillOpacity=".3" stroke={A} strokeWidth="2.5" /><rect x="70" y="30" width="14" height="48" fill={B} fillOpacity=".4" stroke={B} strokeWidth="2.5" /><rect x="22" y="16" width="48" height="14" fill={B} fillOpacity=".4" stroke={B} strokeWidth="2.5" /><rect x="70" y="16" width="14" height="14" fill={HI} fillOpacity=".4" stroke={HI} strokeWidth="2.5" /><text x="46" y="59" textAnchor="middle" fontSize="15" fontWeight="700" fill={A}>x²</text>
     </svg>
   ),
+  'curve-sketching': (
+    <svg viewBox="0 0 120 90">
+      <line x1="6" y1="78" x2="114" y2="78" stroke={INK} strokeOpacity="0.4" />
+      <rect x="6" y="74" width="34" height="8" fill={A} fillOpacity="0.5" /><rect x="40" y="74" width="40" height="8" fill={B} fillOpacity="0.5" /><rect x="80" y="74" width="34" height="8" fill={A} fillOpacity="0.5" />
+      <path d="M8,70 C24,10 34,14 40,24 C50,42 62,64 80,62 C92,60 102,34 112,8" fill="none" stroke={INK} strokeWidth="2.5" />
+      <circle cx="40" cy="22" r="4" fill={C} /><circle cx="80" cy="62" r="4" fill={C} /><rect x="56" y="40" width="7" height="7" fill={HI} transform="rotate(45 59.5 43.5)" />
+    </svg>
+  ),
+  'number-e': (
+    <svg viewBox="0 0 120 90">
+      <line x1="8" y1="80" x2="114" y2="80" stroke={INK} strokeOpacity="0.4" />
+      <path d="M8,76 C50,74 80,60 110,8" fill="none" stroke={C} strokeWidth="3" />
+      <line x1="20" y1="80" x2="80" y2="44" stroke={HI} strokeWidth="2" />
+      <text x="62" y="78" fontSize="22" fontWeight="700" fill={C} fontStyle="italic">e</text>
+    </svg>
+  ),
+  vectors: (
+    <svg viewBox="0 0 120 90">
+      <polygon points="20,76 76,64 96,22 40,34" fill={C} fillOpacity="0.2" stroke={C} />
+      <line x1="20" y1="76" x2="74" y2="64.5" stroke={A} strokeWidth="3" /><path d="M78,64 L68,60 L70,68 Z" fill={A} />
+      <line x1="20" y1="76" x2="38" y2="37" stroke={B} strokeWidth="3" /><path d="M40,33 L33,40 L41,42 Z" fill={B} />
+      <line x1="20" y1="76" x2="93" y2="26" stroke={C} strokeWidth="2.5" />
+    </svg>
+  ),
   'related-rates': (
     <svg viewBox="0 0 120 90">
       <line x1="14" y1="8" x2="14" y2="82" stroke={INK} strokeWidth="3" /><line x1="14" y1="82" x2="112" y2="82" stroke={INK} strokeWidth="3" /><line x1="78" y1="82" x2="14" y2="30" stroke={C} strokeWidth="5" strokeLinecap="round" /><line x1="14" y1="88" x2="78" y2="88" stroke={A} strokeWidth="2.5" /><line x1="8" y1="82" x2="8" y2="30" stroke={B} strokeWidth="2.5" /><path d="M84,72 H104 M99,67 L105,72 L99,77" fill="none" stroke={HI} strokeWidth="2.5" />
@@ -104,8 +128,17 @@ const THUMBS: Record<string, ReactNode> = {
     </svg>
   ),
   'normal-curve': (
+    // a Galton board: a ball zig-zags down through the pegs and lands in the bins, which pile up into the bell curve
     <svg viewBox="0 0 120 90">
-      {[0, 1, 2, 3].map((r) => [...Array(r + 1)].map((_, i) => <circle key={r + "-" + i} cx={60 + (i - r / 2) * 12} cy={10 + r * 9} r="2" fill={INK} />))}<path d="M10,84 C34,84 42,46 60,46 S86,84 110,84" fill="none" stroke={C} strokeWidth="2.5" />{[-3, -2, -1, 0, 1, 2, 3].map((j) => <rect key={j} x={56 + j * 10} y={84 - [3, 11, 25, 34, 25, 11, 3][j + 3]} width="8" height={[3, 11, 25, 34, 25, 11, 3][j + 3]} rx="1" fill={A} fillOpacity=".5" />)}
+      <path d="M46,2 L56,10 M74,2 L64,10" stroke={INK} strokeOpacity=".5" strokeWidth="1.5" fill="none" />
+      {[0, 1, 2, 3, 4].map((r) => [...Array(r + 1)].map((_, i) => <circle key={r + '-' + i} cx={60 + (i - r / 2) * 10} cy={16 + r * 7} r="1.6" fill={INK} fillOpacity=".7" />))}
+      <path d="M60,10 L60,13 L65,20 L60,27 L65,34 L70,41 L66,46" fill="none" stroke={B} strokeWidth="1.5" strokeDasharray="2 2" />
+      <circle cx="60" cy="9" r="2.6" fill={B} />
+      {[-3, -2, -1, 0, 1, 2, 3].map((j) => (
+        <rect key={j} x={56 + j * 10} y={86 - [3, 11, 22, 30, 22, 11, 3][j + 3]} width="8" height={[3, 11, 22, 30, 22, 11, 3][j + 3]} rx="1" fill={A} fillOpacity=".55" />
+      ))}
+      {[-3, -2, -1, 0, 1, 2, 3, 4].map((j) => <line key={j} x1={55 + j * 10} y1="52" x2={55 + j * 10} y2="86" stroke={INK} strokeOpacity=".2" />)}
+      <path d="M10,86 C34,86 42,54 60,54 S86,86 110,86" fill="none" stroke={C} strokeWidth="2.5" />
     </svg>
   ),
   optimization: (

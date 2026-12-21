@@ -479,6 +479,7 @@ export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'space-9': { title: 'The facts these questions use', body: <Derivation lines={spaceLines} /> },
   'skills-9': { title: 'The skills these questions use', body: <Derivation lines={skillsLines} /> },
   'physics-9': { title: 'The rules these questions use', body: <Derivation lines={electricityLines} /> },
+  'exam-11-physics': { title: 'The rules for Units 1–3', body: <><Derivation lines={kinematicsLines} /><Derivation lines={forcesLines} /><Derivation lines={energyLines} /></> },
   'kinematics-11': { title: 'The rules these questions use', body: <Derivation lines={kinematicsLines} /> },
   'forces-8': { title: 'The rule these questions use', body: <Derivation lines={fma8Lines} /> },
   'energy-11': { title: 'The rules these questions use', body: <Derivation lines={energyLines} /> },

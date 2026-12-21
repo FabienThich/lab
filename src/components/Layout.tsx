@@ -53,6 +53,9 @@ function GradeMenu({ level, label, current }: { level: Level; label: string; cur
   )
 }
 
+/** the copyright year, read once when the site loads */
+const YEAR = new Date().getFullYear()
+
 export function Layout() {
   const { pathname, state, key } = useLocation()
   const navigate = useNavigate()
@@ -144,11 +147,12 @@ export function Layout() {
           </nav>
         </div>
       </header>
-      <main key={pathname} className="anim-page mx-auto max-w-6xl px-4 pt-6 pb-20 sm:px-5">
+      <main key={pathname} className="anim-page mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-5">
         <Suspense fallback={<div className="py-24 text-center text-muted">Loading…</div>}>
           <Outlet />
         </Suspense>
       </main>
+      <footer className="mx-auto max-w-6xl px-4 pb-8 text-center text-sm text-muted sm:px-5">© {YEAR} Fabien’s Lab. All rights reserved.</footer>
     </>
   )
 }

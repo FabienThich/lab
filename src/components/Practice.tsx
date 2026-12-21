@@ -36,6 +36,18 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
   useEffect(() => save(assignKey, { done: doneCount, struggled }), [assignKey, doneCount, struggled])
   /** questions the student flagged to ask the tutor about (kept only while the page is open) */
   const [askList, setAskList] = useState<string[]>(() => load<string[]>(`lab.ask.${slug}`) ?? [])
+  // Exam reviews: this session's results by question type (right on the first try, or missed: a wrong pick or the solution opened),
+  // for the summary. Kept on this device only (`lab.session.<slug>`); a new session starts after 3 hours away.
+  // only the exam reviews have it (the teacher's choice)
+  const hasSummary = slug.startsWith('exam-')
+  const sessionKey = hasSummary ? `lab.session.${slug}` : undefined
+  const [session, setSession] = useState<Session>(() => {
+    const s = load<Session>(sessionKey)
+    return s && Date.now() - s.at < SESSION_GAP ? s : { at: 0, res: {} }
+  })
+  useEffect(() => save(sessionKey, session), [sessionKey, session])
+  const [showSummary, setShowSummary] = useState(false)
+  const recorded = useRef('')
   useEffect(() => save(`lab.ask.${slug}`, askList), [slug, askList])
   const [copied, setCopied] = useState('')
   const [showMaker, setShowMaker] = useState(false)
@@ -88,7 +100,18 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
     setShowFormula(false)
   }
   const thisCode = `${code.kind}.${code.seed}`
+  /** count this question once in the session summary */
+  const record = (right: boolean) => {
+    if (!hasSummary || recorded.current === thisCode) return
+    recorded.current = thisCode
+    setSession((s) => {
+      const r = s.res[code.kind] ?? { right: 0, missed: 0 }
+      return { at: Date.now(), res: { ...s.res, [code.kind]: right ? { ...r, right: r.right + 1 } : { ...r, missed: r.missed + 1 } } }
+    })
+  }
   const nextQuestion = () => {
+    // skipped after a wrong pick or after opening the solution: that counts as missed (an untouched skip doesn't count)
+    if (!solved && (missed || showSol)) record(false)
     if (missed || showSol) setStruggled((l) => (l.includes(thisCode) ? l : [...l, thisCode]))
     // a finished round starts over; otherwise skip the fixed-list topics (and questions) already done this round
     const used = roundComplete ? [] : roundDone
@@ -216,6 +239,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
     setStep(step + 1)
     if (step + 1 >= order.length) {
       countRound()
+      record(!missed && !showSol)
       setDoneCount((n) => n + 1)
       if (missed || showSol) setStruggled((l) => (l.includes(thisCode) ? l : [...l, thisCode]))
     }
@@ -232,6 +256,19 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
   }
 
   const groups = [...new Set(kinds.map((k) => k.group))]
+  const summary = useMemo(() => {
+    const rows = Object.entries(session.res).filter(([k]) => kinds.some((x) => x.id === k))
+    return {
+      total: rows.reduce((n, [, r]) => n + r.right + r.missed, 0),
+      right: rows.reduce((n, [, r]) => n + r.right, 0),
+      got: rows.filter(([, r]) => r.missed === 0),
+      work: rows.filter(([, r]) => r.missed > 0).sort(([, a], [, b]) => b.missed - a.missed),
+    }
+  }, [session, kinds])
+  const labelOf = (id: string) => {
+    const k = kinds.find((x) => x.id === id)
+    return k ? `${k.group} · ${k.label}` : id
+  }
   const done = solved || showSol
   // a fixed-list question counts toward the round once it is solved or its solution is opened
   // the picture on the right: a question's own visual, or its Show-graph graph. A hint picture stays hidden (with a
@@ -511,6 +548,73 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
         {showSol && <Solution lines={problem.solution} />}
       </div>
 
+      {hasSummary && summary.total > 0 && (
+        <div className="rounded-xl border border-line bg-panel-2 p-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="font-semibold">
+              This session: {summary.total} question{summary.total === 1 ? '' : 's'} · {summary.right} right on the first try
+            </span>
+            <button onClick={() => setShowSummary(!showSummary)} className="ml-auto cursor-pointer rounded-md border border-accent px-3 py-1 text-sm font-semibold text-accent hover:bg-accent/10">
+              {showSummary ? 'Hide my summary' : '📋 See my summary'}
+            </button>
+          </div>
+          {showSummary && (
+            <div className="anim-rise mt-3 space-y-3">
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="rounded-lg border border-good/40 bg-good/10 p-3">
+                  <div className="mb-1 font-semibold text-good">✓ Got these</div>
+                  {summary.got.length ? (
+                    <ul className="space-y-1 text-base">
+                      {summary.got.map(([k, r]) => (
+                        <li key={k} className="flex justify-between gap-3">
+                          <span>{labelOf(k)}</span>
+                          <span className="shrink-0 text-muted">{r.right} of {r.right} right</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted">Nothing yet with every question right the first time. Keep going!</p>
+                  )}
+                </div>
+                <div className="rounded-lg border border-bad/40 bg-bad/10 p-3">
+                  <div className="mb-1 font-semibold text-bad">↻ Practice more</div>
+                  {summary.work.length ? (
+                    <ul className="space-y-1 text-base">
+                      {summary.work.map(([k, r]) => (
+                        <li key={k} className="flex justify-between gap-3">
+                          <span>{labelOf(k)}</span>
+                          <span className="shrink-0 text-muted">{r.right} of {r.right + r.missed} right</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted">Nothing missed this session. Nice work!</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {summary.work.length > 0 && (
+                  <button
+                    onClick={() => { applyFocus(summary.work.map(([k]) => k)); setShowSummary(false) }}
+                    className="cursor-pointer rounded-md border border-accent px-3 py-1 font-semibold text-accent hover:bg-accent/10"
+                  >
+                    Practice only the topics I missed
+                  </button>
+                )}
+                <p className="text-xs text-muted">
+                  “Missed” means a wrong pick or opening the worked solution. Kept on this device only; a new session starts after 3 hours
+                  away, or{' '}
+                  <button onClick={() => { setSession({ at: 0, res: {} }); setShowSummary(false) }} className="cursor-pointer underline hover:text-ink">
+                    start a new session now
+                  </button>
+                  .
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {askList.length > 0 && (
         <div className="rounded-xl border border-line bg-panel-2 p-4">
           <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -606,6 +710,10 @@ function Solution({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] })
     </ol>
   )
 }
+
+/** one practice session's results by question type */
+type Session = { at: number; res: Record<string, { right: number; missed: number }> }
+const SESSION_GAP = 3 * 60 * 60 * 1000
 
 /** Read a saved value from this device; anything missing or unreadable (private mode, old data) counts as nothing saved. */
 function load<T>(key: string | undefined): T | undefined {
