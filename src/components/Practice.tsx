@@ -1,11 +1,20 @@
-import { Children, isValidElement, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { makeRng } from '../lib/rng'
+import BANKS from '../practice/banks.json'
 import { FORMULAS, type FormulaCard } from '../practice/formulas'
+import { fingerprint, questionText } from '../practice/qtext'
 import type { Kind } from '../practice/types'
-import { Button } from './ui'
+import { Button, rootify } from './ui'
 
 const randomSeed = () => 1000 + Math.floor(Math.random() * 90000)
+const pickOne = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
+/** question types that come from a fixed list (most science facts): how many different questions each has.
+    Written by `npm run test:practice`, which builds 2000 of every type and counts the different ones. */
+const BANK_SIZE: Record<string, number> = BANKS
+/** a question's id within a round: its type plus a fingerprint of its wording (two codes can rebuild the same question) */
+const printOf = (k: Kind, seed: number) => `${k.id}:${fingerprint(questionText(k.make(makeRng(`${k.id}.${seed}`))))}`
+type Round = { key: string; done: string[]; complete: boolean }
 
 /**
  * Unlimited practice, test-style: pick question types to focus on, answer what each question asks for (no hints),
@@ -14,7 +23,7 @@ const randomSeed = () => 1000 + Math.floor(Math.random() * 90000)
  */
 export type Assignment = { topics: string[]; goal: number }
 
-export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug: string; kinds: Kind[]; minimal?: boolean; assignment?: Assignment }) {
+export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds = false }: { slug: string; kinds: Kind[]; minimal?: boolean; assignment?: Assignment; rounds?: boolean }) {
   // nothing is saved in the browser: every visit starts on the first category (or the tutor's assigned topics),
   // so students aren't hit with every type at once
   const [focus, setFocus] = useState<string[]>(() => assignment?.topics ?? kinds.filter((k) => k.group === kinds[0].group).map((k) => k.id))
@@ -41,7 +50,19 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
   const [showSol, setShowSol] = useState(false)
   /** the formula card stays open from question to question until the student closes it */
   const [showFormula, setShowFormula] = useState(false)
+  const [showGraph, setShowGraph] = useState(false)
   const [typed, setTyped] = useState('')
+  // Rounds for fixed-list topics (most science facts): a round is every question in the topics chosen right now.
+  // Questions don't repeat within a round, and the student is told when it is finished. Changing the topics starts a
+  // new round. Kept on this device only (localStorage `lab.round`), so a reload carries on; nothing is sent anywhere.
+  // only science sets use rounds (math questions are generated, so they are treated as endless)
+  const bankFocus = rounds ? focus.filter((k) => BANK_SIZE[k]).sort() : []
+  const roundKey = `${slug}|${bankFocus.join(',')}`
+  const pool = bankFocus.reduce((n, k) => n + BANK_SIZE[k], 0)
+  const [round, setRound] = useState<Round>(() => load<Round>('lab.round') ?? { key: '', done: [], complete: false })
+  useEffect(() => save('lab.round', round), [round])
+  const roundDone = round.key === roundKey ? round.done : []
+  const roundComplete = round.key === roundKey && round.complete
 
   const kind = kinds.find((k) => k.id === code.kind) ?? kinds[0]
   const problem = useMemo(() => kind.make(makeRng(`${kind.id}.${code.seed}`)), [kind, code.seed])
@@ -63,14 +84,23 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
     setWrong([])
     setMissed(false)
     setShowSol(false)
+    setShowGraph(false)
+    setShowFormula(false)
   }
   const thisCode = `${code.kind}.${code.seed}`
   const nextQuestion = () => {
     if (missed || showSol) setStruggled((l) => (l.includes(thisCode) ? l : [...l, thisCode]))
-    reset({
-      kind: focus[Math.floor(Math.random() * focus.length)],
-      seed: randomSeed(),
-    })
+    // a finished round starts over; otherwise skip the fixed-list topics (and questions) already done this round
+    const used = roundComplete ? [] : roundDone
+    if (roundComplete) setRound({ key: roundKey, done: [], complete: false })
+    const left = focus.filter((k) => !bankFocus.includes(k) || used.filter((x) => x.startsWith(`${k}:`)).length < BANK_SIZE[k])
+    const kindId = pickOne(left.length ? left : focus)
+    const k = kinds.find((x) => x.id === kindId)
+    let seed = randomSeed()
+    if (k && bankFocus.includes(kindId)) {
+      for (let tries = 0; tries < 150 && used.includes(printOf(k, seed)); tries++) seed = randomSeed()
+    }
+    reset({ kind: kindId, seed })
   }
   const copy = (text: string, what: string) => {
     navigator.clipboard?.writeText(text).then(
@@ -85,10 +115,57 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
   }
   const flagged = askList.includes(thisCode)
 
+  // After Unselect all, the current type stays ticked only as a placeholder: it drops away once anything else is picked.
+  // The question always matches the picker: unticking its type moves straight to a question from the chosen types.
+  const kept = useRef<string | null>(null)
+  const applyFocus = (raw: string[], curKind = code.kind) => {
+    let next = raw
+    const k = kept.current
+    if (k && next.length > 1 && next.includes(k)) next = next.filter((x) => x !== k)
+    if (k && (next.length > 1 || !next.includes(k))) kept.current = null
+    if (!next.length) return { next: raw, kind: curKind }
+    setFocus(next)
+    if (next.includes(curKind)) return { next, kind: curKind }
+    const kind = pickOne(next)
+    reset({ kind, seed: randomSeed() })
+    return { next, kind }
+  }
   const toggle = (k: string) => {
     const next = focus.includes(k) ? focus.filter((x) => x !== k) : [...focus, k]
     if (next.length === 0) return // keep at least one type on
-    setFocus(next)
+    applyFocus(next)
+  }
+  /**
+   * Press a topic and sweep across others to change many at once (mouse or touch). Every topic the sweep touches flips,
+   * the one you pressed first included. A plain tap still toggles one topic.
+   */
+  const startSweep = (first: string, e: PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.currentTarget.releasePointerCapture?.(e.pointerId)
+    const visited = new Set([first])
+    let dragged = false
+    let cur = focus, curKind = code.kind
+    const move = (ev: globalThis.PointerEvent) => {
+      const id = (document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-kind]') as HTMLElement | null)?.dataset.kind
+      if (!id || visited.has(id)) return
+      visited.add(id)
+      let next = cur
+      if (!dragged) next = next.includes(first) ? next.filter((x) => x !== first) : [...next, first]
+      next = next.includes(id) ? next.filter((x) => x !== id) : [...next, id]
+      dragged = true
+      if (!next.length) return
+      ;({ next: cur, kind: curKind } = applyFocus(next, curKind))
+    }
+    const end = (ev: globalThis.PointerEvent) => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      if (!dragged && ev.type === 'pointerup') toggle(first)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
   }
   /** focus on one whole category; jump to it straight away if the current question isn't in it */
   const onlyGroup = (g: string) => {
@@ -113,9 +190,21 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
   /** Select all, or Unselect all: a question always needs a type, so the current question's type stays ticked */
   const setAll = (on: boolean) => {
     const next = on ? kinds.map((k) => k.id) : [code.kind]
+    kept.current = on ? null : code.kind
     setFocus(next)
   }
 
+  /** a fixed-list question counts toward the round once it is solved or its solution is opened */
+  const countRound = () => {
+    if (!bankFocus.includes(kind.id)) return
+    const print = printOf(kind, code.seed)
+    setRound((r) => {
+      const cur = r.key === roundKey && !r.complete ? r.done : []
+      if (cur.includes(print)) return r
+      const next = [...cur, print]
+      return { key: roundKey, done: next, complete: next.length >= pool }
+    })
+  }
   const pick = (key: string, correct: boolean) => {
     if (solved || wrong.includes(key)) return
     if (!correct) {
@@ -126,6 +215,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
     setWrong([])
     setStep(step + 1)
     if (step + 1 >= order.length) {
+      countRound()
       setDoneCount((n) => n + 1)
       if (missed || showSol) setStruggled((l) => (l.includes(thisCode) ? l : [...l, thisCode]))
     }
@@ -143,6 +233,12 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
 
   const groups = [...new Set(kinds.map((k) => k.group))]
   const done = solved || showSol
+  // a fixed-list question counts toward the round once it is solved or its solution is opened
+  // the picture on the right: a question's own visual, or its Show-graph graph. A hint picture stays hidden (with a
+  // placeholder holding its place) until asked for or solved
+  const pic = problem.visual ?? (problem.graph ? () => problem.graph!() : undefined)
+  const picHint = problem.visual ? problem.hint : problem.graph ? 'graph' : undefined
+  const showVisual = !!pic && (!picHint || showGraph || done)
 
   return (
     <div className="space-y-4">
@@ -203,9 +299,9 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
           <button onClick={() => setAll(false)} className="cursor-pointer rounded-full border border-line px-3 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent">
             Unselect all
           </button>
-          <span className="text-xs text-muted">· tap a category name to practice only that</span>
+          <span className="text-xs text-muted">· tap a category name to practice only that · press and drag across topics to change several at once</span>
           <button onClick={() => setShowMaker(!showMaker)} className="ml-auto cursor-pointer rounded-full border border-accent/60 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/10">
-            {showMaker ? 'Close' : '🔗 Share these topics'}
+            {showMaker ? 'Close' : '🔗 Share'}
           </button>
         </div>
         {showMaker && (
@@ -266,10 +362,12 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
                       return (
                         <button
                           key={k.id}
-                          onClick={() => toggle(k.id)}
+                          data-kind={k.id}
+                          onPointerDown={(e) => startSweep(k.id, e)}
+                          onClick={(e) => e.detail === 0 && toggle(k.id)}
                           aria-pressed={on}
-                          className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition ${
-                            on ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted line-through decoration-muted/40 hover:text-ink'
+                          className={`cursor-pointer touch-pan-y rounded-full border px-3 py-1 text-sm transition select-none ${
+                            on ? 'border-accent bg-accent/15 text-accent' : 'border-line text-muted hover:text-ink'
                           }`}
                         >
                           {on ? '✓ ' : ''}
@@ -308,17 +406,30 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
           </span>
           {codeMsg && <span className="w-full text-right text-bad">{codeMsg}</span>}
         </div>
+        {pool > 0 && (roundComplete ? (
+          <div className="anim-rise mb-4 rounded-lg border border-good/50 bg-good/10 px-4 py-3 font-semibold text-good">
+            🎉 Round complete! You’ve done all {pool} questions in {bankFocus.length === 1 ? 'this topic' : `these ${bankFocus.length} topics`}.
+            <span className="block text-sm font-normal text-ink">The next question starts a new round, so questions will repeat. Pick other topics in Focus for new ones.</span>
+          </div>
+        ) : (
+          <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-muted">
+            <span>This round: {Math.min(pool, roundDone.length)} of {pool} questions{bankFocus.length > 1 ? ` in your ${bankFocus.length} topics` : ''}</span>
+            <div className="h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-page">
+              <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(100 * Math.min(pool, roundDone.length)) / pool}%` }} />
+            </div>
+          </div>
+        ))}
 
-        <div className={problem.visual ? 'grid items-start gap-8 md:grid-cols-[minmax(0,1.5fr)_minmax(220px,1fr)]' : ''}>
+        <div className={pic ? 'grid items-start gap-8 md:grid-cols-[minmax(0,1.5fr)_minmax(220px,1fr)]' : ''}>
           <div className="space-y-6">
-            <div className="text-lg leading-relaxed">{problem.prompt}</div>
+            <div className="text-lg leading-relaxed">{rootify(problem.prompt)}</div>
             {answered.some((s) => s.show) && (
               <div className="space-y-4">
                 {answered.map(
                   (s, i) =>
                     s.show && (
                       <div key={i} className="anim-rise">
-                        {s.show}
+                        {rootify(s.show)}
                       </div>
                     ),
                 )}
@@ -328,7 +439,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
               <div key={step} className="anim-rise space-y-3 border-t border-line/60 pt-5">
                 <div className="text-lg font-semibold">
                   <span className="text-muted">{order.length > 1 ? `Part ${step + 1} of ${order.length}: ` : 'Answer: '}</span>
-                  {stripStep(current.ask)}
+                  {rootify(stripStep(current.ask))}
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {current.choices.map((c) => {
@@ -342,7 +453,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
                           isWrong ? 'anim-shake border-bad/60 bg-bad/10 text-muted line-through' : 'border-line bg-panel hover:border-accent'
                         }`}
                       >
-                        {c.content}
+                        {rootify(c.content)}
                       </button>
                     )
                   })}
@@ -360,17 +471,34 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment }: { slug
               </div>
             )}
           </div>
-          {problem.visual && <div>{problem.visual(done)}</div>}
+          {pic && (
+            // a fixed minimum height, so swapping the placeholder for the picture never moves the buttons below
+            <div className="min-h-52">
+              {showVisual ? (
+                <div className="anim-rise">{pic(done)}</div>
+              ) : (
+                // holds the picture's place so the question doesn't jump when it appears
+                <div className="flex h-52 w-full items-center justify-center rounded-xl border-2 border-dashed border-line px-4 text-center text-sm text-muted">
+                  Sketch the {picHint} yourself first.
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Button onClick={nextQuestion}>{solved ? 'Next question →' : 'Skip →'}</Button>
-          <Button variant="secondary" onClick={() => setShowSol(!showSol)}>
+          <Button variant="secondary" onClick={() => { if (!showSol) countRound(); setShowSol(!showSol) }}>
             {showSol ? 'Hide' : 'Show'} worked solution
           </Button>
           <Button variant="secondary" onClick={() => setAskList((l) => (flagged ? l.filter((c) => c !== thisCode) : [...l, thisCode]))}>
             {flagged ? '★ On my list for my tutor' : '☆ Ask my tutor about this'}
           </Button>
+          {pic && picHint && !done && (
+            <Button variant="secondary" onClick={() => setShowGraph(!showGraph)}>
+              {showGraph ? 'Hide' : 'Show'} {picHint}
+            </Button>
+          )}
           {FORMULAS[kind.id] && (
             <Button variant="secondary" onClick={() => setShowFormula(!showFormula)}>
               {showFormula ? 'Hide formula' : 'Formula'}
@@ -446,14 +574,14 @@ function Formula({ card }: { card: FormulaCard }) {
       <div className="mb-3 text-xs font-bold tracking-wider text-side-c uppercase">Formula</div>
       <div className="space-y-3">
         {card.formulas.map((f, i) => (
-          <div key={i} className="math max-w-full overflow-x-auto pr-[0.25em] text-xl">{f}</div>
+          <div key={i} className="math max-w-full overflow-x-auto pr-[0.25em] text-xl">{rootify(f)}</div>
         ))}
       </div>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         {card.vars.map(([sym, meaning], i) => (
           <div key={i} className="contents">
-            <dt className="math text-lg font-semibold text-ink">{sym}</dt>
-            <dd className="self-center text-muted">{meaning}</dd>
+            <dt className="math text-lg font-semibold text-ink">{rootify(sym)}</dt>
+            <dd className="self-center text-muted">{rootify(meaning)}</dd>
           </div>
         ))}
       </dl>
@@ -471,8 +599,8 @@ function Solution({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] })
     <ol className="mt-6 space-y-5 border-t border-line pt-6">
       {lines.map((l, i) => (
         <li key={i} className="anim-rise border-l-2 border-side-c/50 pl-5" style={{ animationDelay: `${i * 0.35}s` }}>
-          <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{l.math}</div>
-          {l.note && <div className="mt-1 text-sm text-muted">{l.note}</div>}
+          <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{rootify(l.math)}</div>
+          {l.note && <div className="mt-1 text-sm text-muted">{rootify(l.note)}</div>}
         </li>
       ))}
     </ol>

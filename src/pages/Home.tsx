@@ -422,6 +422,80 @@ const THUMBS: Record<string, ReactNode> = {
       ))}
     </svg>
   ),
+  'motion-graphs': (
+    <svg viewBox="0 0 120 90">
+      <line x1="14" y1="78" x2="112" y2="78" stroke="var(--color-muted)" />
+      <line x1="14" y1="78" x2="14" y2="8" stroke="var(--color-muted)" />
+      <path d="M14,70 L54,30 L104,46 L104,78 L14,78 Z" fill={C} fillOpacity="0.3" />
+      <path d="M14,70 L54,30 L104,46" fill="none" stroke={A} strokeWidth="3" />
+      <line x1="34" y1="62" x2="74" y2="22" stroke={HI} strokeWidth="2" strokeDasharray="4 3" />
+      <text x="60" y="68" fontSize="11" fontWeight="700" fill={INK}>area = Δd</text>
+    </svg>
+  ),
+  'kinematic-equations': (
+    <svg viewBox="0 0 120 90">
+      <line x1="14" y1="78" x2="112" y2="78" stroke="var(--color-muted)" />
+      <line x1="14" y1="78" x2="14" y2="8" stroke="var(--color-muted)" />
+      <rect x="14" y="52" width="86" height="26" fill={A} fillOpacity="0.45" />
+      <path d="M14,52 L100,16 L100,52 Z" fill={B} fillOpacity="0.55" />
+      <line x1="14" y1="52" x2="100" y2="16" stroke={INK} strokeWidth="2.5" />
+      <text x="20" y="70" fontSize="10" fontWeight="700" fill={INK}>v₁Δt</text>
+      <text x="58" y="46" fontSize="10" fontWeight="700" fill={INK}>+ triangle</text>
+    </svg>
+  ),
+  'newtons-second-law': (
+    <svg viewBox="0 0 120 90">
+      <line x1="8" y1="70" x2="112" y2="70" stroke="var(--color-muted)" strokeWidth="2" />
+      <rect x="38" y="44" width="34" height="26" rx="3" fill="none" stroke={INK} strokeWidth="2.5" />
+      <line x1="72" y1="57" x2="104" y2="57" stroke={A} strokeWidth="3" />
+      <path d="M110,57 l-9,-5 v10 z" fill={A} />
+      <line x1="38" y1="64" x2="18" y2="64" stroke={HI} strokeWidth="3" />
+      <path d="M12,64 l9,-5 v10 z" fill={HI} />
+      <text x="60" y="26" textAnchor="middle" fontSize="14" fontWeight="700" fill={C}>F = ma</text>
+    </svg>
+  ),
+  pulleys: (
+    <svg viewBox="0 0 120 90">
+      <circle cx="60" cy="18" r="12" fill="none" stroke={INK} strokeWidth="2.5" />
+      <line x1="60" y1="2" x2="60" y2="6" stroke={INK} strokeWidth="2.5" />
+      <line x1="48" y1="18" x2="48" y2="40" stroke={INK} strokeWidth="2" />
+      <line x1="72" y1="18" x2="72" y2="56" stroke={INK} strokeWidth="2" />
+      <rect x="38" y="40" width="20" height="18" rx="2" fill={B} fillOpacity="0.6" stroke={INK} strokeWidth="2" />
+      <rect x="62" y="56" width="20" height="26" rx="2" fill={B} fillOpacity="0.9" stroke={INK} strokeWidth="2" />
+      <line x1="96" y1="50" x2="96" y2="76" stroke={C} strokeWidth="3" />
+      <path d="M96,82 l-5,-9 h10 z" fill={C} />
+    </svg>
+  ),
+  'standard-deviation': (
+    <svg viewBox="0 0 120 90">
+      <line x1="8" y1="76" x2="112" y2="76" stroke={INK} strokeOpacity="0.5" />
+      <rect x="20" y="36" width="40" height="40" fill={HI} fillOpacity="0.15" stroke={HI} />
+      <rect x="60" y="48" width="28" height="28" fill={HI} fillOpacity="0.15" stroke={HI} />
+      <line x1="60" y1="14" x2="60" y2="76" stroke={C} strokeWidth="2.5" />
+      <circle cx="20" cy="76" r="5" fill={A} /><circle cx="44" cy="76" r="5" fill={A} />
+      <circle cx="88" cy="76" r="5" fill={B} /><circle cx="76" cy="76" r="5" fill={B} />
+    </svg>
+  ),
+  'correlation-regression': (
+    <svg viewBox="0 0 120 90">
+      <line x1="10" y1="80" x2="112" y2="80" stroke={INK} strokeOpacity="0.5" />
+      <line x1="10" y1="80" x2="10" y2="8" stroke={INK} strokeOpacity="0.5" />
+      <line x1="14" y1="74" x2="110" y2="14" stroke={C} strokeWidth="2.5" />
+      {[[24, 62, 70], [40, 64, 58], [56, 42, 48], [72, 44, 38], [88, 22, 28], [100, 24, 20]].map(([x, y, ly]) => (
+        <g key={x}><line x1={x} x2={x} y1={y} y2={ly} stroke={HI} strokeWidth="2" /><circle cx={x} cy={y} r="4" fill={INK} /></g>
+      ))}
+    </svg>
+  ),
+  'work-energy': (
+    <svg viewBox="0 0 120 90">
+      <line x1="10" y1="80" x2="112" y2="80" stroke="var(--color-muted)" />
+      <rect x="18" y="20" width="22" height="60" rx="2" fill={B} fillOpacity="0.8" />
+      <rect x="50" y="50" width="22" height="30" rx="2" fill={A} fillOpacity="0.8" />
+      <rect x="50" y="20" width="22" height="30" rx="2" fill={B} fillOpacity="0.5" />
+      <rect x="82" y="20" width="22" height="60" rx="2" fill={A} fillOpacity="0.8" />
+      <path d="M30,14 Q61,0 92,14" fill="none" stroke={C} strokeWidth="2.5" />
+    </svg>
+  ),
   'ohms-law': (
     <svg viewBox="0 0 120 90">
       <line x1="16" y1="78" x2="112" y2="78" stroke="var(--color-muted)" />

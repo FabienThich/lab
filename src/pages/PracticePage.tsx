@@ -89,7 +89,7 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
             </div>
           )}
           <div className={full ? 'mx-auto max-w-5xl text-lg' : ''}>
-            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} />
+            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} rounds={info.grade.includes('Science')} />
           </div>
         </div>
       </Step>

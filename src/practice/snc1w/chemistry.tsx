@@ -467,21 +467,21 @@ function density(rng: Rng): Problem {
   const mode = rng.pick(['D', 'D', 'm', 'V'] as const)
   const u = 'g/cm³'
   if (mode === 'D') {
-    const steps: PStep[] = [{ ask: 'Its density:', choices: numChoices(rng, d, [[V / m, 'Density is mass ÷ volume, not volume ÷ mass.'], [m * V, 'Divide the mass by the volume; don’t multiply.'], [m - V, 'Density is a division: mass ÷ volume.']], (x) => `${nm(x, 2)} ${u}`) }]
+    const steps: PStep[] = [{ ask: 'Its density:', choices: numChoices(rng, d, [[V / m, 'Density is mass over volume, not volume over mass.'], [m * V, 'Divide the mass by the volume; don’t multiply.'], [m - V, 'Density is a division: mass over volume.']], (x) => `${nm(x, 2)} ${u}`) }]
     return prob(<>A block has a mass of {nm(m)} g and a volume of {V} cm³. What is its density?</>, steps, [
       { math: <>D = <Frac n="m" d="V" /> = <Frac n={`${nm(m)} g`} d={`${V} cm³`} /> = {nm(d, 2)} {u}</>, note: 'density is the mass in each cubic centimetre' },
       { math: <>{nm(d, 2)} {d < 1 ? '<' : '>'} 1.00, so it {d < 1 ? 'floats' : 'sinks'}</>, note: 'less dense than water floats; more dense sinks' },
     ], () => (Math.abs(d * V - m) < 1e-9 ? null : 'density wrong'))
   }
   if (mode === 'm') {
-    const steps: PStep[] = [{ ask: 'Its mass:', choices: numChoices(rng, m, [[D / V, 'Rearrange D = m ÷ V to m = D × V.'], [V / D, 'Multiply density by volume: m = D × V.'], [D + V, 'Multiply, don’t add: m = D × V.']], (x) => `${nm(x, 2)} g`) }]
+    const steps: PStep[] = [{ ask: 'Its mass:', choices: numChoices(rng, m, [[D / V, 'Multiply both sides by V: m = D × V.'], [V / D, 'Multiply density by volume: m = D × V.'], [D + V, 'Multiply, don’t add: m = D × V.']], (x) => `${nm(x, 2)} g`) }]
     return prob(<>A sample has a density of {nm(D, 2)} {u} and a volume of {V} cm³. What is its mass?</>, steps, [
       { math: <>D = <Frac n="m" d="V" />, so m = D × V</>, note: 'multiply both sides by V' },
       { math: <>m = {nm(D, 2)} × {V} = {nm(m, 2)} g</>, note: '' },
     ], () => (Math.abs(D * V - m) < 0.051 ? null : 'mass wrong'))
   }
   const vol = m / D
-  const steps: PStep[] = [{ ask: 'Its volume:', choices: numChoices(rng, vol, [[D / m, 'Rearrange D = m ÷ V to V = m ÷ D.'], [m * D, 'Divide the mass by the density: V = m ÷ D.'], [m - D, 'Divide, don’t subtract: V = m ÷ D.']], (x) => `${nm(x, 2)} cm³`) }]
+  const steps: PStep[] = [{ ask: 'Its volume:', choices: numChoices(rng, vol, [[D / m, 'Rearrange: the volume is the mass divided by the density.'], [m * D, 'Divide the mass by the density.'], [m - D, 'Divide the mass by the density; don’t subtract.']], (x) => `${nm(x, 2)} cm³`) }]
   return prob(<>A sample has a mass of {nm(m)} g and a density of {nm(D, 2)} {u}. What is its volume?</>, steps, [
     { math: <>D = <Frac n="m" d="V" />, so V = <Frac n="m" d="D" /></>, note: 'multiply both sides by V, then divide by D' },
     { math: <>V = <Frac n={`${nm(m)} g`} d={`${nm(D, 2)} ${u}`} /> = {nm(vol, 2)} cm³</>, note: '' },
@@ -537,6 +537,75 @@ function states(rng: Rng): Problem {
   )
 }
 
+
+/* =================== Topics from the SNC1W guide: atomic theory, Lewis diagrams, molecules, uses =================== */
+type Q = { q: string; a: string; wrong: [string, string][]; why: string }
+const bank = (list: Q[]) => (rng: Rng): Problem => {
+  const it = rng.pick(list)
+  return prob(<>{it.q}</>, [one(rng, 'Choose one:', it.a, it.wrong)], [{ math: <>{it.a}</>, note: it.why }])
+}
+
+const HISTORY: Q[] = [
+  { q: 'Who discovered the electron, using a cathode ray tube?', a: 'Thomson', wrong: [['Rutherford', 'Rutherford found the nucleus with gold foil.'], ['Dalton', 'Dalton’s atoms were solid, indivisible spheres.'], ['Chadwick', 'Chadwick discovered the neutron.']], why: 'J. J. Thomson, 1897: the plum pudding (raisin bun) model' },
+  { q: 'In the gold foil experiment, most alpha particles passed straight through. What did Rutherford conclude?', a: 'the atom is mostly empty space', wrong: [['the atom is a solid ball', 'Then the particles would have bounced off.'], ['electrons are in fixed shells', 'That was Bohr’s idea.'], ['gold has no protons', 'Every atom has protons.']], why: 'each result goes with one conclusion' },
+  { q: 'In the gold foil experiment, a few alpha particles bounced back. What did Rutherford conclude?', a: 'there is a small, dense, positive nucleus', wrong: [['the atom is mostly empty space', 'That came from the particles that went straight through.'], ['electrons orbit in shells', 'That was Bohr.'], ['the foil was too thick', 'The bounces showed something tiny and dense.']], why: 'only a direct hit on the tiny positive nucleus bounces back' },
+  { q: 'Whose model put electrons in fixed energy levels (shells)?', a: 'Bohr', wrong: [['Dalton', 'Dalton had no electrons in his model.'], ['Thomson', 'Thomson’s electrons were spread through a positive “pudding”.'], ['Democritus', 'Democritus only had the idea of atoms.']], why: 'Bohr, 1913, using evidence from spectral lines' },
+  { q: 'Who discovered the neutron?', a: 'Chadwick', wrong: [['Rutherford', 'Rutherford discovered the nucleus and the proton.'], ['Thomson', 'Thomson discovered the electron.'], ['Bohr', 'Bohr described electron shells.']], why: 'James Chadwick, 1932' },
+  { q: 'Which model described atoms as solid, indivisible spheres, identical within an element?', a: 'Dalton’s billiard-ball model', wrong: [['Thomson’s plum pudding model', 'Thomson’s atom had electrons inside it.'], ['Rutherford’s nuclear model', 'Rutherford’s atom was mostly empty space.'], ['the Bohr model', 'Bohr’s atom had shells.']], why: 'early 1800s, before any subatomic particles were known' },
+  { q: 'Who first proposed the idea of the indivisible “atomos”, with no experiments?', a: 'Democritus', wrong: [['Aristotle', 'Aristotle believed in four elements: earth, air, fire, water.'], ['Dalton', 'Dalton had experimental evidence, about 2200 years later.'], ['Bohr', 'Bohr worked in the 1900s.']], why: 'about 400 BCE: a philosophical idea' },
+  { q: 'Why do models of the atom keep changing?', a: 'new experimental evidence doesn’t fit the old model', wrong: [['scientists like to argue', 'Models change because of evidence.'], ['atoms change over time', 'Atoms haven’t changed; our evidence has.'], ['old models were guesses with no evidence', 'Each model fit the evidence of its time.']], why: 'evidence → model → new evidence → better model' },
+]
+
+function lewis(rng: Rng): Problem {
+  const el = rng.pick(ELEMENTS.filter((e) => e.z <= 20))
+  const v = valence(el)
+  if (rng.chance(0.5)) {
+    const steps: PStep[] = [{ ask: 'Dots around the symbol:', choices: numChoices(rng, v, [[el.z, 'A Lewis diagram shows only the valence electrons, not all of them.'], [el.group, el.group > 2 ? 'For groups 13 to 18, subtract 10 from the group number.' : 'Count the outer shell only.'], [8 - v || 1, 'That is how many it would need to fill the shell.']], (x) => String(x), () => rng.int(1, 8) === v ? v + 1 : rng.int(1, 8)) }]
+    return prob(<>How many dots go around the symbol <strong>{el.sym}</strong> in the Lewis (electron dot) diagram of {el.name}?</>, steps, [
+      { math: <>{el.name}: {shells(el.z).join(', ')}</>, note: 'fill the shells 2, 8, 8, 2' },
+      { math: <>{v} valence electron{v === 1 ? '' : 's'} → {v} dot{v === 1 ? '' : 's'}</>, note: 'a Lewis diagram shows only the outer (valence) shell' },
+    ])
+  }
+  const p = period(el)
+  const sh = (n: number) => `${n} shell${n === 1 ? '' : 's'}`
+  const opt = (a: number, b: number) => `${sh(a)}, ${b} valence`
+  const right = opt(p, v)
+  const wrong: [string, string][] = [
+    [opt(v, p), 'The period gives the number of shells; the group gives the valence electrons.'],
+    [opt(p, el.z), 'Valence electrons are only those in the outer shell.'],
+    [opt(p + 1, v), 'The period number is the number of occupied shells.'],
+    [opt(p, 8 - v), 'That is how many it would need to fill its outer shell.'],
+    [opt(Math.max(1, p - 1), v), 'The period number is the number of occupied shells.'],
+  ]
+  const steps: PStep[] = [{ ask: 'Shells, and valence electrons:', choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, hint]) => ({ key: w, content: w, hint }))) }]
+  return prob(<>{el.name[0].toUpperCase() + el.name.slice(1)} is in period {p}, group {el.group}. How many electron shells does it have, and how many valence electrons?</>, steps, [
+    { math: <>period {p} → {p} shells</>, note: 'the row number' },
+    { math: <>group {el.group} → {v} valence electron{v === 1 ? '' : 's'}</>, note: el.group > 2 ? (el.z === 2 ? 'helium is the exception: only 2' : 'groups 13 to 18: subtract 10') : 'groups 1 and 2: the group number' },
+  ])
+}
+
+const MOLECULES: Q[] = [
+  { q: 'Which of these is a diatomic element?', a: 'O₂', wrong: [['H₂O', 'Water is a compound: two elements.'], ['He', 'Helium atoms stay single.'], ['CO₂', 'Carbon dioxide is a compound.']], why: 'H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂ (HOFBrINCl)' },
+  { q: 'How many atoms are in 2H₂O?', a: '6', wrong: [['3', 'The 2 in front means two molecules: 2 × 3.'], ['4', 'Each H₂O has 3 atoms, and there are 2 molecules.'], ['5', 'Multiply the whole molecule by the coefficient.']], why: 'coefficient 2 × (2 H + 1 O) = 6' },
+  { q: 'In 3CO₂, what does the 3 mean?', a: 'there are three molecules', wrong: [['there are three oxygen atoms', 'The subscript ₂ counts oxygen in each molecule.'], ['there are three carbon atoms in each molecule', 'Each molecule has one carbon.'], ['the molecule has three elements', 'CO₂ has two elements.']], why: 'a coefficient in front counts molecules; a subscript counts atoms in one molecule' },
+  { q: 'Which is a molecule of an element (not a compound)?', a: 'N₂', wrong: [['NH₃', 'Ammonia has two elements.'], ['NaCl', 'Sodium chloride has two elements.'], ['CH₄', 'Methane has two elements.']], why: 'two atoms of the same element' },
+  { q: 'Which compound is ionic?', a: 'NaCl', wrong: [['H₂O', 'Hydrogen and oxygen are both non-metals: molecular.'], ['CO₂', 'Carbon and oxygen are non-metals: molecular.'], ['CH₄', 'Carbon and hydrogen are non-metals: molecular.']], why: 'a metal with a non-metal: ionic; only non-metals: molecular' },
+  { q: 'What is the chemical formula of glucose?', a: 'C₆H₁₂O₆', wrong: [['C₁₂H₂₂O₁₁', 'That is sucrose (table sugar).'], ['CH₄', 'That is methane.'], ['H₂O₂', 'That is hydrogen peroxide.']], why: 'made by photosynthesis' },
+  { q: 'Which formula is ammonia?', a: 'NH₃', wrong: [['CH₄', 'That is methane.'], ['N₂', 'That is nitrogen gas.'], ['NaHCO₃', 'That is baking soda.']], why: 'one nitrogen, three hydrogens' },
+  { q: 'CO and Co are different. What is Co?', a: 'cobalt, an element', wrong: [['carbon monoxide', 'That is CO: two capital letters, two elements.'], ['carbon and oxygen mixed', 'One capital letter means one element.'], ['copper', 'Copper is Cu.']], why: 'a new capital letter starts a new element' },
+]
+
+const USES: Q[] = [
+  { q: 'Copper is used for electrical wiring because it is…', a: 'ductile and a good conductor', wrong: [['very light and corrosion resistant', 'That describes aluminum.'], ['unreactive and shiny', 'That describes gold.'], ['a semiconductor', 'That describes silicon.']], why: 'it can be drawn into wires, and current flows easily' },
+  { q: 'Aluminum is used for cans and aircraft because it is…', a: 'light and resists corrosion', wrong: [['very dense', 'Aluminum is one of the lightest metals.'], ['a gas at room temperature', 'It is a solid metal.'], ['radioactive', 'Aluminum isn’t radioactive.']], why: 'low density and a protective oxide layer' },
+  { q: 'Helium fills party balloons because it is…', a: 'less dense than air and unreactive', wrong: [['flammable', 'Hydrogen is flammable; helium is safe.'], ['a good conductor', 'That isn’t why balloons float.'], ['heavier than air', 'Then the balloon would sink.']], why: 'a noble gas, very low density' },
+  { q: 'Tungsten was used in light bulb filaments because it has…', a: 'a very high melting point', wrong: [['a very low density', 'Tungsten is very dense.'], ['no electrons', 'All atoms have electrons.'], ['a bright colour', 'It glows because it gets very hot without melting.']], why: 'it melts at about 3400 °C' },
+  { q: 'Chlorine is added to pools because it…', a: 'kills bacteria (disinfects)', wrong: [['makes the water blue', 'Its job is disinfecting.'], ['makes the water warmer', 'It doesn’t heat water.'], ['is a noble gas', 'Chlorine is a halogen: very reactive.']], why: 'its reactivity destroys microorganisms' },
+  { q: 'Silicon is used in computer chips because it is…', a: 'a semiconductor', wrong: [['the best conductor', 'Silver and copper conduct better.'], ['an insulator', 'Insulators don’t control current.'], ['a noble gas', 'Silicon is a metalloid.']], why: 'its conductivity can be controlled' },
+  { q: 'Which stage of a smartphone’s life cycle causes e-waste?', a: 'disposal', wrong: [['raw material extraction', 'That stage is mining.'], ['manufacturing', 'That stage makes the phone.'], ['use', 'E-waste is what’s left when it is thrown away.']], why: 'extraction → manufacturing → transport → use → disposal or recycling' },
+  { q: 'Which shape of HHPS symbol frame means the most serious hazard (danger)?', a: 'octagon', wrong: [['triangle', 'A triangle means caution: the least serious.'], ['diamond', 'A diamond means warning: in between.'], ['circle', 'HHPS frames are triangles, diamonds and octagons.']], why: 'triangle = caution, diamond = warning, octagon = danger' },
+]
+
 export const chemistryKinds: Kind[] = [
   { id: 'particle', label: 'Particle theory', group: 'Matter', make: particle },
   { id: 'states', label: 'Changes of state', group: 'Matter', make: states },
@@ -552,6 +621,10 @@ export const chemistryKinds: Kind[] = [
   { id: 'ionic', label: 'Ionic formulas', group: 'Compounds', make: ionic },
   { id: 'ionname', label: 'Naming ionic compounds', group: 'Compounds', make: ionname },
   { id: 'formcount', label: 'Counting atoms in a formula', group: 'Compounds', make: formcount },
+  { id: 'atomhist', label: 'History of atomic theory', group: 'Atoms', make: bank(HISTORY) },
+  { id: 'lewis', label: 'Lewis diagrams, shells & valence', group: 'Atoms', make: lewis },
+  { id: 'molecules', label: 'Molecules & formulas', group: 'Compounds', make: bank(MOLECULES) },
+  { id: 'uses', label: 'Uses & impacts of elements', group: 'Compounds', make: bank(USES) },
 ]
 
 /** for the toolbox */

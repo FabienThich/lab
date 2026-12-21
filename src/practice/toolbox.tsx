@@ -1,7 +1,7 @@
 /* oxlint-disable react/only-export-components -- a lookup of toolbox sections */
 import { useState, type ReactNode } from 'react'
 import { Plane } from '../components/Plane'
-import { Derivation, Frac, Slider } from '../components/ui'
+import { Derivation, Frac, Slider, Par } from '../components/ui'
 import { BohrDiagram, ELEMENTS } from './snc1w/chemistry'
 
 /* ---------- Grade 11 identities: everything comes from the unit circle ---------- */
@@ -302,6 +302,54 @@ const spaceLines = [
   { math: <>rotation (24 h) → day and night · revolution (365 days) → a year</>, note: 'the 23.5° tilt of the axis causes the seasons' },
   { math: <>solar eclipse: Sun · Moon · Earth &nbsp;&nbsp; lunar eclipse: Sun · Earth · Moon</>, note: 'the middle one casts the shadow' },
   { math: <>1 light-year = 9.46 × 10¹² km &nbsp;&nbsp; 1 AU = 1.5 × 10⁸ km</>, note: 'light from a star 50 light-years away left it 50 years ago' },
+  { math: <>t = <Frac n="d" d="v" />, with the speed of light 3.0 × 10⁵ km/s</>, note: 'sunlight takes about 8.3 minutes to reach Earth' },
+]
+
+const skillsLines = [
+  { math: <>scientific notation: a number from 1 to 10 × a power of 10</>, note: 'big numbers get a positive exponent, numbers less than 1 a negative one' },
+  { math: <>convert by multiplying by 1: <Frac n="1000 m" d="1 km" />, <Frac n="100 cm" d="1 m" />, <Frac n="1000 mL" d="1 L" /></>, note: 'a smaller unit means a bigger number' },
+  { math: <>independent variable (x-axis) → dependent variable (y-axis)</>, note: 'keep every other variable controlled: a fair test' },
+  { math: <>hypothesis: If… then… because…</>, note: 'data support or refute it; they never prove it' },
+]
+
+const fma8Lines = [
+  { math: <>F = m × a</>, note: 'force (N) = mass (kg) × acceleration (m/s²); push a cart on the Newton’s second law page to see why' },
+  { math: <>a = <Frac n="F" d="m" /> &nbsp;&nbsp; m = <Frac n="F" d="a" /></>, note: 'cover the letter you want: the other two are either multiplied or divided' },
+  { math: <>more force ⇒ more acceleration · more mass ⇒ less acceleration</>, note: 'double the force, double the acceleration; double the mass, half the acceleration' },
+  { math: <>1 N = 1 kg·m/s²</>, note: 'one newton gives 1 kg an acceleration of 1 m/s²' },
+]
+
+const energyLines = [
+  { math: <>W = FΔd cos θ = area under the F–Δd graph</>, note: 'θ = 0°: positive, 90°: zero, 180° (friction): negative; 1 J = 1 N·m' },
+  { math: <>E<sub>k</sub> = <Frac n="1" d="2" />mv² · E<sub>g</sub> = mgΔh · W<sub>net</sub> = ΔE<sub>k</sub></>, note: 'proved on the Work & energy page from W = FΔd, F = ma and v² = 2aΔd' },
+  { math: <><Frac n="1" d="2" />mv<sub>1</sub>² + mgh<sub>1</sub> = <Frac n="1" d="2" />mv<sub>2</sub>² + mgh<sub>2</sub> (+ thermal energy)</>, note: 'with no friction the mass cancels: v = √(2gΔh)' },
+  { math: <>P = <Frac n="W" d="Δt" /> = <Frac n="ΔE" d="Δt" /> = Fv · E = PΔt · 1 kW·h = 3.6 × 10⁶ J</>, note: 'seconds give joules; hours give kW·h; cost = kW·h × price' },
+  { math: <>efficiency = <Frac n={<>E<sub>out</sub></>} d={<>E<sub>in</sub></>} /> × 100%</>, note: 'always less than 100%' },
+  { math: <>T<sub>K</sub> = T<sub>C</sub> + 273 · Q = mcΔT · Q = mL · Q<sub>lost</sub> = Q<sub>gained</sub></>, note: 'no temperature change during a change of state' },
+  { math: <>alpha: A − 4, Z − 2 · beta: A same, Z + 1 · N = N<sub>0</sub> halved once per half-life</>, note: 'mass numbers and atomic numbers balance in every nuclear equation' },
+  { math: <>E = mc², c = 3.00 × 10⁸ m/s</>, note: 'change grams and atomic mass units to kilograms first' },
+]
+
+const forcesLines = [
+  { math: <>F<sub>net</sub> = F<sub>1</sub> + F<sub>2</sub> + ⋯ along each axis, with signs</>, note: 'draw the free-body diagram first: only forces ON the object' },
+  { math: <>first law: F<sub>net</sub> = 0 ⇔ at rest or constant velocity</>, note: 'balanced forces: set the sum along each axis to 0' },
+  { math: <>second law: F<sub>net</sub> = ma, so a = <Frac n={<>F<sub>net</sub></>} d="m" /> · 1 N = 1 kg·m/s²</>, note: 'proved on the Newton’s second law page: the graph of a against the net force is a line with slope 1 over m' },
+  { math: <>F<sub>g</sub> = mg, g = 9.8 N/kg (Moon 1.6, Mars 3.7)</>, note: 'mass stays the same everywhere; weight changes' },
+  { math: <>F<sub>N</sub>: from the vertical forces · elevator: F<sub>N</sub> = m(g + a), up positive</>, note: 'the normal force equals mg only on a level surface with no other vertical forces' },
+  { math: <>F<sub>k</sub> = μ<sub>k</sub>F<sub>N</sub> · F<sub>s</sub> ≤ μ<sub>s</sub>F<sub>N</sub></>, note: 'static friction matches the push, up to its maximum' },
+  { math: <>third law: F<sub>A on B</sub> = −F<sub>B on A</sub></>, note: 'equal, opposite, on two different objects, so they never cancel' },
+  { math: <>connected: a = <Frac n={<>F<sub>net, external</sub></>} d={<>m<sub>total</sub></>} />, then one object’s FBD for the tension</>, note: 'Atwood: a = (m₂ − m₁)g over (m₁ + m₂); proved on the Pulleys page' },
+  { math: <>forces ⇄ motion: a links F<sub>net</sub> = ma and the kinematic equations</>, note: 'keep the full value of a between the two steps' },
+]
+
+const kinematicsLines = [
+  { math: <>distance d: the whole path (scalar) · displacement Δd = d<sub>2</sub> − d<sub>1</sub> (vector, with a direction)</>, note: 'pick a positive direction; turn the sign back into a direction at the end' },
+  { math: <>v = <Frac n="Δd" d="Δt" /> &nbsp;&nbsp; convert by multiplying by 1: <Frac n="1000 m" d="1 km" />, <Frac n="1 h" d="60 min" />, <Frac n="1 min" d="60 s" /></>, note: 'each fraction equals 1, so only the units change; matching units on top and bottom cancel' },
+  { math: <>slope of d–t = v · slope of v–t = a · area under v–t = Δd</>, note: 'proved on the Motion graphs page' },
+  { math: <>a = <Frac n={<>v<sub>2</sub> − v<sub>1</sub></>} d="Δt" /></>, note: 'same signs for v and a: speeding up; opposite signs: slowing down' },
+  { math: <>v<sub>2</sub> = v<sub>1</sub> + aΔt · Δd = <Frac n="1" d="2" />(v<sub>1</sub> + v<sub>2</sub>)Δt · Δd = v<sub>1</sub>Δt + <Frac n="1" d="2" />aΔt² · Δd = v<sub>2</sub>Δt − <Frac n="1" d="2" />aΔt² · v<sub>2</sub>² = v<sub>1</sub>² + 2aΔd</>, note: 'proved on the Kinematic equations page: each one leaves out one variable' },
+  { math: <>free fall: a = 9.8 m/s² [down]</>, note: '“dropped” means v₁ = 0; at the top, v₂ = 0' },
+  { math: <>R = √(a² + b²), θ = tan⁻¹(<Frac n="opposite" d="adjacent" />) · cosine and sine laws when the angle isn’t 90°</>, note: 'add vectors tip-to-tail; [N 30° E] means face north, turn 30° toward east' },
 ]
 
 const electricityLines = [
@@ -337,7 +385,7 @@ const rateLines = [
 const quad10Lines = [
   { math: <>(px + q)(rx + s) = prx² + (ps + qr)x + qs</>, note: 'four products (the algebra tiles page draws them as four rectangles)' },
   { math: <>x² + bx + c = (x + m)(x + n) when mn = c and m + n = b</>, note: 'factoring runs the expansion backwards' },
-  { math: <>x² + bx = (x + <Frac n="b" d="2" />)² − (<Frac n="b" d="2" />)²</>, note: 'completing the square: the missing corner of the square' },
+  { math: <>x² + bx = (x + <Frac n="b" d="2" />)² − <Par><Frac n="b" d="2" /></Par>²</>, note: 'completing the square: the missing corner of the square' },
   { math: <>ax² + bx + c = 0 → x = <Frac n={<>−b ± √(b² − 4ac)</>} d="2a" /></>, note: 'complete the square on the general equation; b² − 4ac decides how many roots' },
 ]
 const geo10Lines = [
@@ -390,6 +438,30 @@ const appLines = [
   { math: <>v = s′, a = v′ = s″</>, note: 'velocity is the rate of change of position; acceleration of velocity' },
   { math: <>related rates: differentiate the equation with respect to t</>, note: 'chain rule on every variable that changes with time' },
 ]
+const countLines = [
+  { math: <>n! = n × (n − 1) × … × 1</>, note: 'fill n slots: n choices, then one fewer each time' },
+  { math: <><sub>n</sub>P<sub>r</sub> = <Frac n="n!" d="(n − r)!" /></>, note: 'fill only r slots: the unused (n − r)! orders cancel' },
+  { math: <>arrangements with repeats = <Frac n="n!" d="a! b! …" /></>, note: 'swapping identical letters makes no new word: divide those orders out' },
+  { math: <><sub>n</sub>C<sub>r</sub> = <Frac n="n!" d="r!(n − r)!" /></>, note: 'a group has no order: divide the permutations by the r! orders of each group' },
+  { math: <>routes on a grid = <sub>a + b</sub>C<sub>a</sub></>, note: 'a route is an arrangement of a E’s and b S’s; the same numbers fill Pascal’s triangle' },
+  { math: <>P(A) = <Frac n="favourable outcomes" d="all outcomes" />, P(not A) = 1 − P(A)</>, note: '“at least one” is easiest as 1 − P(none)' },
+  { math: <>P(A or B) = P(A) + P(B) − P(A and B)</>, note: 'the overlap is counted twice otherwise' },
+  { math: <>P(B | A) = <Frac n="P(A and B)" d="P(A)" />, P(A and B) = P(A) × P(B | A)</>, note: 'given A, only the outcomes in A count' },
+]
+const distLines = [
+  { math: <>E(X) = Σ x · P(x)</>, note: 'the long-run average: play many times and the average settles here' },
+  { math: <>P(X = k) = <sub>n</sub>C<sub>k</sub> p<sup>k</sup>(1 − p)<sup>n − k</sup>, E(X) = np</>, note: 'binomial: one order of k successes, times the number of orders; independent trials' },
+  { math: <>P(X = k) = <Frac n={<><sub>r</sub>C<sub>k</sub> × <sub>N − r</sub>C<sub>n − k</sub></>} d={<><sub>N</sub>C<sub>n</sub></>} />, E(X) = <Frac n="nr" d="N" /></>, note: 'hypergeometric: choosing without replacement' },
+  { math: <>68% within 1σ, 95% within 2σ, 99.7% within 3σ</>, note: 'areas under the normal curve (the Galton board builds it)' },
+  { math: <>z = <Frac n="x − μ" d="σ" /></>, note: 'how many standard deviations from the mean; the z-table gives the area to the left' },
+]
+const statLines = [
+  { math: <>μ = <Frac n="Σx" d="n" />, Σ(x − μ) = 0</>, note: 'the distances from the mean always cancel' },
+  { math: <>σ = √<span className="inline-flex items-center">(<Frac n="Σ(x − μ)²" d="n" />)</span></>, note: 'square the distances, average them, square-root back to the data’s units; a sample divides by n − 1' },
+  { math: <>r = <Frac n="Σ(x − x̄)(y − ȳ)" d="√(Σ(x − x̄)² Σ(y − ȳ)²)" /></>, note: 'add the rectangles from the mean point: positive ones up-right and down-left' },
+  { math: <>m = <Frac n="Σ(x − x̄)(y − ȳ)" d="Σ(x − x̄)²" />, b = ȳ − mx̄</>, note: 'the vertex of the parabola of squared residuals; the line passes through (x̄, ȳ)' },
+  { math: <>residual = actual − predicted</>, note: 'interpolate inside the data; extrapolating outside it is unreliable' },
+]
 const vecLines = [
   { math: <>|u| = √(x² + y² + z²)</>, note: 'Pythagoras twice: across the floor, then up' },
   { math: <>u · v = |u||v| cos θ = u₁v₁ + u₂v₂ + u₃v₃</>, note: 'the cosine law on the triangle u, v, u − v makes the two forms equal' },
@@ -405,8 +477,13 @@ export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'chemistry-9': { title: 'The rules these questions use', body: <><div className="grid gap-2 sm:grid-cols-2"><div><BohrDiagram el={ELEMENTS[10]} e={11} /><p className="text-center text-sm text-muted">sodium: 2, 8, 1</p></div><div><BohrDiagram el={ELEMENTS[16]} e={18} /><p className="text-center text-sm text-muted">the chloride ion Cl⁻: 2, 8, 8</p></div></div><Derivation lines={chemistryLines} /></> },
   'biology-9': { title: 'The rules these questions use', body: <Derivation lines={biologyLines} /> },
   'space-9': { title: 'The facts these questions use', body: <Derivation lines={spaceLines} /> },
+  'skills-9': { title: 'The skills these questions use', body: <Derivation lines={skillsLines} /> },
   'physics-9': { title: 'The rules these questions use', body: <Derivation lines={electricityLines} /> },
-  'exam-9-science': { title: 'Every rule in the course', body: <><Derivation lines={chemistryLines} /><Derivation lines={biologyLines} /><Derivation lines={spaceLines} /><Derivation lines={electricityLines} /></> },
+  'kinematics-11': { title: 'The rules these questions use', body: <Derivation lines={kinematicsLines} /> },
+  'forces-8': { title: 'The rule these questions use', body: <Derivation lines={fma8Lines} /> },
+  'energy-11': { title: 'The rules these questions use', body: <Derivation lines={energyLines} /> },
+  'forces-11': { title: 'The rules these questions use', body: <Derivation lines={forcesLines} /> },
+  'exam-9-science': { title: 'Every rule in the course', body: <><Derivation lines={skillsLines} /><Derivation lines={chemistryLines} /><Derivation lines={biologyLines} /><Derivation lines={spaceLines} /><Derivation lines={electricityLines} /></> },
   'polynomials-12': { title: 'Why these rules work', body: <Derivation lines={polyLines} /> },
   'logs-12': { title: 'Where the log laws come from', body: <Derivation lines={logLines} /> },
   'rates-12': { title: 'Secants, tangents and compositions', body: <Derivation lines={rateLines} /> },
@@ -421,6 +498,10 @@ export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'exam-9': { title: 'The rules for the whole course', body: <><Derivation lines={number9Lines} /><Derivation lines={algebra9Lines} /><Derivation lines={geometry9Lines} /></> },
   'derivatives-12': { title: 'Where the derivative rules come from', body: <Derivation lines={derivLines} /> },
   'applications-12': { title: 'What the derivative tells you', body: <Derivation lines={appLines} /> },
+  'counting-12': { title: 'Why the counting rules work', body: <Derivation lines={countLines} /> },
+  'distributions-12': { title: 'Why the distribution formulas work', body: <Derivation lines={distLines} /> },
+  'statistics-12': { title: 'Why the statistics formulas work', body: <Derivation lines={statLines} /> },
+  'exam-12-mdm4u': { title: 'The rules for the whole course', body: <><Derivation lines={countLines} /><Derivation lines={distLines} /><Derivation lines={statLines} /></> },
   'vectors-12': { title: 'Why the vector formulas work', body: <Derivation lines={vecLines} /> },
   'exam-12-mcv4u': { title: 'The rules for the whole course', body: <><Derivation lines={derivLines} /><Derivation lines={appLines} /><Derivation lines={vecLines} /></> },
   'trig-12': { title: 'Proving the compound angle formula', body: <><UnitCircleProof /><Derivation lines={compoundLines} /><Cast rad /><Derivation lines={equationLines(true)} /></> },

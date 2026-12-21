@@ -78,12 +78,12 @@ function endbeh(rng: Rng): Problem {
   const steps: PStep[] = [
     {
       ask: 'Step 1: degree and leading coefficient',
-      choices: choose(rng, { key: 'ok', content: `degree ${n}, leading coefficient ${nm(lead)}` }, [
-        { key: 'deg', content: `degree ${badN}, leading coefficient ${nm(lead)}`, hint: 'Add the exponents on the factors: a squared factor counts twice.' },
-        { key: 'lead', content: `degree ${n}, leading coefficient ${nm(badLead)}`, hint: 'Multiply a by the x-coefficient of every factor, raised to its power (watch for −x).' },
-        { key: 'both', content: `degree ${badN}, leading coefficient ${nm(badLead)}`, hint: 'Find the x-term of each factor and multiply them together.' },
+      choices: choose(rng, { key: 'ok', content: `degree: ${n}, leading coefficient: ${nm(lead)}` }, [
+        { key: 'deg', content: `degree: ${badN}, leading coefficient: ${nm(lead)}`, hint: 'Add the exponents on the factors: a squared factor counts twice.' },
+        { key: 'lead', content: `degree: ${n}, leading coefficient: ${nm(badLead)}`, hint: 'Multiply a by the x-coefficient of every factor, raised to its power (watch for −x).' },
+        { key: 'both', content: `degree: ${badN}, leading coefficient: ${nm(badLead)}`, hint: 'Find the x-term of each factor and multiply them together.' },
       ]),
-      show: showLine(`degree ${n}, leading coefficient ${nm(lead)}`),
+      show: showLine(`degree: ${n}, leading coefficient: ${nm(lead)}`),
     },
     one(rng, 'Step 2: end behaviour', ENDS[key], [
       [ENDS[flipSign], lead > 0 ? 'A positive leading coefficient means the right end goes UP.' : 'A negative leading coefficient means the right end goes DOWN.'],

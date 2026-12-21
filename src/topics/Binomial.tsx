@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Plane } from '../components/Plane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
-import { A, B, Button, C, Callout, Derivation, Frac, H, Readout, Row, Slider, Stage, Step } from '../components/ui'
+import { A, B, Button, C, Callout, Derivation, Frac, H, Readout, Row, Slider, Stage, Step, Par } from '../components/ui'
 import { num } from '../lib/math'
 
 /* Colours: a success is side-a (sky), a failure side-b (amber), the theoretical probability side-c (green), the chosen
@@ -102,7 +102,7 @@ export function Binomial() {
             { math: <><B>F</B><A>S</A><B>F</B><A>S</A><B>F</B> also has probability p²(1 − p)³</>, note: 'every order with 2 successes uses the same factors, just shuffled' },
             { math: <>number of orders = <sub>5</sub>C<sub>2</sub> = 10</>, note: 'choose which 2 of the 5 trials are the successes: row 5 of Pascal’s triangle' },
             { math: <><C>P(X = k) = <sub>n</sub>C<sub>k</sub> p<sup>k</sup>(1 − p)<sup>n − k</sup></C></>, note: 'add up all the equally likely orders' },
-            { math: <>quiz with 4 choices: P(X = 2) = 10 × (<Frac n="1" d="4" />)² × (<Frac n="3" d="4" />)³ ≈ 0.264</>, note: 'n = 5 questions, p = one in four' },
+            { math: <>quiz with 4 choices: P(X = 2) = 10 × <Par><Frac n="1" d="4" /></Par>² × <Par><Frac n="3" d="4" /></Par>³ ≈ 0.264</>, note: 'n = 5 questions, p = one in four' },
           ]}
         />
         <Callout>
@@ -114,7 +114,7 @@ export function Binomial() {
       <Step kind="check" title="Check yourself">
         <Quiz
           questions={[
-            { q: 'A fair coin is flipped 4 times. What is P(exactly 2 heads)?', choices: [<Frac key="a" n="6" d="16" />, <Frac key="b" n="1" d="4" />, <Frac key="c" n="1" d="2" />, <Frac key="d" n="4" d="16" />], answer: 0, explain: <><sub>4</sub>C<sub>2</sub> × (<Frac n="1" d="2" />)⁴ = 6 × <Frac n="1" d="16" /> = <Frac n="6" d="16" />.</>, hint: 'Count the orders, then multiply by the chance of one order.' },
+            { q: 'A fair coin is flipped 4 times. What is P(exactly 2 heads)?', choices: [<Frac key="a" n="6" d="16" />, <Frac key="b" n="1" d="4" />, <Frac key="c" n="1" d="2" />, <Frac key="d" n="4" d="16" />], answer: 0, explain: <><sub>4</sub>C<sub>2</sub> × <Par><Frac n="1" d="2" /></Par>⁴ = 6 × <Frac n="1" d="16" /> = <Frac n="6" d="16" />.</>, hint: 'Count the orders, then multiply by the chance of one order.' },
             { q: 'Why do we multiply by ₙCₖ?', choices: ['To make the answer bigger', 'It counts the different orders with k successes', 'Because trials are dependent', 'It is the chance of one success'], answer: 1, explain: 'Each order has the same probability; ₙCₖ says how many orders there are.' },
             { q: 'Which is NOT needed for a binomial experiment?', choices: ['A fixed number of trials', 'Two outcomes per trial', 'The same p every trial', 'p must be 0.5'], answer: 3, explain: 'p can be anything from 0 to 1, as long as it stays the same each trial.' },
             { q: '10 trials with p = 0.3. Where is the tallest bar likely to be?', choices: ['k = 0', 'k = 3', 'k = 5', 'k = 10'], answer: 1, explain: 'Near np = 10 × 0.3 = 3.', hint: 'Expected successes = np.' },

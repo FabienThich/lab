@@ -158,6 +158,7 @@ function eqProblem(u: U, eq: ReactNode, steps: PStep[], solution: Line[], lines:
     steps,
     solution,
     visual: (done) => <SolutionCircle lines={lines} sols={sols} rad={u.rad} play={done} />,
+    hint: 'unit circle',
     check: () => checkChoices(steps) ?? extraCheck?.() ?? null,
   }
 }

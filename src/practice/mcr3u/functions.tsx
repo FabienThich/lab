@@ -150,7 +150,7 @@ function inverse(rng: Rng): Problem {
       },
     ]
     return prob(
-      <>For <Big>𝑓(x) = {coef(m)}x{plus(b)}</Big></>,
+      <>Use the function <Big>𝑓(x) = {coef(m)}x{plus(b)}</Big></>,
       steps,
       [
         { math: <>y = {coef(m)}x{plus(b)}</>, note: 'write y for 𝑓(x)' },
@@ -188,7 +188,7 @@ function inverse(rng: Rng): Problem {
     },
   ]
   return prob(
-    <>For <Big>𝑓(x) = {coef(a)}({shift('x', h)})²{plus(k)}, x ≥ {nm(h)}</Big></>,
+    <>Use the function <Big>𝑓(x) = {coef(a)}({shift('x', h)})²{plus(k)}, x ≥ {nm(h)}</Big></>,
     steps,
     [
       { math: <>x = {coef(a)}({shift('y', h)})²{plus(k)}</>, note: 'switch x and y' },

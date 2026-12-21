@@ -53,6 +53,13 @@ const Probability = lazy(() => import('./topics/Probability').then((m) => ({ def
 // Grade 9 Physics
 const ElectricalPower = lazy(() => import('./topics/ElectricalPower').then((m) => ({ default: m.ElectricalPower })))
 const OhmsLaw = lazy(() => import('./topics/OhmsLaw').then((m) => ({ default: m.OhmsLaw })))
+const NewtonsSecondLaw = lazy(() => import('./topics/NewtonsSecondLaw').then((m) => ({ default: m.NewtonsSecondLaw })))
+const StandardDeviation = lazy(() => import('./topics/StandardDeviation').then((m) => ({ default: m.StandardDeviation })))
+const Regression = lazy(() => import('./topics/Regression').then((m) => ({ default: m.Regression })))
+const WorkEnergy = lazy(() => import('./topics/WorkEnergy').then((m) => ({ default: m.WorkEnergy })))
+const Pulleys = lazy(() => import('./topics/Pulleys').then((m) => ({ default: m.Pulleys })))
+const MotionGraphs = lazy(() => import('./topics/MotionGraphs').then((m) => ({ default: m.MotionGraphs })))
+const KinematicEquations = lazy(() => import('./topics/KinematicEquations').then((m) => ({ default: m.KinematicEquations })))
 const SeriesParallel = lazy(() => import('./topics/SeriesParallel').then((m) => ({ default: m.SeriesParallel })))
 const StaticElectricity = lazy(() => import('./topics/StaticElectricity').then((m) => ({ default: m.StaticElectricity })))
 
@@ -101,6 +108,13 @@ const PAGES: Record<string, ReactNode> = {
   optimization: <Optimization />,
   'static-electricity': <StaticElectricity />,
   'ohms-law': <OhmsLaw />,
+  'motion-graphs': <MotionGraphs />,
+  'newtons-second-law': <NewtonsSecondLaw />,
+  pulleys: <Pulleys />,
+  'work-energy': <WorkEnergy />,
+  'standard-deviation': <StandardDeviation />,
+  'correlation-regression': <Regression />,
+  'kinematic-equations': <KinematicEquations />,
   'series-parallel': <SeriesParallel />,
   'electrical-power': <ElectricalPower />,
 }

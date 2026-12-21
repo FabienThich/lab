@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { TOPICS, topicsAt } from '../topics'
+import { rootify } from './ui'
 
 export function TopicPage({ slug, children }: { slug: string; children: ReactNode }) {
   const topic = TOPICS.find((t) => t.slug === slug)!
@@ -19,7 +20,7 @@ export function TopicPage({ slug, children }: { slug: string; children: ReactNod
         <p className="max-w-2xl text-lg text-muted">{topic.blurb}</p>
       </header>
 
-      {children}
+      {rootify(children)}
 
       <nav className="mt-10 flex gap-4">
         {prev && (

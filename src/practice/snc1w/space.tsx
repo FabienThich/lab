@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import type { Rng } from '../../lib/rng'
 import { nm, numChoices } from '../fmt'
+import { Frac } from '../../components/ui'
 import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
 
 /* Grade 9 science (SNC1W), Space: the solar system, stars, Earth–Moon–Sun motions, distances, and exploration.
@@ -157,11 +158,68 @@ const EXPLORE: Q[] = [
   { q: 'What does a space telescope like the James Webb Space Telescope do better than a telescope on the ground?', a: 'it sees without Earth’s atmosphere blurring or blocking the light', wrong: [['it is closer to the stars', 'It is only slightly farther from the stars; distance isn’t the advantage.'], ['it can visit other planets', 'It stays in one place and observes.'], ['it works only at night', 'In space there is no daytime sky glow to wait for.']], why: 'the atmosphere blurs starlight and absorbs infrared' },
 ]
 
+
+/* =================== Topics from the SNC1W guide =================== */
+const C_LIGHT = 3.0e5
+function lighttime(rng: Rng): Problem {
+  const mode = rng.pick(['time', 'toAU'] as const)
+  const [planet, au] = rng.pick([['Mercury', 0.39], ['Venus', 0.72], ['Mars', 1.52], ['Jupiter', 5.2], ['Saturn', 9.5], ['Uranus', 19.2], ['Neptune', 30.1]] as [string, number][])
+  const km = au * AU
+  if (mode === 'toAU') {
+    const steps: PStep[] = [{ ask: 'Distance in AU:', choices: numChoices(rng, au, [[km * AU, 'Going to a bigger unit makes the number smaller: divide.'], [km / LY, 'Use the AU, 1.5 × 10⁸ km, not the light-year.'], [au * 10, 'Check the powers of ten.']], (x) => (x > 1e4 || x < 1e-3 ? `${sci(x)} AU` : `${nm(x, 2)} AU`)) }]
+    return prob(<>{planet} is about {sci(km)} km from the Sun. One AU is 1.5 × 10⁸ km. How far is that in AU?</>, steps, [
+      { math: <><Frac n={`${sci(km)} km`} d="1.5 × 10⁸ km" /> = {nm(au, 2)} AU</>, note: 'a bigger unit means a smaller number: divide' },
+    ], () => (Math.abs(km / AU - au) < 1e-9 ? null : 'wrong'))
+  }
+  const sec = km / C_LIGHT, min = sec / 60
+  const steps: PStep[] = [
+    { ask: 'Step 1: the time in seconds', choices: numChoices(rng, sec, [[km * C_LIGHT, 'Time = distance over speed: divide.'], [C_LIGHT / km, 'Distance on top, speed on the bottom.'], [sec * 10, 'Check the powers of ten.']], (x) => (x >= 1e5 || x < 1 ? `${sci(x)} s` : `${nm(x, 0)} s`)), show: <div className="math text-lg text-muted">t = <Frac n={`${sci(km)} km`} d="3.0 × 10⁵ km/s" /> = {nm(sec, 0)} s</div> },
+    { ask: 'Step 2: the time in minutes', choices: numChoices(rng, min, [[sec * 60, 'There are 60 s in a minute: divide.'], [sec / 3600, 'That is hours.'], [sec, 'Convert seconds to minutes.']], (x) => `${nm(x, 1)} min`) },
+  ]
+  return prob(<>{planet} is {nm(au)} AU from the Sun ({sci(km)} km). Light travels at 3.0 × 10⁵ km/s. How long does sunlight take to reach {planet}?</>, steps, [
+    { math: <>t = <Frac n="d" d="v" /> = <Frac n={`${sci(km)} km`} d="3.0 × 10⁵ km/s" /> = {nm(sec, 0)} s</>, note: 'time = distance over speed' },
+    { math: <>{nm(sec, 0)} s × <Frac n="1 min" d="60 s" /> = {nm(min, 1)} min</>, note: 'sunlight takes about 8.3 min to reach Earth' },
+  ])
+}
+
+const ORIGIN: Q[] = [
+  { q: 'About how old is the universe?', a: '13.8 billion years', wrong: [['4.6 billion years', 'That is the age of the solar system.'], ['6000 years', 'Evidence shows billions of years.'], ['100 million years', 'Far too young.']], why: 'Big Bang theory' },
+  { q: 'Which is evidence for the Big Bang?', a: 'light from distant galaxies is redshifted', wrong: [['the Moon has phases', 'Phases come from the Moon’s orbit.'], ['Earth has seasons', 'Seasons come from Earth’s tilt.'], ['the Sun has sunspots', 'Sunspots are magnetic activity on the Sun.']], why: 'galaxies moving away: the universe is expanding' },
+  { q: 'What is the cosmic microwave background (CMB)?', a: 'faint radiation left over from the early universe', wrong: [['light from the Sun', 'It comes from every direction in the sky.'], ['radio signals from Earth', 'It was discovered as cosmic, not human-made.'], ['a type of star', 'It is radiation.']], why: 'found by Penzias and Wilson; evidence for the Big Bang' },
+  { q: 'Was the Big Bang an explosion into empty space?', a: 'no: space itself began expanding', wrong: [['yes: matter flew out into empty space', 'There was no space outside to fly into.'], ['yes: like a bomb', 'It was an expansion of space.'], ['no: the universe has always been the same size', 'The universe is expanding.']], why: 'all of space stretched from a hot, dense state' },
+  { q: 'According to the nebular hypothesis, how did the solar system form?', a: 'a rotating cloud of gas and dust collapsed; the Sun formed at the centre', wrong: [['the planets broke off the Sun', 'The planets formed from the disk around the young Sun.'], ['the Sun captured passing planets', 'They formed together.'], ['it formed at the same time as the universe', 'The universe is 13.8 billion years old; the solar system is 4.6.']], why: 'about 4.6 billion years ago' },
+  { q: 'Why are the inner planets rocky?', a: 'near the young Sun it was too hot for ices and gases to stay', wrong: [['they are older', 'All the planets formed at about the same time.'], ['the outer planets lost their rock', 'The outer planets collected lots of gas and ice.'], ['rock is attracted to the Sun', 'It is about temperature.']], why: 'only rock and metal could condense close to the Sun' },
+  { q: 'A galaxy’s light is blueshifted. What does that tell you?', a: 'it is moving toward us', wrong: [['it is moving away', 'That is redshift.'], ['it is very hot', 'Blueshift is about motion, not temperature.'], ['it has blue stars', 'Shift is a change in all its light.']], why: 'Andromeda is blueshifted' },
+]
+
+const SKY: Q[] = [
+  { q: 'Are the stars in a constellation close to each other?', a: 'no: they only look close from Earth', wrong: [['yes: they all orbit each other', 'They can be hundreds of light-years apart.'], ['yes: they are the same distance from Earth', 'They are at very different distances.'], ['only in summer', 'Distances don’t change with seasons.']], why: 'a constellation is a pattern as seen from Earth' },
+  { q: 'Which star stays almost still in the northern sky?', a: 'Polaris (the North Star)', wrong: [['Sirius', 'Sirius is the brightest star, but it rises and sets.'], ['the Sun', 'The Sun moves across the sky.'], ['Betelgeuse', 'Betelgeuse moves across the sky with Orion.']], why: 'it is above Earth’s north pole; find it from the Big Dipper' },
+  { q: 'Which is the brightest star in the night sky?', a: 'Sirius', wrong: [['Polaris', 'Polaris is useful for direction but not the brightest.'], ['Proxima Centauri', 'It is the closest star after the Sun, but very dim.'], ['Vega', 'Vega is bright but not the brightest.']], why: 'a common mix-up with Polaris' },
+  { q: 'What is the Big Dipper?', a: 'an asterism, part of the constellation Ursa Major', wrong: [['a constellation on its own', 'It is a pattern inside Ursa Major.'], ['a galaxy', 'It is a group of stars in our own galaxy.'], ['a planet', 'It is seven stars.']], why: 'in Anishinaabe star knowledge these stars are part of Ojiig, the Fisher' },
+  { q: 'What did many Indigenous peoples use the stars for?', a: 'navigation and knowing when to hunt, harvest and hold ceremonies', wrong: [['only for stories', 'Star knowledge comes from careful long-term observation.'], ['predicting personality', 'That is astrology, not astronomy.'], ['nothing practical', 'It guided travel and seasonal timing.']], why: 'for example, 13-moon calendars' },
+  { q: 'Why do circumpolar constellations never set?', a: 'they are close to Polaris and circle it all night', wrong: [['they are closer to Earth', 'They are about the same distances as other stars.'], ['they are brighter', 'Brightness doesn’t keep a star up.'], ['they move with Earth’s orbit', 'It is about where they sit in the sky.']], why: 'Earth’s rotation makes them circle the pole' },
+]
+
+const CANADA: Q[] = [
+  { q: 'What was Alouette 1 (1962)?', a: 'Canada’s first satellite', wrong: [['the first Canadian astronaut', 'The first Canadian in space was Marc Garneau (1984).'], ['a robotic arm', 'That is the Canadarm.'], ['a space telescope', 'Alouette studied the upper atmosphere.']], why: 'Canada became the third country with a satellite in orbit' },
+  { q: 'How do RADARSAT satellites help on Earth?', a: 'they monitor sea ice, floods and crops', wrong: [['they carry astronauts', 'They are uncrewed Earth-observation satellites.'], ['they make GPS work', 'GPS satellites do that.'], ['they explore Mars', 'They orbit Earth.']], why: 'radar sees through clouds and darkness' },
+  { q: 'Why do astronauts on the ISS float?', a: 'they and the station are falling around Earth together', wrong: [['there is no gravity in space', 'Gravity at the ISS is about 90% of what it is on the ground.'], ['the station spins', 'Spinning isn’t why.'], ['there is no air', 'Air doesn’t hold you down.']], why: 'free fall (orbit)' },
+  { q: 'Which is a spinoff technology from space research?', a: 'memory foam', wrong: [['the wheel', 'The wheel is thousands of years old.'], ['paper', 'Paper is ancient.'], ['the light bulb', 'The light bulb came long before spaceflight.']], why: 'also infrared ear thermometers, scratch-resistant lenses, the neuroArm surgical robot' },
+  { q: 'What does Dextre do?', a: 'a Canadian robot that does repairs on the ISS', wrong: [['launches rockets', 'It works on the station.'], ['studies distant galaxies', 'That is a telescope’s job.'], ['carries astronauts to the Moon', 'That is a spacecraft.']], why: 'part of Canada’s robotics contribution with Canadarm2' },
+  { q: 'Which is an environmental impact of space exploration?', a: 'space debris that can hit satellites', wrong: [['weather forecasting', 'That is a social benefit.'], ['new jobs', 'That is an economic impact.'], ['inspiring students', 'That is a social impact.']], why: 'label each impact: social, environmental or economic' },
+  { q: 'Which Canadian astronaut flew around the Moon on Artemis II?', a: 'Jeremy Hansen', wrong: [['Marc Garneau', 'Garneau was the first Canadian in space (1984).'], ['Roberta Bondar', 'Bondar was the first Canadian woman in space (1992).'], ['Chris Hadfield', 'Hadfield commanded the ISS in 2013.']], why: 'Artemis II, NASA’s crewed lunar flyby' },
+]
+
 export const spaceKinds: Kind[] = [
   { id: 'objects', label: 'Objects in space', group: 'Solar system', make: objects },
   { id: 'planets', label: 'The planets', group: 'Solar system', make: planets },
   { id: 'stars', label: 'Stars & the Sun', group: 'Stars', make: bank(STARS) },
   { id: 'motions', label: 'Seasons, phases, eclipses & tides', group: 'Earth, Moon & Sun', make: bank(MOTIONS) },
   { id: 'lightyear', label: 'Light-years & AU', group: 'Distances', make: lightyear },
+  { id: 'lighttime', label: 'Light travel time & AU', group: 'Distances', make: lighttime },
+  { id: 'sky', label: 'Constellations & star knowledge', group: 'Earth, Moon & Sun', make: bank(SKY) },
+  { id: 'origin', label: 'Big Bang & the solar system', group: 'Stars', make: bank(ORIGIN) },
+  { id: 'canada', label: 'Canada in space & impacts', group: 'Exploration', make: bank(CANADA) },
   { id: 'explore', label: 'Space exploration', group: 'Exploration', make: bank(EXPLORE) },
 ]

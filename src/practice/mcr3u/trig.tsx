@@ -1,7 +1,7 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
 import { ZoomPlane } from '../../components/ZoomPlane'
-import { Frac, Sqrt } from '../../components/ui'
+import { Frac, Sqrt, rootify } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { Big, Fr, close, nm, numChoices, plus } from '../fmt'
 import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
@@ -29,7 +29,7 @@ function ExR({ e }: { e: Ex }) {
   if (!e) return <>undefined</>
   const part = (n: number, r: number) => (r === 1 ? `${n}` : n === 1 ? `√${r}` : `${n}√${r}`)
   const top = part(e.tn, e.tr), bot = part(e.bn, e.br)
-  return <>{e.sg < 0 && '−'}{bot === '1' ? top : <Frac n={top} d={bot} />}</>
+  return <>{e.sg < 0 && '−'}{bot === '1' ? rootify(top) : <Frac n={top} d={bot} />}</>
 }
 function exactOf(fn: F6, angle: number): Ex {
   const ref = [0, 180, 360].includes(angle) ? 0 : angle % 90 === 0 ? 90 : angle < 90 ? angle : angle < 180 ? 180 - angle : angle < 270 ? angle - 180 : 360 - angle
@@ -59,7 +59,7 @@ function special(rng: Rng): Problem {
         { key: sk(90 - ref, !positive), content: `${90 - ref}°, ${positive ? 'negative' : 'positive'}`, hint: 'Measure to the x-axis, and use CAST for the sign.' },
         { key: sk(angle, positive), content: `${angle}°, ${positive ? 'positive' : 'negative'}`, hint: 'The related angle is acute: between 0° and 90°.' },
       ]),
-      show: showLine(`related angle ${ref}°, ${positive ? 'positive' : 'negative'}`),
+      show: showLine(`related angle: ${ref}°, ${positive ? 'positive' : 'negative'}`),
     },
     {
       ask: 'Step 2: the exact value',
@@ -341,9 +341,29 @@ function ambiguous(rng: Rng): Problem {
 }
 
 /* =================== 5. Sinusoid properties =================== */
-const kR = (k: number) => (k === 0.5 ? <Frac n="1" d="2" /> : k === 1 ? '' : nm(k))
+export const kR = (k: number) => (k === 0.5 ? <Frac n="1" d="2" /> : k === 1 ? '' : nm(k))
 const inner = (k: number, d: number) => (d === 0 ? <>{kR(k)}x</> : <>{k === 1 ? '' : kR(k)}(x {d > 0 ? '−' : '+'} {Math.abs(d)}°)</>)
-const SinEq = ({ a, fn, k, d, c }: { a: number; fn: string; k: number; d: number; c: number }) => (
+/** A sinusoid on graph paper: one box = P/12 across (30° when P = 360°), 1 unit up. */
+export function Wave({ f, P, from, to, lo, hi, dots = [], level }: { f: (x: number) => number; P: number; from: number; to: number; lo: number; hi: number; dots?: [number, number][]; level?: number }) {
+  const sx = P / 12
+  const x0 = Math.floor(Math.min(from, -sx) / sx) * sx
+  const x1 = Math.ceil(Math.max(to, sx) / sx) * sx
+  const y0 = Math.min(lo, 0) - 1, y1 = Math.max(hi, 0) + 1
+  const nx = Math.round((x1 - x0) / sx)
+  return (
+    <ZoomPlane xLadder="double" xMin={x0} xMax={x1} yMin={y0} yMax={y1} xStep={sx} yStep={1} xLabelEvery={3} yLabelEvery={y1 - y0 > 12 ? 2 : 1} xLabel={(v) => `${nm(Math.round(v))}°`} box={Math.min(22, 300 / nx)}>
+      {({ pt, X, Y, path, xMin, xMax }) => (
+        <>
+          {level !== undefined && <line x1={X(xMin)} x2={X(xMax)} y1={Y(level)} y2={Y(level)} stroke="var(--color-hi)" strokeDasharray="5 4" />}
+          <path d={path(f)} fill="none" stroke="var(--color-side-c)" strokeWidth={2.5} />
+          {dots.map(([x, y]) => <circle key={x} cx={X(x)} cy={Y(y)} r={pt} fill="var(--color-hi)" />)}
+        </>
+      )}
+    </ZoomPlane>
+  )
+}
+
+export const SinEq = ({ a, fn, k, d, c }: { a: number; fn: string; k: number; d: number; c: number }) => (
   <>y = {a === 1 ? '' : a === -1 ? '−' : nm(a)}{fn} {k === 1 && d !== 0 ? <>{inner(k, d)}</> : d === 0 ? inner(k, d) : <>[{inner(k, d)}]</>}{plus(c)}</>
 )
 function sinProps(rng: Rng): Problem {
@@ -353,25 +373,25 @@ function sinProps(rng: Rng): Problem {
   const steps: PStep[] = [
     {
       ask: 'Step 1: amplitude and period',
-      choices: choose(rng, { key: `${amp}:${P}`, content: `amplitude ${amp}, period ${P}°` }, [
-        { key: `${amp}:${360 * k}`, content: `amplitude ${amp}, period ${360 * k}°`, hint: 'period = 360° ÷ k.' },
-        { key: `${a}:${P}`, content: `amplitude ${nm(a)}, period ${P}°`, hint: 'Amplitude is a distance: always positive.' },
-        { key: `${amp}:${P}:c`, content: `amplitude ${amp + Math.abs(c)}, period ${P}°`, hint: 'The vertical shift doesn’t change the amplitude.' },
-        { key: `${2 * amp}:${P}`, content: `amplitude ${2 * amp}, period ${P}°`, hint: 'Amplitude is half the distance from max to min: it’s |a|.' },
-        { key: `${amp}:${P / 2}`, content: `amplitude ${amp}, period ${nm(P / 2)}°`, hint: 'period = 360° ÷ k.' },
+      choices: choose(rng, { key: `${amp}:${P}`, content: `amplitude: ${amp}, period: ${P}°` }, [
+        { key: `${amp}:${360 * k}`, content: `amplitude: ${amp}, period: ${360 * k}°`, hint: 'period = 360° ÷ k.' },
+        { key: `${a}:${P}`, content: `amplitude: ${nm(a)}, period: ${P}°`, hint: 'Amplitude is a distance: always positive.' },
+        { key: `${amp}:${P}:c`, content: `amplitude: ${amp + Math.abs(c)}, period: ${P}°`, hint: 'The vertical shift doesn’t change the amplitude.' },
+        { key: `${2 * amp}:${P}`, content: `amplitude: ${2 * amp}, period: ${P}°`, hint: 'Amplitude is half the distance from max to min: it’s |a|.' },
+        { key: `${amp}:${P / 2}`, content: `amplitude: ${amp}, period: ${nm(P / 2)}°`, hint: 'period = 360° ÷ k.' },
       ]),
-      show: showLine(`amplitude ${amp}, period ${P}°`),
+      show: showLine(`amplitude: ${amp}, period: ${P}°`),
     },
     {
       ask: 'Step 2: maximum and minimum values',
-      choices: choose(rng, { key: 'ok', content: `max ${nm(c + amp)}, min ${nm(c - amp)}` }, [
-        { key: 'a', content: `max ${amp}, min ${nm(-amp)}`, hint: `Move the axis first: it is y = ${nm(c)}.` },
-        { key: 'b', content: `max ${nm(c + 2 * amp)}, min ${nm(c)}`, hint: 'The axis is in the middle: go up and down by the amplitude.' },
-        { key: 'c', content: `max ${nm(amp - c)}, min ${nm(-amp - c)}`, hint: `The axis is y = ${nm(c)}.` },
-        { key: 'd', content: `max ${nm(c + amp)}, min ${nm(-(c + amp))}`, hint: 'Go down from the axis by the amplitude to get the minimum.' },
-        { key: 'e', content: `max ${nm(c + amp)}, min ${nm(c)}`, hint: 'The axis is halfway between max and min.' },
+      choices: choose(rng, { key: 'ok', content: `max: ${nm(c + amp)}, min: ${nm(c - amp)}` }, [
+        { key: 'a', content: `max: ${amp}, min: ${nm(-amp)}`, hint: `Move the axis first: it is y = ${nm(c)}.` },
+        { key: 'b', content: `max: ${nm(c + 2 * amp)}, min: ${nm(c)}`, hint: 'The axis is in the middle: go up and down by the amplitude.' },
+        { key: 'c', content: `max: ${nm(amp - c)}, min: ${nm(-amp - c)}`, hint: `The axis is y = ${nm(c)}.` },
+        { key: 'd', content: `max: ${nm(c + amp)}, min: ${nm(-(c + amp))}`, hint: 'Go down from the axis by the amplitude to get the minimum.' },
+        { key: 'e', content: `max: ${nm(c + amp)}, min: ${nm(c)}`, hint: 'The axis is halfway between max and min.' },
       ]),
-      show: showLine(`max ${nm(c + amp)}, min ${nm(c - amp)}`),
+      show: showLine(`max: ${nm(c + amp)}, min: ${nm(c - amp)}`),
     },
     {
       ask: 'Step 3: the phase shift',
@@ -384,16 +404,18 @@ function sinProps(rng: Rng): Problem {
       ]),
     },
   ]
-  return prob(
-    <>For <Big><SinEq a={a} fn={fn} k={k} d={d} c={c} /></Big></>,
+  const p = prob(
+    <>Describe the graph of <Big><SinEq a={a} fn={fn} k={k} d={d} c={c} /></Big></>,
     steps,
     [
       { math: <>a = {nm(a)}, k = {kR(k) || 1}, d = {nm(d)}°, c = {nm(c)}</>, note: 'y = a sin[k(x − d)] + c' },
       { math: <>amplitude |a| = {amp}, period = <Frac n="360°" d={kR(k) || 1} /> = {P}°</>, note: '' },
       { math: <>max = {nm(c)} + {amp} = {nm(c + amp)}, min = {nm(c)} − {amp} = {nm(c - amp)}</>, note: `axis y = ${nm(c)}` },
-      { math: <>phase shift {Math.abs(d)}° {d > 0 ? 'right' : 'left'}</>, note: '' },
+      { math: <>phase shift: {Math.abs(d)}° {d > 0 ? 'right' : 'left'}</>, note: '' },
     ],
   )
+  p.graph = () => <Wave f={(x) => a * (fn === 'sin' ? Math.sin : Math.cos)(rad(k * (x - d))) + c} P={P} from={Math.min(0, d) - P / 4} to={Math.max(0, d) + P} lo={c - amp} hi={c + amp} />
+  return p
 }
 
 /* =================== 6. One graph, four equations (least phase shift) =================== */
@@ -470,51 +492,6 @@ function fourWays(rng: Rng): Problem {
   )
 }
 
-/* =================== 7. Ferris wheel =================== */
-function ferris(rng: Rng): Problem {
-  const D = rng.pick([20, 30, 40, 50, 60, 80]), p = rng.pick([1, 2, 3, 5]), T = rng.pick([40, 60, 80, 90, 120])
-  const amp = D / 2, axis = D / 2 + p, k = 360 / T
-  const t0 = rng.int(5, T - 5)
-  const h = -amp * Math.cos(rad(k * t0)) + axis
-  const kRr = Number.isInteger(k) ? nm(k) : <Frac n="360" d={T} />
-  const eq = (a: string, kk: ReactNode, fn: string, cc: number) => <>ℎ(t) = {a}{fn}({kk}t) + {cc}</>
-  const steps: PStep[] = [
-    {
-      ask: 'Step 1: amplitude and axis',
-      choices: choose(rng, { key: 'ok', content: `amplitude ${amp} m, axis h = ${axis} m` }, [
-        { key: 'a', content: `amplitude ${D} m, axis h = ${axis} m`, hint: 'The amplitude is the radius: half the diameter.' },
-        { key: 'b', content: `amplitude ${amp} m, axis h = ${amp} m`, hint: `The wheel sits ${p} m above the ground: add it to the radius.` },
-        { key: 'c', content: `amplitude ${amp} m, axis h = ${D + p} m`, hint: 'The axis is the height of the centre.' },
-      ]),
-      show: showLine(`amplitude ${amp}, axis ${axis}`),
-    },
-    {
-      ask: 'Step 2: the equation (the rider boards at the bottom at t = 0)',
-      choices: choose(rng, { key: 'ok', content: eq('−' + amp + ' ', kRr, 'cos', axis) }, [
-        { key: 'cos', content: eq(amp + ' ', kRr, 'cos', axis), hint: 'cos starts at the top. Boarding at the bottom: −cos.' },
-        { key: 'sin', content: eq(amp + ' ', kRr, 'sin', axis), hint: 'sin starts at the middle. The rider starts at the bottom.' },
-        { key: 'k', content: eq('−' + amp + ' ', T, 'cos', axis), hint: `k = 360 ÷ period = 360 ÷ ${T}.` },
-      ]),
-      show: showLine(eq('−' + amp + ' ', kRr, 'cos', axis)),
-    },
-    {
-      ask: <>Step 3: height after {t0} s (one decimal)</>,
-      choices: numChoices(rng, h, [[amp * Math.cos(rad(k * t0)) + axis, 'Use the −cos equation.'], [-amp * Math.cos(k * t0) + axis, 'Your calculator must be in degrees.'], [-amp * Math.cos(rad(T * t0)) + axis, `k = ${nm(k, 2)}, not ${T}.`]], (v) => `${nm(v, 1)} m`),
-    },
-  ]
-  return prob(
-    <>A Ferris wheel {D} m across has its lowest point {p} m above the ground and turns once every {T} s. A rider boards at the bottom at t = 0. Model their height ℎ(t).</>,
-    steps,
-    [
-      { math: <>amplitude = <Frac n={D} d="2" /> = {amp}, axis = {amp} + {p} = {axis}</>, note: 'radius, and the height of the centre' },
-      { math: <>k = <Frac n="360°" d={T} /> = {nm(k, 2)}</>, note: 'one turn = one period' },
-      { math: eq('−' + amp + ' ', kRr, 'cos', axis), note: 'starts at the bottom (a minimum): −cos with no phase shift' },
-      { math: <>ℎ({t0}) = −{amp} cos({nm(k * t0, 2)}°) + {axis} ≈ {nm(h, 1)} m</>, note: 'calculator in degrees' },
-    ],
-    () => (close(-amp * Math.cos(0) + axis, p) ? null : 'boarding height wrong'),
-  )
-}
-
 export const trigKinds11: Kind[] = [
   { id: 'special', label: 'Special angles & reciprocal ratios', group: 'Ratios', make: special },
   { id: 'terminal', test: 'all', label: 'Point on the terminal arm', group: 'Ratios', make: terminal },
@@ -522,5 +499,4 @@ export const trigKinds11: Kind[] = [
   { id: 'ambig', test: [1], label: 'Ambiguous case', group: 'Triangles', make: ambiguous },
   { id: 'sinprops', test: 'all', label: 'Sinusoid properties', group: 'Sinusoidal functions', make: sinProps },
   { id: 'fourways', test: 'all', label: 'Four equations, least phase shift', group: 'Sinusoidal functions', make: fourWays },
-  { id: 'ferris', test: [1], label: 'Ferris wheel model', group: 'Sinusoidal functions', make: ferris },
 ]

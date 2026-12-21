@@ -1,12 +1,57 @@
-import { useState, type PointerEvent, type ReactNode } from 'react'
+import { cloneElement, createElement, Fragment, isValidElement, useState, type PointerEvent, type ReactElement, type ReactNode } from 'react'
 import { gcd } from '../lib/math'
 
 /* ---------- Math notation: stacked fractions (never write "/" for division) ---------- */
 export function Frac({ n, d }: { n: ReactNode; d: ReactNode }) {
   return (
     <span className="mx-[0.15em] inline-flex flex-col items-center text-[0.85em] leading-[1.15] not-italic" style={{ verticalAlign: 'middle' }}>
-      <span className="px-[0.2em]">{n}</span>
-      <span className="self-stretch border-t-[1.5px] border-current px-[0.2em] text-center">{d}</span>
+      <span className="px-[0.2em] pb-[0.06em]">{rootify(n)}</span>
+      <span className="self-stretch border-t-[1.5px] border-current px-[0.2em] pt-[0.1em] text-center">{rootify(d)}</span>
+    </span>
+  )
+}
+
+/* A typed "√3" can't stretch: its bar stops short and a tall glyph pokes through a fraction line. rootify turns
+   √3, √x and √(…) in text into the drawn <Sqrt>, whose bar covers the whole number. */
+const ROOT_RE = /√(\(([^()]*)\)|\d+(?:\.\d+)?|[A-Za-z](?![A-Za-z]))/g
+const NO_ROOT = new Set(['svg', 'text', 'tspan', 'title', 'option', 'textarea', 'input', 'code'])
+// oxlint-disable-next-line react/only-export-components -- Frac and Sqrt need it, and it needs them
+export function rootify(node: ReactNode): ReactNode {
+  if (typeof node === 'string') {
+    if (!node.includes('√')) return node
+    const out: ReactNode[] = []
+    let last = 0, i = 0
+    for (const m of node.matchAll(ROOT_RE)) {
+      out.push(node.slice(last, m.index), <Sqrt key={`r${i++}`}>{m[2] ?? m[1]}</Sqrt>)
+      last = m.index + m[0].length
+    }
+    if (!i) return node
+    out.push(node.slice(last))
+    return out
+  }
+  // spread into a fragment: a returned array would make React ask for keys on children that never needed them
+  if (Array.isArray(node)) return createElement(Fragment, null, ...node.map(rootify))
+  if (!isValidElement(node)) return node
+  const el = node as ReactElement<{ children?: ReactNode }>
+  const kids = el.props.children
+  if (kids === undefined || typeof kids === 'function' || el.type === Sqrt || (typeof el.type === 'string' && NO_ROOT.has(el.type))) return node
+  return Array.isArray(kids) ? cloneElement(el, undefined, ...kids.map(rootify)) : cloneElement(el, undefined, rootify(kids))
+}
+
+/** Round brackets that stretch to the height of what's inside, so they cover a whole stacked fraction. */
+export function Par({ children }: { children: ReactNode }) {
+  const side = (d: string) => (
+    <svg viewBox="0 0 6 24" preserveAspectRatio="none" className="w-[0.32em] shrink-0 self-stretch" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth={1.4} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+    </svg>
+  )
+  return (
+    <span className="mx-[0.04em] inline-flex items-stretch not-italic" style={{ verticalAlign: 'middle' }}>
+      <span className="sr-only">(</span>
+      {side('M5 0.8 Q0.6 12 5 23.2')}
+      <span className="inline-flex items-center px-[0.04em]">{children}</span>
+      {side('M1 0.8 Q5.4 12 1 23.2')}
+      <span className="sr-only">)</span>
     </span>
   )
 }
@@ -18,10 +63,10 @@ export function Frac({ n, d }: { n: ReactNode; d: ReactNode }) {
 export function Sqrt({ children }: { children: ReactNode }) {
   return (
     <span className="mx-[0.05em] inline-flex items-stretch not-italic" style={{ verticalAlign: 'middle' }}>
-      <svg viewBox="0 0 10 20" preserveAspectRatio="none" className="w-[0.6em] shrink-0 self-stretch" aria-hidden="true">
+      <svg viewBox="0 0 10 20" preserveAspectRatio="none" className="w-[0.5em] shrink-0 self-stretch" aria-hidden="true">
         <path d="M0.5 12 L2.6 10.6 L5.6 19.2 L9.6 0.4 L10 0.4" fill="none" stroke="currentColor" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       </svg>
-      <span className="border-t-[1.5px] border-current pt-[0.08em] pr-[0.15em] pl-[0.05em] leading-[1.15]">{children}</span>
+      <span className="border-t-[1.5px] border-current pt-[0.08em] pr-[0.08em] pl-[0.05em] leading-[1.15]">{children}</span>
       <span className="sr-only">square root</span>
     </span>
   )
@@ -216,8 +261,8 @@ export function Derivation({ lines }: { lines: { math: ReactNode; note?: ReactNo
       <ol className="space-y-2">
         {lines.slice(0, shown).map((l, i) => (
           <li key={i} className="flex flex-wrap items-baseline gap-x-4 border-l-2 border-side-c/50 pl-4">
-            <span className="math max-w-full overflow-x-auto pr-[0.25em] text-xl italic">{l.math}</span>
-            {l.note && <span className="text-sm text-muted">{l.note}</span>}
+            <span className="math max-w-full overflow-x-auto pr-[0.25em] text-xl italic">{rootify(l.math)}</span>
+            {l.note && <span className="text-sm text-muted">{rootify(l.note)}</span>}
           </li>
         ))}
       </ol>

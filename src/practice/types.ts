@@ -20,6 +20,10 @@ export type Problem = {
   solution: Line[]
   /** a picture next to the question; `done` is true once solved or the solution is open */
   visual?: (done: boolean) => ReactNode
+  /** hide `visual` behind a 'Show …' button (named by this word) until the question is done: the student sketches it first */
+  hint?: 'diagram' | 'graph' | 'unit circle'
+  /** a graph the student can open with the Show graph button (for questions that give only an equation) */
+  graph?: () => ReactNode
   /** used by the automatic test: returns an error message, or null when the question is right */
   check?: () => string | null
 }

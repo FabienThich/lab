@@ -1,7 +1,7 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
 import { ZoomPlane } from '../../components/ZoomPlane'
-import { Frac } from '../../components/ui'
+import { Frac, Par } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
 import { Big, close, money, nm, numChoices, plus, shift, sup } from '../fmt'
@@ -32,7 +32,7 @@ const ExpF = ({ m, n }: { m: number; n: number }) => (
     <Frac n={Math.abs(m)} d={n} />
   </sup>
 )
-const BaseR = ({ p, q }: { p: number; q: number }) => (q === 1 ? <>{p}</> : <>(<Frac n={p} d={q} />)</>)
+const BaseR = ({ p, q }: { p: number; q: number }) => (q === 1 ? <>{p}</> : <><Par><Frac n={p} d={q} /></Par></>)
 
 /* =================== 1. Exponent laws =================== */
 function expLaws(rng: Rng): Problem {
@@ -45,7 +45,7 @@ function expLaws(rng: Rng): Problem {
     if (Math.abs(m) % n === 0) m = m > 0 ? 1 : -1
     const P = tp ** n, Q = tq ** n
     const value = (tp / tq) ** m
-    const root = (pp: number, qq: number, k: number) => <>{ROOT[k]}{qq === 1 ? pp : <>(<Frac n={pp} d={qq} />)</>}</>
+    const root = (pp: number, qq: number, k: number) => <>{ROOT[k]}{qq === 1 ? pp : <><Par><Frac n={pp} d={qq} /></Par></>}</>
     const powR = (inner: ReactNode, e: number) => <>({inner}){sup(e)}</>
     const right = m < 0 ? <Frac n="1" d={powR(root(P, Q, n), -m)} /> : powR(root(P, Q, n), m)
     const steps: PStep[] = [
@@ -73,7 +73,7 @@ function expLaws(rng: Rng): Problem {
       steps,
       [
         { math: <><BaseR p={P} q={Q} /><ExpF m={m} n={n} /> = {right}</>, note: `bottom of the exponent (${n}) = which root; top (${Math.abs(m)}) = which power${m < 0 ? '; negative = reciprocal' : ''}` },
-        { math: <>{ROOT[n]}{Q === 1 ? P : <>(<Frac n={P} d={Q} />)</>} = {tq === 1 ? tp : <Frac n={tp} d={tq} />}</>, note: `because (${tq === 1 ? tp : `${tp} over ${tq}`})${sup(n)} = ${Q === 1 ? P : `${P} over ${Q}`}` },
+        { math: <>{ROOT[n]}{Q === 1 ? P : <><Par><Frac n={P} d={Q} /></Par></>} = {tq === 1 ? tp : <Frac n={tp} d={tq} />}</>, note: `because (${tq === 1 ? tp : `${tp} over ${tq}`})${sup(n)} = ${Q === 1 ? P : `${P} over ${Q}`}` },
         { math: <>= {ratR(value)}</>, note: Math.abs(m) === 1 ? '' : `raise to the power ${Math.abs(m)}` },
       ],
       () => (close(value, (P / Q) ** (m / n)) ? null : 'value wrong'),
@@ -134,7 +134,7 @@ function growth(rng: Rng): Problem {
     const j = rng.int(2, 5)
     const t = j * per
     const A = half ? A0 / 2 ** j : A0 * 2 ** j
-    const baseR = half ? <>(<Frac n="1" d="2" />)</> : <>2</>
+    const baseR = half ? <><Par><Frac n="1" d="2" /></Par></> : <>2</>
     const eqR = (e: ReactNode, b: ReactNode = baseR) => <>A(t) = {A0}{b}<sup className="text-[0.75em]">{e}</sup></>
     const eq = eqR(<Frac n="t" d={per} />)
     const what = half ? `A sample of ${A0} mg of a radioactive isotope has a half-life of ${per} ${unit}.` : `A culture starts with ${A0} bacteria and doubles every ${per} ${unit}.`
@@ -142,7 +142,7 @@ function growth(rng: Rng): Problem {
       ask: 'Step 1: the equation',
       choices: choose(rng, { key: 'ok', content: eq }, [
         { key: 'flip', content: eqR(<Frac n={per} d="t" />), hint: `t over ${per} counts how many ${half ? 'half-lives' : 'doubling times'} have passed.` },
-        { key: 'base', content: eqR(<Frac n="t" d={per} />, half ? <>2</> : <>(<Frac n="1" d="2" />)</>), hint: half ? 'Halving means multiplying by one half each time.' : 'Doubling means multiplying by 2 each time.' },
+        { key: 'base', content: eqR(<Frac n="t" d={per} />, half ? <>2</> : <><Par><Frac n="1" d="2" /></Par></>), hint: half ? 'Halving means multiplying by one half each time.' : 'Doubling means multiplying by 2 each time.' },
         { key: 'lin', content: <>A(t) = {A0} {half ? '−' : '+'} {half ? <Frac n={A0} d="2" /> : A0}t</>, hint: 'Exponential change multiplies by the same factor each period; it doesn’t add the same amount.' },
       ]),
       show: showLine(eq),
@@ -235,7 +235,7 @@ function expGraph(rng: Rng): Problem {
   const c = rng.int(-5, 5)
   const f = (x: number) => a * b ** (x - d) + c
   const yint = f(0)
-  const bR = half ? <>(<Frac n="1" d="2" />)</> : <>{b}</>
+  const bR = half ? <><Par><Frac n="1" d="2" /></Par></> : <>{b}</>
   const eq = <>y = {a === 1 ? '' : a === -1 ? '−' : nm(a)}{bR}<sup className="text-[0.75em]">{shift('x', d)}</sup>{plus(c)}</>
   const incr = (a > 0) === (b > 1)
   const up = a > 0
@@ -247,7 +247,7 @@ function expGraph(rng: Rng): Problem {
         { key: `x${d}`, content: `x = ${nm(d)}`, hint: 'Exponential graphs have a horizontal asymptote (y = …), not a vertical one.' },
         { key: `y${c + a}`, content: `y = ${nm(c + a)}`, hint: 'The asymptote is where bˣ gets close to 0, so y gets close to c.' },
       ]),
-      show: showLine(`asymptote y = ${nm(c)}`),
+      show: showLine(`asymptote: y = ${nm(c)}`),
     },
     {
       ask: 'Step 2: the range',
@@ -256,7 +256,7 @@ function expGraph(rng: Rng): Problem {
         { key: 'eq', content: `{y ∈ ℝ | y ${up ? '≥' : '≤'} ${nm(c)}}`, hint: 'The graph gets close to the asymptote but never touches it.' },
         { key: 'all', content: '{y ∈ ℝ}', hint: 'An exponential graph stays on one side of its asymptote.' },
       ]),
-      show: showLine(`range {y ∈ ℝ | y ${up ? '>' : '<'} ${nm(c)}}`),
+      show: showLine(`range: {y ∈ ℝ | y ${up ? '>' : '<'} ${nm(c)}}`),
     },
     {
       ask: 'Step 3: the y-intercept',
@@ -296,7 +296,7 @@ function expGraph(rng: Rng): Problem {
     </div>
   )
   return prob(
-    <>For <Big>{eq}</Big></>,
+    <>Describe the graph of <Big>{eq}</Big></>,
     steps,
     [
       { math: <>asymptote y = {nm(c)}</>, note: `b${sup('x')} is never 0, but gets close; then the graph shifts ${c >= 0 ? 'up' : 'down'} ${Math.abs(c)}` },
@@ -318,7 +318,7 @@ const linT = (a: number, c: number) => {
   return `${ax}${plus(c)}`
 }
 /** b to the power p as it appears in the question: 8, or 1 over 4 when p is negative */
-const PowB = ({ b, p }: { b: number; p: number }) => (p > 0 ? <>{b ** p}</> : <>(<Frac n="1" d={b ** -p} />)</>)
+const PowB = ({ b, p }: { b: number; p: number }) => (p > 0 ? <>{b ** p}</> : <><Par><Frac n="1" d={b ** -p} /></Par></>)
 const Raised = ({ base, a, c }: { base: ReactNode; a: number; c: number }) => (
   <>
     {base}

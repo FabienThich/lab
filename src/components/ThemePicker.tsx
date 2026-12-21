@@ -8,19 +8,32 @@ import { WinterBackdrop } from './WinterBackdrop'
 
 /**
  * Colour theme switcher: a dropdown to jump to a theme, and a button that steps to the next one.
- * Nothing is saved, so every visit starts on Paper (the first theme; index.html sets it before React loads).
+ * The choice is kept on this device only (localStorage key `lab.theme`); a first visit starts on Paper. index.html
+ * applies the saved theme before React loads, so the page never flashes the wrong colours.
  */
 /** holiday themes keep their own decorations; every other theme gets the drifting graph paper */
 const HOLIDAY = new Set(['winter', 'cocoa'])
 
 export function ThemePicker() {
-  const [i, setI] = useState(0)
+  const [i, setI] = useState(() => {
+    try {
+      const k = THEMES.findIndex((t) => t.id === localStorage.getItem('lab.theme'))
+      return k >= 0 ? k : 0
+    } catch {
+      return 0 // storage blocked (private mode): start on Paper
+    }
+  })
 
   useEffect(() => {
     const id = THEMES[i].id
     if (id === 'slate') delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = id
     paintFavicon(id) // the tab icon follows the theme too
+    try {
+      localStorage.setItem('lab.theme', id)
+    } catch {
+      // storage blocked: the theme still works for this visit
+    }
   }, [i])
 
   return (
@@ -30,16 +43,22 @@ export function ThemePicker() {
       {THEMES[i].id === 'cocoa' && createPortal(<CocoaBackdrop />, document.body)}
       {!HOLIDAY.has(THEMES[i].id) && createPortal(<GridBackdrop />, document.body)}
       <label className="sr-only" htmlFor="theme-select">Colour theme</label>
-      <select
-        id="theme-select"
-        value={i}
-        onChange={(e) => setI(Number(e.target.value))}
-        className="max-w-28 cursor-pointer rounded-full border border-line bg-panel px-2 py-1 text-xs font-semibold text-ink sm:max-w-none"
-      >
-        {THEMES.map((t, k) => (
-          <option key={t.id} value={k}>{t.name}</option>
-        ))}
-      </select>
+      {/* the browser's own arrow hugs the border, so draw a chevron with the same gap on both sides */}
+      <span className="relative inline-flex items-center">
+        <select
+          id="theme-select"
+          value={i}
+          onChange={(e) => setI(Number(e.target.value))}
+          className="max-w-28 cursor-pointer appearance-none rounded-full border border-line bg-panel py-1 pr-7 pl-3 text-xs font-semibold text-ink sm:max-w-none"
+        >
+          {THEMES.map((t, k) => (
+            <option key={t.id} value={k}>{t.name}</option>
+          ))}
+        </select>
+        <svg viewBox="0 0 10 6" className="pointer-events-none absolute right-3 h-1.5 w-2.5 text-muted" aria-hidden="true">
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
       <button
         onClick={() => setI((i + 1) % THEMES.length)}
         title="Next theme"

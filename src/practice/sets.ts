@@ -2,6 +2,9 @@ import { discreteKinds } from './mcr3u/discrete'
 import { applicationKinds } from './mcv4u/applications'
 import { derivativeKinds } from './mcv4u/derivatives'
 import { vectorKinds } from './mcv4u/vectors'
+import { countingKinds } from './mdm4u/counting'
+import { distributionKinds } from './mdm4u/distributions'
+import { statisticsKinds } from './mdm4u/statistics'
 import { algebraKinds9 } from './mth1w/algebra'
 import { geometryKinds9 } from './mth1w/geometry'
 import { numberKinds9 } from './mth1w/number'
@@ -14,10 +17,18 @@ import { rateKinds } from './mhf4u/rates'
 import { biologyKinds } from './snc1w/biology'
 import { chemistryKinds } from './snc1w/chemistry'
 import { electricityKinds } from './snc1w/electricity'
+import { skillsKinds } from './snc1w/skills'
 import { spaceKinds } from './snc1w/space'
+import { fma8Kinds } from './sph3u/fma8'
+import { energyKinds } from './sph3u/energy'
+import { forcesKinds } from './sph3u/forces'
+import { kinematicsKinds } from './sph3u/kinematics'
 import { exponentialKinds } from './mcr3u/exponential'
 import { functionKinds } from './mcr3u/functions'
 import { trigKinds11 } from './mcr3u/trig'
+import { sinusoidKinds11 } from './mcr3u/sinusoids'
+import { trigExtraKinds11 } from './mcr3u/trigextra'
+import { castKinds11 } from './mcr3u/cast'
 import { sequenceKinds } from './sequences'
 import { trigEquation11, trigEquation12 } from './trigEquations'
 import { trigIdentity11, trigIdentity12 } from './trigIdentities'
@@ -63,8 +74,18 @@ const TOPIC: Record<string, string> = {
   interest: 'Compound interest & annuities', annuity: 'Compound interest & annuities',
   // trigonometry (Grade 11)
   special: 'Special angles', terminal: 'Terminal arm',
-  laws: 'Sine & cosine law', ambig: 'Ambiguous case',
-  sinprops: 'Sinusoidal graphs', fourways: 'Sinusoidal graphs', ferris: 'Sinusoidal models',
+  laws: 'Sine & cosine law', ambig: 'Ambiguous case', 
+  cliff3d: '3-D: right triangles first', pole3d: '3-D: right triangles first',
+  heli: '3-D: ground triangle first', tower3d: '3-D: ground triangle first',
+  pyramid3d: '3-D: solids',
+  specper: 'Special angles', castterm: 'Terminal arm', castneg: 'CAST', castangle: 'CAST',
+  receq: 'Basic trig equations', shifteq: 'Shifted-angle equations',
+  angleinfo: 'Angles in standard position', exactany: 'Angles in standard position', ratiosign: 'Terminal arm',
+  signs11: 'Signs & exact expressions', exactexpr: 'Signs & exact expressions', solvecast: 'Solve with CAST', isolate: 'Solve with CAST',
+  sinprops: 'Sinusoidal equations', factork: 'Sinusoidal equations',
+  graphfeat: 'Sinusoidal graphs', farval: 'Sinusoidal graphs',
+  fourways: 'Least phase shift', sincos: 'Least phase shift',
+  ferris: 'Sinusoidal models', sinapp: 'Sinusoidal models',
   quot: 'Identity proofs', pyth: 'Identity proofs', conj: 'Identity proofs', cd: 'Identity proofs',
   simp: 'Simplify & spot identities', spot: 'Simplify & spot identities',
   basic: 'Basic trig equations', lin: 'Basic trig equations',
@@ -82,15 +103,20 @@ const TOPIC: Record<string, string> = {
   density: 'Density',
   atom: 'Atoms', bohr: 'Atoms',
   family: 'Periodic table', ptable: 'Periodic table',
-  ions: 'Ions & compounds', ionic: 'Ions & compounds', ionname: 'Ions & compounds', formcount: 'Ions & compounds',
+  ions: 'Ions & compounds', ionic: 'Ions & compounds', ionname: 'Ions & compounds', formcount: 'Molecules & formulas',
+  atomhist: 'Atomic theory', lewis: 'Atoms', molecules: 'Molecules & formulas', uses: 'Uses & impacts',
   // Grade 9 science: biology
   biotic: 'Ecosystems & food chains', roles: 'Ecosystems & food chains',
   energy10: 'Energy flow', cycles: 'Photosynthesis & cycles',
   symbiosis: 'Populations & relationships', popchange: 'Populations & relationships',
-  biomag: 'Human impact', terms: 'Human impact',
+  biomag: 'Human impact', terms: 'Human impact', sustain: 'Human impact',
+  spheres: 'Ecosystems & food chains', ecohealth: 'Ecosystem health', climate: 'Climate change',
   // Grade 9 science: space
   objects: 'Solar system', planets: 'Solar system',
   stars: 'Stars & the Sun', motions: 'Earth, Moon & Sun', lightyear: 'Distances in space', explore: 'Space exploration',
+  lighttime: 'Distances in space', sky: 'Earth, Moon & Sun', origin: 'Origin of the universe', canada: 'Space exploration',
+  // Grade 9 science: STEM skills (Strand A)
+  scinote: 'Measurement', metric: 'Measurement', inquiry: 'Investigation & safety', safety: 'Investigation & safety',
   // MHF4U: polynomial and rational functions
   endbeh: 'Polynomial graphs', polya: 'Polynomial graphs',
   remthm: 'Remainder & factor theorems', factthm: 'Remainder & factor theorems',
@@ -99,6 +125,12 @@ const TOPIC: Record<string, string> = {
   expsolve: 'Exponential & log equations', logeq: 'Exponential & log equations', halflife: 'Growth & decay with logs',
   aroc: 'Rates of change', iroc: 'Rates of change',
   compval: 'Combining functions', compexpr: 'Combining functions', evenodd: 'Even & odd functions',
+  // Grade 12 MDM4U
+  factdm: 'Permutations', permdm: 'Permutations', identdm: 'Permutations', combdm: 'Combinations', pathdm: 'Combinations',
+  probdm: 'Probability', condm: 'Probability',
+  evdm: 'Expected value', binomdm: 'Binomial & hypergeometric', hyperdm: 'Binomial & hypergeometric', normdm: 'Normal distribution',
+  sampledm: 'Data & sampling', centdm: 'One-variable statistics', sddm: 'One-variable statistics', zdm: 'One-variable statistics',
+  corrdm: 'Two-variable statistics', regdm: 'Two-variable statistics',
   // Grade 12 MCV4U
   lim12: 'Limits & first principles', fp12: 'Limits & first principles',
   pow12: 'Derivative rules', prodquot12: 'Derivative rules', chain12: 'Chain rule', transc12: 'Exponential, log & trig derivatives', tangent12: 'Tangent lines',
@@ -118,13 +150,27 @@ const TOPIC: Record<string, string> = {
   mid2: 'Midpoint & length', dist2: 'Midpoint & length', perp2: 'Lines & circles', circle2: 'Lines & circles', geoterms: 'Triangle centres',
   similar2: 'Similar triangles', trigside2: 'Right-triangle trig', trigangle2: 'Right-triangle trig', sinelaw2: 'Sine & cosine law', coslaw2: 'Sine & cosine law',
   // Grade 9 science: physics (electricity)
-  charging: 'Static electricity', static: 'Static electricity',
+  charging: 'Static electricity', static: 'Static electricity', induction: 'Static electricity',
+  circuit: 'Circuits', ohmconv: 'Ohm’s law', etransform: 'Energy & sources', sources: 'Energy & sources',
   ohm: 'Ohm’s law', rtotal: 'Series & parallel', rules: 'Series & parallel',
   power: 'Power & energy cost', cost: 'Power & energy cost', efficiency: 'Power & energy cost',
+  // Grade 11 physics (SPH3U): kinematics, in the order of the lessons
+  kdist: 'Distance & displacement', kspeed: 'Speed & velocity', kconv: 'Speed & velocity',
+  kdt: 'Position–time graphs', kaccel: 'Acceleration & v–t graphs', kvt: 'Acceleration & v–t graphs',
+  keq: 'Kinematic equations', kfall: 'Free fall', kvec: 'Vectors in 2-D', kvecob: 'Vectors in 2-D',
+  // Grade 11 physics (SPH3U): forces
+  fnet: 'Net force & first law', feq: 'Net force & first law', fma: 'Second law', fmany: 'Second law',
+  fweight: 'Weight & normal force', felev: 'Weight & normal force', ffric: 'Friction', fthird: 'Third law',
+  fa8: 'F = ma', ff8: 'F = ma', fm8: 'F = ma', fcmp8: 'More force, more mass', funit8: 'More force, more mass',
+  ework: 'Work', ekin: 'Kinetic & potential energy', ewet: 'Kinetic & potential energy', econs: 'Conservation of energy',
+  epower: 'Power & efficiency', ekwh: 'Power & efficiency', eeff: 'Power & efficiency',
+  eheat: 'Heat & temperature', eshc: 'Specific & latent heat', elatent: 'Specific & latent heat',
+  enuc: 'Nuclear physics', ehalf: 'Nuclear physics', emc2: 'Nuclear physics',
+  fconn: 'Connected objects & pulleys', fpulley: 'Connected objects & pulleys', fmotion: 'Forces & motion',
 }
 
 /** Grade 9 science exam review: every strand in the teacher's order, topics labelled "Strand · topic" */
-const SCIENCE9: [string, Kind[]][] = [['Chemistry', chemistryKinds], ['Biology', biologyKinds], ['Space', spaceKinds], ['Physics', electricityKinds]]
+const SCIENCE9: [string, Kind[]][] = [['Skills', skillsKinds], ['Chemistry', chemistryKinds], ['Biology', biologyKinds], ['Space', spaceKinds], ['Physics', electricityKinds]]
 const topics = (kinds: Kind[]): Kind[] => kinds.map((k) => ({ ...k, group: TOPIC[k.id] ?? k.group }))
 
 const functions11 = functionKinds
@@ -137,8 +183,20 @@ const discrete11 = [
   ...discreteKinds,
 ]
 // trig equations in degrees, including the factoring ones (strictly MHF4U, kept here because the exam asks for them)
-const trig11 = [
-  ...trigKinds11,
+/** short names for the Grade 11 trig picker (the topic heading already says what the group is) */
+const TRIG11_NAMES: Record<string, string> = {
+  special: 'Exact values', specper: 'Triangle from its perimeter', terminal: 'Point on the terminal arm', castterm: 'One ratio and a quadrant',
+  castneg: 'Negative angles', castangle: 'Exact values with CAST', laws: 'Sine & cosine law', ambig: 'Ambiguous case',
+  cliff3d: 'Boats from a cliff', pole3d: 'Pole and guy wires', heli: 'Helicopter', tower3d: 'Tower', pyramid3d: 'Pyramid',
+  sinprops: 'Properties from the equation', factork: 'Factor out k', graphfeat: 'Equation from a graph', farval: 'Value far along',
+  fourways: 'Four equations', sincos: 'Sine ↔ cosine', ferris: 'Ferris wheel', sinapp: 'Tides, seasons, wheels',
+  quot: 'Quotient & reciprocal', pyth: 'Pythagorean', conj: 'Conjugate', cd: 'Common denominator', simp: 'Simplify', spot: 'Spot the identity',
+  basic: 'Find every angle', lin: 'Two-step equations', receq: 'Reciprocal ratios', quad: 'Factor a quadratic', sq: 'Squared ratio', sub: 'Use sin² + cos² = 1', shifteq: 'Shifted angle',
+}
+const TRIG11_ORDER = ['special', 'specper', 'angleinfo', 'exactany', 'terminal', 'castterm', 'ratiosign', 'castneg', 'castangle', 'signs11', 'exactexpr', 'laws', 'ambig', 'cliff3d', 'pole3d', 'heli', 'tower3d', 'pyramid3d',
+  'sinprops', 'factork', 'graphfeat', 'farval', 'fourways', 'sincos', 'ferris', 'sinapp']
+const trig11 = ([
+  ...[...trigKinds11, ...sinusoidKinds11, ...castKinds11.filter((k) => !['solvecast', 'isolate'].includes(k.id)), ...trigExtraKinds11.filter((k) => !['receq', 'shifteq'].includes(k.id))].sort((a, b) => TRIG11_ORDER.indexOf(a.id) - TRIG11_ORDER.indexOf(b.id)),
   ...relabel(trigIdentity11, 'Identities'),
   ...relabel(trigEquation11, 'Equations', {
     basic: 'Find every angle',
@@ -147,7 +205,9 @@ const trig11 = [
     sq: 'Squared ratio: ±',
     sub: 'Use sin² + cos² = 1',
   }),
-]
+  ...castKinds11.filter((k) => ['solvecast', 'isolate'].includes(k.id)),
+  ...trigExtraKinds11.filter((k) => ['receq', 'shifteq'].includes(k.id)),
+]).map((k) => ({ ...k, label: TRIG11_NAMES[k.id] ?? k.label }))
 
 const STRANDS: [string, Kind[]][] = [['Functions', functions11], ['Exponential', exponential11], ['Discrete', discrete11], ['Trigonometry', trig11]]
 /** Exam review keeps the specific topics, labelled with their unit: "Discrete · Series" */
@@ -155,6 +215,8 @@ const STRANDS: [string, Kind[]][] = [['Functions', functions11], ['Exponential',
 const MHF4U: [string, Kind[]][] = [['Polynomials', polynomialKinds], ['Logarithms', logKinds], ['Trigonometry', [...trigIdentity12, ...trigEquation12]], ['Rates & combining', rateKinds]]
 /** Grade 12 (MCV4U) exam review */
 const MCV4U: [string, Kind[]][] = [['Derivatives', derivativeKinds], ['Applications', applicationKinds], ['Vectors', vectorKinds]]
+/** Grade 12 (MDM4U) exam review */
+const MDM4U: [string, Kind[]][] = [['Counting & probability', countingKinds], ['Distributions', distributionKinds], ['Statistics', statisticsKinds]]
 /** Grade 9 (MTH1W) exam review */
 const MTH1W: [string, Kind[]][] = [['Number', numberKinds9], ['Algebra', algebraKinds9], ['Geometry', geometryKinds9]]
 /** Grade 10 (MPM2D) exam review */
@@ -295,32 +357,86 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     learn: [],
   },
   {
+    slug: 'exam-12-mdm4u', grade: 'Grade 12', course: 'MDM4U Data Management', title: 'Data Management exam review', featured: true,
+    blurb: 'Every MDM4U question type mixed together, like the real exam. Use Focus to narrow it to the units you need.',
+    kinds: MDM4U.flatMap(([strand, kinds]) => topics(kinds).map((k) => ({ ...k, group: `${strand} · ${k.group}` }))),
+    learn: [],
+  },
+  {
+    slug: 'counting-12', grade: 'Grade 12', course: 'MDM4U Data Management', title: 'Counting & probability',
+    blurb: 'Factorials, permutations, arrangements with repeats, combinations, Pascal routes and binomials, probability by counting, and conditional probability.',
+    kinds: topics(countingKinds),
+    learn: [{ slug: 'permutations-combinations', title: 'Permutations & combinations' }, { slug: 'probability', title: 'Probability' }],
+  },
+  {
+    slug: 'distributions-12', grade: 'Grade 12', course: 'MDM4U Data Management', title: 'Probability distributions',
+    blurb: 'Expected value, binomial and hypergeometric distributions, and the normal distribution with z-scores.',
+    kinds: topics(distributionKinds),
+    learn: [{ slug: 'expected-value', title: 'Expected value' }, { slug: 'binomial-distribution', title: 'Binomial distribution' }, { slug: 'normal-curve', title: 'Normal curve' }],
+  },
+  {
+    slug: 'statistics-12', grade: 'Grade 12', course: 'MDM4U Data Management', title: 'Statistics',
+    blurb: 'Sampling and bias, kinds of variables, mean, median and mode, standard deviation, z-scores, correlation and the line of best fit.',
+    kinds: topics(statisticsKinds),
+    learn: [{ slug: 'standard-deviation', title: 'Standard deviation' }, { slug: 'correlation-regression', title: 'Correlation & regression' }],
+  },
+  {
+    slug: 'forces-8', grade: 'Grade 8 Science', course: 'Grade 8 Science', title: 'Force & motion: F = ma',
+    blurb: 'One force, a mass and an acceleration: find the missing one, and see what happens when you push harder or add mass.',
+    kinds: topics(fma8Kinds),
+    learn: [{ slug: 'newtons-second-law', title: 'Newton’s second law' }],
+  },
+  {
     slug: 'exam-9-science', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Final exam review: everything', featured: true,
-    blurb: 'Every SNC1W question type mixed together: Chemistry, Biology, Space and Physics. Use Focus to narrow it to the units you need.',
+    blurb: 'Every SNC1W question type mixed together: Skills, Chemistry, Biology, Space and Physics. Use Focus to narrow it to the units you need.',
     kinds: SCIENCE9.flatMap(([strand, kinds]) => topics(kinds).map((k) => ({ ...k, group: `${strand} · ${k.group}` }))),
     learn: [],
   },
   {
+    slug: 'skills-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'STEM skills',
+    blurb: 'Used in every unit: scientific notation, metric conversions, variables and hypotheses, observations, and lab safety and WHMIS.',
+    kinds: topics(skillsKinds),
+    learn: [],
+  },
+  {
     slug: 'chemistry-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Chemistry',
-    blurb: 'Particle theory, mixtures, physical and chemical changes, density, atoms and Bohr–Rutherford diagrams, the periodic table, ions and compounds.',
+    blurb: 'Particle theory, mixtures, physical and chemical changes, density, the history of the atom, Bohr–Rutherford and Lewis diagrams, the periodic table, ions, molecules and formulas, and uses of elements.',
     kinds: topics(chemistryKinds),
     learn: [],
   },
   {
     slug: 'biology-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Biology',
-    blurb: 'Sustainable ecosystems: food chains, the 10% rule, photosynthesis and nutrient cycles, populations, and human impact.',
+    blurb: 'Sustainable ecosystems and climate change: the four spheres, food chains and the 10% rule, photosynthesis and cycles, populations, biodiversity and succession, climate change, human impact and sustainable practices.',
     kinds: topics(biologyKinds),
     learn: [],
   },
   {
     slug: 'space-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Space',
-    blurb: 'Objects in space and the planets, stars and the Sun, seasons, phases, eclipses and tides, light-years, and space exploration.',
+    blurb: 'Objects in space and the planets, stars and the Sun, seasons, phases, eclipses and constellations, AU, light-years and light travel time, the Big Bang, and Canada in space.',
     kinds: topics(spaceKinds),
     learn: [],
   },
   {
+    slug: 'kinematics-11', grade: 'Grade 11 Physics', course: 'SPH3U Physics', title: 'Unit 1: Kinematics',
+    blurb: 'Distance and displacement, speed and velocity, position–time and velocity–time graphs, acceleration, the five kinematic equations, free fall, and vectors in 2-D.',
+    kinds: topics(kinematicsKinds),
+    learn: [{ slug: 'motion-graphs', title: 'Motion graphs' }, { slug: 'kinematic-equations', title: 'Kinematic equations' }],
+  },
+  {
+    slug: 'forces-11', grade: 'Grade 11 Physics', course: 'SPH3U Physics', title: 'Unit 2: Forces',
+    blurb: 'Free-body diagrams, Newton’s three laws, weight and normal force, elevators, friction, connected objects, pulleys, and forces with motion.',
+    kinds: topics(forcesKinds),
+    learn: [{ slug: 'newtons-second-law', title: 'Newton’s second law' }, { slug: 'pulleys', title: 'Connected objects & pulleys' }],
+  },
+  {
+    slug: 'energy-11', grade: 'Grade 11 Physics', course: 'SPH3U Physics', title: 'Unit 3: Energy and Society',
+    blurb: 'Work, kinetic and potential energy, conservation of energy, power, kW·h and efficiency, heat and specific heat capacity, latent heat, half-life, and E = mc².',
+    kinds: topics(energyKinds),
+    learn: [{ slug: 'work-energy', title: 'Work & energy' }],
+  },
+  {
     slug: 'physics-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Physics: electricity',
-    blurb: 'Static electricity, Ohm’s law, series and parallel circuits, power, the cost of electricity, and efficiency.',
+    blurb: 'Static electricity and induction, circuits and meters, Ohm’s law (with mA and kΩ), series and parallel, power and cost, efficiency, energy transformations, and producing electricity.',
     kinds: topics(electricityKinds),
     learn: [{ slug: 'static-electricity', title: 'Static electricity' }, { slug: 'ohms-law', title: 'Ohm’s law' }, { slug: 'series-parallel', title: 'Series & parallel' }, { slug: 'electrical-power', title: 'Electrical power' }],
   },

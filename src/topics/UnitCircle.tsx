@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
-import { A, B, Button, C, Callout, Derivation, Eq, Frac, Handle, Hint, Readout, Row, Sqrt, Stage, Step } from '../components/ui'
+import { A, B, Button, C, Callout, Derivation, Eq, Frac, Handle, Hint, Readout, Row, Segmented, Sqrt, Stage, Step } from '../components/ui'
 import { sectorPath } from '../lib/geom'
 import { useSvgDrag } from '../lib/hooks'
 import { num, toRad } from '../lib/math'
@@ -33,7 +33,10 @@ function exact(theta: number, which: 's' | 'c') {
   return <>{v < 0 ? '−' : ''}{val}</>
 }
 
-function CircleWave({ theta, setTheta }: { theta: number; setTheta: (v: number) => void }) {
+type Fn = 'sin' | 'cos'
+
+/** sine traces the height (y, amber); cosine traces how far across the point is (x, sky) */
+function CircleWave({ theta, setTheta, fn }: { theta: number; setTheta: (v: number) => void; fn: Fn }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const drag = useSvgDrag(svgRef, (p) => {
     let a = (Math.atan2(-(p.y - O.y), p.x - O.x) * 180) / Math.PI
@@ -44,8 +47,13 @@ function CircleWave({ theta, setTheta }: { theta: number; setTheta: (v: number) 
   const s = Math.sin(toRad(theta))
   const P = { x: O.x + R * c, y: O.y - R * s }
   const gx = (deg: number) => GX + (deg / 360) * GW
-  const wave = Array.from({ length: 361 }, (_, d) => `${d ? 'L' : 'M'}${gx(d)},${O.y - R * Math.sin(toRad(d))}`).join(' ')
-  const traced = Array.from({ length: Math.floor(theta) + 1 }, (_, d) => `${d ? 'L' : 'M'}${gx(d)},${O.y - R * Math.sin(toRad(d))}`).join(' ')
+  const f = fn === 'sin' ? Math.sin : Math.cos
+  const other = fn === 'sin' ? Math.cos : Math.sin
+  const col = fn === 'sin' ? 'var(--color-side-b)' : 'var(--color-side-a)'
+  const val = f(toRad(theta))
+  const wave = Array.from({ length: 361 }, (_, d) => `${d ? 'L' : 'M'}${gx(d)},${O.y - R * f(toRad(d))}`).join(' ')
+  const ghost = Array.from({ length: 361 }, (_, d) => `${d ? 'L' : 'M'}${gx(d)},${O.y - R * other(toRad(d))}`).join(' ')
+  const traced = Array.from({ length: Math.floor(theta) + 1 }, (_, d) => `${d ? 'L' : 'M'}${gx(d)},${O.y - R * f(toRad(d))}`).join(' ')
 
   return (
     <svg ref={svgRef} viewBox="0 0 585 360">
@@ -85,15 +93,22 @@ function CircleWave({ theta, setTheta }: { theta: number; setTheta: (v: number) 
         <line key={d} x1={gx(d)} x2={gx(d)} y1={O.y - 3} y2={O.y + 3} stroke="var(--color-muted)" />
       ))}
 
-      <path d={wave} fill="none" stroke="var(--color-side-b)" strokeOpacity={0.2} strokeWidth={2} />
-      <path d={traced} fill="none" stroke="var(--color-side-b)" strokeWidth={3.5} />
+      {/* the other wave, faint, so the 90° shift between them shows */}
+      <path d={ghost} fill="none" stroke={fn === 'sin' ? 'var(--color-side-a)' : 'var(--color-side-b)'} strokeOpacity={0.18} strokeWidth={1.5} strokeDasharray="5 4" />
+      <path d={wave} fill="none" stroke={col} strokeOpacity={0.2} strokeWidth={2} />
+      <path d={traced} fill="none" stroke={col} strokeWidth={3.5} />
 
       <path d={sectorPath(O.x, O.y, 26, 0, theta)} fill="var(--color-hi)" opacity={0.6} />
       <line x1={O.x} y1={O.y} x2={P.x} y2={P.y} stroke="var(--color-side-c)" strokeWidth={3} />
       <line x1={O.x} y1={O.y} x2={P.x} y2={O.y} stroke="var(--color-side-a)" strokeWidth={4} />
       <line x1={P.x} y1={O.y} x2={P.x} y2={P.y} stroke="var(--color-side-b)" strokeWidth={4} />
-      <line x1={P.x} y1={P.y} x2={gx(theta)} y2={P.y} stroke="var(--color-side-b)" strokeDasharray="4 4" />
-      <circle cx={gx(theta)} cy={P.y} r={6} fill="var(--color-side-b)" />
+      {fn === 'sin' ? (
+        <line x1={P.x} y1={P.y} x2={gx(theta)} y2={P.y} stroke="var(--color-side-b)" strokeDasharray="4 4" />
+      ) : (
+        // cosine: the across distance x, stood upright on the graph at this angle
+        <line x1={gx(theta)} y1={O.y} x2={gx(theta)} y2={O.y - R * val} stroke="var(--color-side-a)" strokeWidth={4} opacity={0.6} />
+      )}
+      <circle cx={gx(theta)} cy={O.y - R * val} r={6} fill={col} />
       <text x={(O.x + P.x) / 2 - 8} y={(O.y + P.y) / 2 - 6} fontSize={13} fontWeight={700} fill="var(--color-side-c)">1</text>
       <Handle x={P.x} y={P.y} color="var(--color-side-c)" onPointerDown={drag} />
     </svg>
@@ -128,6 +143,7 @@ function SpecialTriangles() {
 export function UnitCircle() {
   const [theta, setTheta] = useState(30)
   const [playing, setPlaying] = useState(false)
+  const [fn, setFn] = useState<Fn>('sin')
 
   useEffect(() => {
     if (!playing) return
@@ -159,7 +175,8 @@ export function UnitCircle() {
       </Step>
 
       <Step kind="play" title="Spin the point">
-        <Stage visual={<CircleWave theta={th} setTheta={(v) => { setPlaying(false); setTheta(v) }} />}>
+        <Stage visual={<CircleWave theta={th} fn={fn} setTheta={(v) => { setPlaying(false); setTheta(v) }} />}>
+          <Segmented<Fn> value={fn} onChange={setFn} options={[{ value: 'sin', label: <B>Sine wave</B> }, { value: 'cos', label: <A>Cosine wave</A> }]} />
           <Button onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Spin'}</Button>
           <Hint>Or drag the green point around the circle (it snaps to every 5°).</Hint>
           <Readout>
@@ -169,18 +186,24 @@ export function UnitCircle() {
             <Row label="tan θ" value={Math.abs(c) < 1e-9 ? 'undefined' : num(s / c, 3)} />
           </Readout>
           <Callout>
-            The <B>height</B> of the point, plotted against the angle, <strong>is</strong> the sine wave. After 360° it repeats forever.
+            {fn === 'sin' ? (
+              <>The <B>height</B> of the point, plotted against the angle, <strong>is</strong> the sine wave. After 360° it repeats forever.</>
+            ) : (
+              <>How far <A>across</A> the point is, plotted against the angle, <strong>is</strong> the cosine wave. It starts at 1 (the point begins on the right) and is the sine wave shifted 90° left.</>
+            )}
           </Callout>
         </Stage>
       </Step>
 
-      <Step kind="reveal" title="Why sin θ is just the height">
+      <Step kind="reveal" title="Why sin θ is the height and cos θ is the distance across">
         <Derivation
           lines={[
             { math: <>sin θ = <Frac n={<B>opposite</B>} d={<C>hypotenuse</C>} /></>, note: 'SOH, from Grade 10' },
             { math: <>sin θ = <Frac n={<B>y</B>} d={<C>1</C>} /> = y</>, note: 'on the unit circle the hypotenuse is the radius, 1' },
             { math: <>cos θ = <Frac n={<A>x</A>} d={<C>1</C>} /> = x</>, note: 'same idea for CAH' },
             { math: <>point on the circle = (cos θ, sin θ)</>, note: 'this lets us define sin and cos for ANY angle, even past 90°' },
+            { math: <>turn the point a quarter turn more: (<A>x</A>, <B>y</B>) → (−<B>y</B>, <A>x</A>)</>, note: 'rotating 90° swaps the two legs of the triangle' },
+            { math: <>sin(θ + 90°) = <A>x</A> = cos θ</>, note: 'its new height is the old across distance: the cosine wave is the sine wave shifted 90° left' },
           ]}
         />
         <h3 className="pt-3 font-semibold">Exact values from two special triangles</h3>
@@ -210,6 +233,7 @@ export function UnitCircle() {
             { q: 'What is sin 90°?', choices: ['0', '1', '−1', 'undefined'], answer: 1, explain: 'At 90° the point is at the top of the circle: height 1.' },
             { q: 'In which quadrant are sine and cosine both negative?', choices: ['1', '2', '3', '4'], answer: 2, explain: 'Quadrant 3: x and y are both negative (and tan is positive: the T in CAST).' },
             { q: 'What is the exact value of cos 60°?', choices: [half, r3, r2, '1'], answer: 0, explain: 'In the half-equilateral triangle, adjacent to 60° is 1 and the hypotenuse is 2.' },
+            { q: 'Switch to the cosine wave. Where does it start at 0°, and why?', choices: ['at 1: the point starts on the right, 1 across', 'at 0: the point starts at height 0', 'at −1: the point starts on the left', 'at 0.5: halfway up'], answer: 0, explain: 'At 0° the point is (1, 0): across 1, height 0. Cosine traces the across distance, so it starts at its maximum.' },
             { q: 'sin 150° equals…', choices: ['sin 30°', '−sin 30°', 'cos 30°', '−cos 150°'], answer: 0, explain: 'The reference angle is 30°, and sine is positive in quadrant 2.' },
           ]}
         />

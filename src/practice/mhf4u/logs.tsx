@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac, FracNum } from '../../components/ui'
+import { Frac, FracNum, Par } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
 import { Big, nm, numChoices, shift, sup, Terms } from '../fmt'
@@ -229,8 +229,8 @@ function halflife(rng: Rng): Problem {
   const unit = h >= 1000 ? 'years' : rng.pick(['days', 'hours', 'years'])
   const steps: PStep[] = [{ ask: 'Time:', choices: numChoices(rng, t, [[h * left * 2, 'Decay isn’t linear: solve with logs.'], [Math.log(left) / Math.log(0.5), `That’s the number of half-lives; multiply by ${h}.`], [(h * Math.log(0.5)) / Math.log(left), 'Flip it: log of the fraction left goes on top.']], (x) => `${nm(x, 1)} ${unit}`, () => t * rng.pick([0.6, 1.4, 1.7])) }]
   return prob(<>A substance has a half-life of {h} {unit}. How long until a {N0} mg sample decays to {nm(N)} mg?</>, steps, [
-    { math: <>{nm(N)} = {N0}(<Frac n="1" d="2" />)<sup><Frac n="t" d={h} /></sup></>, note: <>A = A₀(<Frac n="1" d="2" />)<sup>t ÷ h</sup>: one half for every half-life</> },
-    { math: <>(<Frac n="1" d="2" />)<sup><Frac n="t" d={h} /></sup> = {nm(left)} → <Frac n="t" d={h} /> = <Frac n={`log ${nm(left)}`} d="log 0.5" /></>, note: 'divide by the start amount, then take logs' },
+    { math: <>{nm(N)} = {N0}<Par><Frac n="1" d="2" /></Par><sup><Frac n="t" d={h} /></sup></>, note: <>A = A₀(<Frac n="1" d="2" />)<sup>t ÷ h</sup>: one half for every half-life</> },
+    { math: <><Par><Frac n="1" d="2" /></Par><sup><Frac n="t" d={h} /></sup> = {nm(left)} → <Frac n="t" d={h} /> = <Frac n={`log ${nm(left)}`} d="log 0.5" /></>, note: 'divide by the start amount, then take logs' },
     { math: <>t = {h} × <Frac n={`log ${nm(left)}`} d="log 0.5" /> ≈ {nm(t, 1)} {unit}</>, note: '' },
   ])
 }

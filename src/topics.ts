@@ -1,6 +1,6 @@
 /** Topic registry (metadata only). Order here = order of the Previous/Next pager. */
 export type Subject = 'math' | 'physics'
-export type Level = '9' | '10' | '11' | '12' | 'p9'
+export type Level = '9' | '10' | '11' | '12' | 'p9' | 'p11'
 
 export const SUBJECTS: { id: Subject; label: string }[] = [
   { id: 'math', label: 'Math' },
@@ -13,6 +13,7 @@ export const LEVELS: { id: Level; subject: Subject; label: string; course: strin
   { id: '11', subject: 'math', label: 'Grade 11', course: 'MCR3U Functions' },
   { id: '12', subject: 'math', label: 'Grade 12', course: 'MHF4U Advanced Functions · MCV4U Calculus and Vectors · MDM4U Data Management' },
   { id: 'p9', subject: 'physics', label: 'Grade 9', course: 'SNC1W Science' },
+  { id: 'p11', subject: 'physics', label: 'Grade 11', course: 'SPH3U Physics' },
 ]
 
 export type Topic = {
@@ -378,6 +379,26 @@ export const TOPICS: Topic[] = [
   },
   {
     level: '12',
+    course: 'Data Management (MDM4U)',
+    slug: 'standard-deviation',
+    title: 'Standard Deviation',
+    short: 'Standard deviation',
+    grade: 'Grade 12',
+    tag: 'Statistics',
+    blurb: 'Same average, different spread. Drag the data and watch σ become the side of the average square.',
+  },
+  {
+    level: '12',
+    course: 'Data Management (MDM4U)',
+    slug: 'correlation-regression',
+    title: 'Correlation & Regression',
+    short: 'Correlation & regression',
+    grade: 'Grade 12',
+    tag: 'Statistics',
+    blurb: 'Rectangles from the mean point give r. Turn a line until its squares are smallest: the line of best fit.',
+  },
+  {
+    level: '12',
     course: 'Calculus and Vectors (MCV4U)',
     slug: 'limits',
     title: 'Limits',
@@ -451,6 +472,51 @@ export const TOPICS: Topic[] = [
     grade: 'Grade 9 Science',
     tag: 'Energy',
     blurb: "Why P = VI is a rectangle, and what your appliances really cost to run.",
+  },
+  {
+    level: 'p11',
+    slug: 'motion-graphs',
+    title: 'Motion Graphs',
+    short: 'Motion graphs',
+    grade: 'Grade 11 Physics',
+    tag: 'Kinematics',
+    blurb: 'Shape a velocity graph and watch the cart move. Slope gives velocity and acceleration; area gives displacement.',
+  },
+  {
+    level: 'p11',
+    slug: 'kinematic-equations',
+    title: 'The Five Kinematic Equations',
+    short: 'Kinematic equations',
+    grade: 'Grade 11 Physics',
+    tag: 'Kinematics',
+    blurb: 'One straight line on a velocity–time graph, three ways to find its area, and all five equations fall out.',
+  },
+  {
+    level: 'p11',
+    slug: 'newtons-second-law',
+    title: "Newton's Second Law",
+    short: 'F = ma',
+    grade: 'Grade 11 Physics',
+    tag: 'Forces',
+    blurb: 'Push a cart, record the acceleration, and watch Fnet = ma appear as the slope of a graph. With friction and free-body diagrams.',
+  },
+  {
+    level: 'p11',
+    slug: 'pulleys',
+    title: 'Connected Objects & Pulleys',
+    short: 'Pulleys & tension',
+    grade: 'Grade 11 Physics',
+    tag: 'Forces',
+    blurb: 'Atwood machines and a block pulled off a table: treat it all as one object for a, then one block for the tension.',
+  },
+  {
+    level: 'p11',
+    slug: 'work-energy',
+    title: 'Work & Energy',
+    short: 'Work & energy',
+    grade: 'Grade 11 Physics',
+    tag: 'Energy',
+    blurb: 'Push a cart and watch the work become one half m v². Drop a ball and watch potential energy turn into kinetic energy.',
   },
 ]
 

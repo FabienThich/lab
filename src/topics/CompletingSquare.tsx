@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ZoomPlane } from '../components/ZoomPlane'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
-import { B, Button, C, Callout, Derivation, Eq, Frac, H, Hint, Slider, Stage, Step } from '../components/ui'
+import { B, Button, C, Callout, Derivation, Eq, Frac, H, Hint, Slider, Stage, Step, Par } from '../components/ui'
 import { useTween } from '../lib/hooks'
 import { clamp, lerp, num, signed } from '../lib/math'
 
@@ -162,13 +162,13 @@ export function CompletingSquare() {
               <Button onClick={() => setPhase(0)}>↺ Again</Button>
             )}
           </div>
-          <Hint>The corner always needs <Eq>(<Frac n="b" d={2} />)²</Eq> unit tiles. Try different values of b to check.</Hint>
+          <Hint>The corner always needs <Eq><Par><Frac n="b" d={2} /></Par>²</Eq> unit tiles. Try different values of b to check.</Hint>
         </Stage>
       </Step>
 
       <Step kind="reveal" title="From tiles to vertex form">
         <p>
-          The missing corner is always <Eq>(<Frac n="b" d={2} />)²</Eq>. But we can't just add tiles to an expression for free, so we add the corner
+          The missing corner is always <Eq><Par><Frac n="b" d={2} /></Par>²</Eq>. But we can't just add tiles to an expression for free, so we add the corner
           and take it away again. Try it with any constant <Eq>c</Eq>:
         </p>
         <div className="grid items-start gap-5 md:grid-cols-2">
@@ -178,7 +178,7 @@ export function CompletingSquare() {
               key={`${b}-${c}`}
               lines={[
                 { math: <>y = x² + <C>{b}x</C> {signed(c)}</>, note: 'standard form' },
-                { math: <>y = x² + <C>{b}x</C> + <B>{h * h}</B> − <B>{h * h}</B> {signed(c)}</>, note: <>add and subtract the corner (<Frac n={b} d={2} />)² = {h * h}</> },
+                { math: <>y = x² + <C>{b}x</C> + <B>{h * h}</B> − <B>{h * h}</B> {signed(c)}</>, note: <>add and subtract the corner <Par><Frac n={b} d={2} /></Par>² = {h * h}</> },
                 { math: <>y = (x + <B>{h}</B>)² − {h * h} {signed(c)}</>, note: 'the first three terms are the square' },
                 { math: <>y = (x + <B>{h}</B>)² {signed(c - h * h)}</>, note: 'vertex form' },
                 { math: <>vertex = ({num(-h)}, {num(c - h * h)})</>, note: 'read it straight off' },

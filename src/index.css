@@ -265,7 +265,11 @@ svg text {
 
 .math {
   font-family: var(--font-math);
+  /* lining figures: Georgia's old-style 1 is short and its 8 drops low, so stacked digits looked uneven */
+  font-variant-numeric: lining-nums;
 }
+/* a little room between a closing bracket and its exponent */
+.math sup { margin-left: 0.08em; }
 
 /* ---------- Small animations (practice pages) ---------- */
 @keyframes rise {

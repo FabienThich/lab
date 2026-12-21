@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- a lookup of formula cards */
 import type { ReactNode } from 'react'
-import { Frac } from '../components/ui'
+import { Frac, Par } from '../components/ui'
 
 /**
  * The "Formula" card on formula-based practice questions: each formula, what every letter means, and a link to the
@@ -37,7 +37,7 @@ const geometric: FormulaCard = {
   vars: [
     [<>tₙ</>, 'the term in position n (the nth term)'],
     [<>a</>, 'the first term, t₁'],
-    [<>r</>, <>the common ratio: what you multiply by each time (<Frac n="t₂" d="t₁" />)</>],
+    [<>r</>, <>the common ratio: what you multiply by each time <Par><Frac n="t₂" d="t₁" /></Par></>],
     [<>n</>, 'the term number, or how many terms are added'],
     [<>Sₙ</>, 'the sum of the first n terms'],
   ],
@@ -116,9 +116,19 @@ export const FORMULAS: Record<string, FormulaCard> = {
   },
   laws: triangles,
   ambig: triangles,
+  heli: triangles,
+  cliff3d: triangles,
+  pole3d: triangles,
+  tower3d: triangles,
+  pyramid3d: triangles,
   sinprops: sinusoid,
   fourways: sinusoid,
   ferris: sinusoid,
+  sinapp: sinusoid,
+  graphfeat: sinusoid,
+  farval: sinusoid,
+  sincos: sinusoid,
+  factork: sinusoid,
   density: {
     formulas: [<>D = <Frac n="m" d="V" /></>, <>m = D × V</>, <>V = <Frac n="m" d="D" /></>],
     vars: [
@@ -151,6 +161,210 @@ export const FORMULAS: Record<string, FormulaCard> = {
       [<>light-year</>, 'the distance light travels in one year (a distance, not a time)'],
       [<>AU</>, 'astronomical unit: the average distance from Earth to the Sun'],
     ],
+  },
+  kspeed: {
+    formulas: [<>v = <Frac n="d" d="Δt" /> (speed)</>, <>v = <Frac n="Δd" d="Δt" /> (velocity)</>],
+    vars: [[<>d</>, 'distance: the whole path'], [<>Δd</>, 'displacement: straight from start to finish, with a direction'], [<>Δt</>, 'the time, in seconds']],
+  },
+  kconv: {
+    formulas: [<><Frac n="1000 m" d="1 km" /> = 1, <Frac n="60 min" d="1 h" /> = 1, <Frac n="60 s" d="1 min" /> = 1</>, <><Frac n="1 km" d="1 h" /> × <Frac n="1000 m" d="1 km" /> × <Frac n="1 h" d="60 min" /> × <Frac n="1 min" d="60 s" /> = <Frac n="1000 m" d="3600 s" /></>, <>Δd = vΔt</>],
+    vars: [[<>each fraction</>, 'equals 1, so multiplying by it changes the units, not the speed'], [<>cancel</>, 'a unit on the top and the same unit on the bottom cancel']],
+  },
+  kdt: {
+    formulas: [<>v = slope = <Frac n="Δd" d="Δt" /></>],
+    vars: [[<>Δd</>, 'the change in position (the rise)'], [<>Δt</>, 'the change in time (the run)']],
+    learn: { slug: 'motion-graphs', title: 'Motion graphs' },
+  },
+  fa8: {
+    formulas: [<>F = m × a</>, <>a = <Frac n="F" d="m" /></>, <>m = <Frac n="F" d="a" /></>],
+    vars: [[<>F</>, 'force, in newtons (N)'], [<>m</>, 'mass, in kilograms (kg)'], [<>a</>, 'acceleration, in m/s²']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  ff8: {
+    formulas: [<>F = m × a</>, <>a = <Frac n="F" d="m" /></>, <>m = <Frac n="F" d="a" /></>],
+    vars: [[<>F</>, 'force, in newtons (N)'], [<>m</>, 'mass, in kilograms (kg)'], [<>a</>, 'acceleration, in m/s²']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  fm8: {
+    formulas: [<>F = m × a</>, <>a = <Frac n="F" d="m" /></>, <>m = <Frac n="F" d="a" /></>],
+    vars: [[<>F</>, 'force, in newtons (N)'], [<>m</>, 'mass, in kilograms (kg)'], [<>a</>, 'acceleration, in m/s²']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  fcmp8: {
+    formulas: [<>F = m × a</>, <>a = <Frac n="F" d="m" /></>, <>m = <Frac n="F" d="a" /></>],
+    vars: [[<>F</>, 'force, in newtons (N)'], [<>m</>, 'mass, in kilograms (kg)'], [<>a</>, 'acceleration, in m/s²']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  factdm: { formulas: [<>n! = n(n − 1)(n − 2) × … × 1</>, <>0! = 1</>], vars: [[<>n!</>, 'n factorial: the number of ways to arrange n different items']], learn: { slug: 'permutations-combinations', title: 'Permutations & combinations' } },
+  permdm: { formulas: [<><sub>n</sub>P<sub>r</sub> = <Frac n="n!" d="(n − r)!" /></>], vars: [[<>n</>, 'items to choose from'], [<>r</>, 'slots to fill, where order matters']], learn: { slug: 'permutations-combinations', title: 'Permutations & combinations' } },
+  identdm: { formulas: [<><Frac n="n!" d="a! b! c!" /></>], vars: [[<>a, b, c</>, 'how many times each repeated item appears']], learn: { slug: 'permutations-combinations', title: 'Permutations & combinations' } },
+  combdm: { formulas: [<><sub>n</sub>C<sub>r</sub> = <Frac n="n!" d="r!(n − r)!" /></>, <>at least one = total − none</>], vars: [[<>r</>, 'how many are chosen, order doesn’t matter']], learn: { slug: 'permutations-combinations', title: 'Permutations & combinations' } },
+  pathdm: { formulas: [<>routes = <sub>a + b</sub>C<sub>a</sub></>, <>(x + y)<sup>n</sup> term: <sub>n</sub>C<sub>k</sub> x<sup>k</sup>y<sup>n − k</sup></>], vars: [[<>a, b</>, 'blocks in each direction']], learn: { slug: 'pascals-triangle', title: 'Pascal’s triangle' } },
+  probdm: { formulas: [<>P(A) = <Frac n="n(A)" d="n(S)" /></>, <>P(not A) = 1 − P(A)</>], vars: [[<>n(A)</>, 'favourable outcomes'], [<>n(S)</>, 'all outcomes']], learn: { slug: 'probability', title: 'Probability' } },
+  condm: { formulas: [<>P(A or B) = P(A) + P(B) − P(A and B)</>, <>P(B | A) = <Frac n="P(A and B)" d="P(A)" /></>], vars: [[<>P(B | A)</>, 'the probability of B, given that A happened']] },
+  evdm: { formulas: [<>E(X) = Σ x · P(x)</>], vars: [[<>x</>, 'each payout'], [<>P(x)</>, 'its probability']], learn: { slug: 'expected-value', title: 'Expected value' } },
+  binomdm: { formulas: [<>P(X = k) = <sub>n</sub>C<sub>k</sub> p<sup>k</sup>q<sup>n − k</sup></>, <>E(X) = np</>], vars: [[<>p</>, 'the chance of success on one trial'], [<>q</>, '1 − p'], [<>n</>, 'number of trials']], learn: { slug: 'binomial-distribution', title: 'Binomial distribution' } },
+  hyperdm: { formulas: [<>P(X = k) = <Frac n={<><sub>r</sub>C<sub>k</sub> × <sub>N − r</sub>C<sub>n − k</sub></>} d={<><sub>N</sub>C<sub>n</sub></>} /></>, <>E(X) = <Frac n="nr" d="N" /></>], vars: [[<>N</>, 'the whole group'], [<>r</>, 'successes in the group'], [<>n</>, 'number chosen']] },
+  normdm: { formulas: [<>z = <Frac n="x − μ" d="σ" /></>, <>68% / 95% / 99.7% within 1σ / 2σ / 3σ</>], vars: [[<>μ</>, 'the mean'], [<>σ</>, 'the standard deviation']], learn: { slug: 'normal-curve', title: 'Normal curve' } },
+  centdm: { formulas: [<>mean = <Frac n="Σx" d="n" /></>], vars: [[<>median</>, 'the middle value once sorted'], [<>mode</>, 'the most frequent value']] },
+  sddm: { formulas: [<>σ = √<span className="inline-flex items-center">(<Frac n="Σ(x − μ)²" d="n" />)</span></>], vars: [[<>σ</>, 'population standard deviation (a sample divides by n − 1)']], learn: { slug: 'standard-deviation', title: 'Standard deviation' } },
+  zdm: { formulas: [<>z = <Frac n="x − μ" d="σ" /></>], vars: [[<>z</>, 'standard deviations above (+) or below (−) the mean']], learn: { slug: 'normal-curve', title: 'Normal curve' } },
+  regdm: { formulas: [<>y = mx + b</>, <>residual = actual − predicted</>], vars: [[<>interpolation</>, 'predicting inside the data'], [<>extrapolation</>, 'predicting outside it: unreliable']], learn: { slug: 'correlation-regression', title: 'Correlation & regression' } },
+  ework: {
+    formulas: [<>W = FΔd cos θ</>, <>W = area under the F–Δd graph</>],
+    vars: [[<>θ</>, 'the angle between the force and the displacement'], [<>W</>, 'work, in joules (J); a scalar']],
+    learn: { slug: 'work-energy', title: 'Work & energy' },
+  },
+  ekin: {
+    formulas: [<>E<sub>k</sub> = <Frac n="1" d="2" />mv²</>, <>E<sub>g</sub> = mgΔh</>],
+    vars: [[<>Δh</>, 'height above the reference level'], [<>g</>, '9.8 N/kg']],
+    learn: { slug: 'work-energy', title: 'Work & energy' },
+  },
+  ewet: {
+    formulas: [<>W<sub>net</sub> = ΔE<sub>k</sub> = <Frac n="1" d="2" />mv<sub>2</sub>² − <Frac n="1" d="2" />mv<sub>1</sub>²</>, <>F<sub>net</sub> = <Frac n={<>W<sub>net</sub></>} d="Δd" /></>],
+    vars: [[<>W<sub>net</sub></>, 'the work done by the net force']],
+    learn: { slug: 'work-energy', title: 'Work & energy' },
+  },
+  econs: {
+    formulas: [<>E<sub>k1</sub> + E<sub>g1</sub> = E<sub>k2</sub> + E<sub>g2</sub></>, <>v = √(2gΔh) · h = <Frac n="v²" d="2g" /></>],
+    vars: [[<>with friction</>, <>E<sub>m1</sub> = E<sub>m2</sub> + thermal energy</>]],
+    learn: { slug: 'work-energy', title: 'Work & energy' },
+  },
+  epower: {
+    formulas: [<>P = <Frac n="W" d="Δt" /> = <Frac n="ΔE" d="Δt" /></>, <>P = Fv</>],
+    vars: [[<>P</>, 'power, in watts (1 W = 1 J/s)'], [<>Δt</>, 'in seconds']],
+  },
+  ekwh: {
+    formulas: [<>E = PΔt (kW and h)</>, <>cost = energy (kW·h) × price</>],
+    vars: [[<>1 kW·h</>, '3.6 × 10⁶ J']],
+  },
+  eeff: {
+    formulas: [<>efficiency = <Frac n={<>E<sub>out</sub></>} d={<>E<sub>in</sub></>} /> × 100% = <Frac n={<>P<sub>out</sub></>} d={<>P<sub>in</sub></>} /> × 100%</>],
+    vars: [[<>E<sub>out</sub></>, 'the useful output'], [<>E<sub>in</sub></>, 'the total input']],
+  },
+  eheat: {
+    formulas: [<>T<sub>K</sub> = T<sub>C</sub> + 273</>],
+    vars: [[<>temperature</>, 'average kinetic energy of the particles'], [<>thermal energy</>, 'total kinetic energy of the particles'], [<>heat</>, 'thermal energy moving from hot to cold']],
+  },
+  eshc: {
+    formulas: [<>Q = mcΔT</>, <>c = <Frac n="Q" d="mΔT" /></>],
+    vars: [[<>c</>, 'specific heat capacity, J/(kg·°C): water 4180, ice 2100, aluminum 900, glass 840, iron 450, copper 385']],
+  },
+  elatent: {
+    formulas: [<>Q = mL</>, <>m<sub>h</sub>c<sub>h</sub>(T<sub>h</sub> − T<sub>f</sub>) = m<sub>c</sub>c<sub>c</sub>(T<sub>f</sub> − T<sub>c</sub>)</>],
+    vars: [[<>L<sub>f</sub></>, '3.34 × 10⁵ J/kg (melting)'], [<>L<sub>v</sub></>, '2.26 × 10⁶ J/kg (boiling)']],
+  },
+  enuc: {
+    formulas: [<>neutrons = A − Z</>, <>alpha: A − 4, Z − 2 · beta: A same, Z + 1</>],
+    vars: [[<>A</>, 'mass number (top)'], [<>Z</>, 'atomic number (bottom)']],
+  },
+  ehalf: {
+    formulas: [<>N = N<sub>0</sub><span className="inline-flex items-center">(<Frac n="1" d="2" />)</span><sup>n</sup></>],
+    vars: [[<>n</>, 'the number of half-lives passed: elapsed time over the half-life']],
+  },
+  emc2: {
+    formulas: [<>E = mc²</>, <>m = <Frac n="E" d="c²" /></>],
+    vars: [[<>c</>, '3.00 × 10⁸ m/s, so c² = 9.0 × 10¹⁶ m²/s²'], [<>m</>, 'in kilograms']],
+  },
+  fnet: {
+    formulas: [<>F<sub>net</sub> = F<sub>1</sub> + F<sub>2</sub> + ⋯</>],
+    vars: [[<>F<sub>g</sub>, F<sub>N</sub></>, 'gravity (down), normal force (away from the surface)'], [<>F<sub>a</sub>, F<sub>T</sub>, F<sub>f</sub></>, 'applied force, tension, friction'], [<>F<sub>net</sub> = 0</>, 'balanced: at rest or constant velocity']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  feq: {
+    formulas: [<>F<sub>net</sub> = 0 along each axis</>, <>μ<sub>k</sub> = <Frac n={<>F<sub>f</sub></>} d={<>F<sub>N</sub></>} /></>],
+    vars: [[<>equilibrium</>, 'at rest or moving at constant velocity']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  fma: {
+    formulas: [<>F<sub>net</sub> = ma</>, <>a = <Frac n={<>F<sub>net</sub></>} d="m" /></>, <>m = <Frac n={<>F<sub>net</sub></>} d="a" /></>],
+    vars: [[<>F<sub>net</sub></>, 'net force, in N'], [<>m</>, 'mass, in kg'], [<>a</>, 'acceleration, in m/s²']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  fmany: {
+    formulas: [<>F<sub>net</sub> = ma, with F<sub>net</sub> the sum of all the forces, with signs</>],
+    vars: [[<>F<sub>g</sub></>, 'mg, with g = 9.8 N/kg']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  fweight: {
+    formulas: [<>F<sub>g</sub> = mg</>, <>vertical forces balance: F<sub>N</sub> + (other vertical forces) = F<sub>g</sub></>],
+    vars: [[<>g</>, '9.8 N/kg on Earth, 1.6 on the Moon, 3.7 on Mars'], [<>F<sub>N</sub></>, 'the normal force, perpendicular to the surface']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  felev: {
+    formulas: [<>F<sub>N</sub> − mg = ma</>, <>F<sub>N</sub> = m(g + a)</>],
+    vars: [[<>F<sub>N</sub></>, 'what the scale reads'], [<>a</>, 'positive going up faster, negative going down faster; −9.8 in free fall']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  ffric: {
+    formulas: [<>F<sub>k</sub> = μ<sub>k</sub>F<sub>N</sub></>, <>F<sub>s,max</sub> = μ<sub>s</sub>F<sub>N</sub></>, <>sliding alone: a = μ<sub>k</sub>g</>],
+    vars: [[<>μ<sub>k</sub>, μ<sub>s</sub></>, 'coefficients of kinetic and static friction (no units)'], [<>F<sub>N</sub></>, 'the normal force']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  fthird: {
+    formulas: [<>F<sub>A on B</sub> = −F<sub>B on A</sub></>, <>a = <Frac n="F" d="m" /> for each object</>],
+    vars: [[<>pair</>, 'equal size, opposite direction, two different objects, same type of force']],
+  },
+  fconn: {
+    formulas: [<>a = <Frac n={<>F<sub>net, external</sub></>} d={<>m<sub>total</sub></>} /></>, <>F<sub>T</sub> = m<sub>behind</sub>a (+ friction on those objects)</>],
+    vars: [[<>F<sub>T</sub></>, 'tension: an internal force, left out of the system equation']],
+    learn: { slug: 'pulleys', title: 'Connected objects & pulleys' },
+  },
+  fpulley: {
+    formulas: [<>Atwood: a = <Frac n={<>(m<sub>2</sub> − m<sub>1</sub>)g</>} d={<>m<sub>1</sub> + m<sub>2</sub></>} /></>, <>table: a = <Frac n={<>m<sub>hang</sub>g − μ<sub>k</sub>m<sub>table</sub>g</>} d={<>m<sub>table</sub> + m<sub>hang</sub></>} /></>],
+    vars: [[<>F<sub>T</sub></>, <>from one mass: F<sub>T</sub> − m<sub>1</sub>g = m<sub>1</sub>a</>]],
+    learn: { slug: 'pulleys', title: 'Connected objects & pulleys' },
+  },
+  fmotion: {
+    formulas: [<>F<sub>net</sub> = ma</>, <>a = <Frac n={<>v<sub>2</sub> − v<sub>1</sub></>} d="Δt" /></>, <>v<sub>2</sub>² = v<sub>1</sub>² + 2aΔd</>],
+    vars: [[<>a</>, 'the bridge between forces and motion']],
+    learn: { slug: 'newtons-second-law', title: 'Newton’s second law' },
+  },
+  kfall: {
+    formulas: [<>a = 9.8 m/s² [down]</>, <>the five kinematic equations</>],
+    vars: [[<>dropped</>, 'v₁ = 0'], [<>maximum height</>, 'v₂ = 0 at the top']],
+    learn: { slug: 'kinematic-equations', title: 'Kinematic equations' },
+  },
+  kaccel: {
+    formulas: [<>a = <Frac n={<>v<sub>2</sub> − v<sub>1</sub></>} d="Δt" /></>],
+    vars: [[<>v<sub>1</sub></>, 'the initial velocity'], [<>v<sub>2</sub></>, 'the final velocity'], [<>a</>, 'the acceleration, in m/s²']],
+    learn: { slug: 'motion-graphs', title: 'Motion graphs' },
+  },
+  kvt: {
+    formulas: [<>a = slope of v–t</>, <>Δd = area under v–t</>, <>triangle: <Frac n="1" d="2" />bh · trapezoid: <Frac n="1" d="2" />(b<sub>1</sub> + b<sub>2</sub>)h</>],
+    vars: [[<>area below the axis</>, 'counts as negative displacement']],
+    learn: { slug: 'motion-graphs', title: 'Motion graphs' },
+  },
+  keq: {
+    formulas: [<>v<sub>2</sub> = v<sub>1</sub> + aΔt</>, <>Δd = <Frac n="1" d="2" />(v<sub>1</sub> + v<sub>2</sub>)Δt</>, <>Δd = v<sub>1</sub>Δt + <Frac n="1" d="2" />aΔt²</>, <>Δd = v<sub>2</sub>Δt − <Frac n="1" d="2" />aΔt²</>, <>v<sub>2</sub>² = v<sub>1</sub>² + 2aΔd</>],
+    vars: [[<>v<sub>1</sub></>, 'initial velocity (“from rest”: 0)'], [<>v<sub>2</sub></>, 'final velocity (“comes to a stop”: 0)'], [<>a</>, 'acceleration (constant)'], [<>Δd</>, 'displacement'], [<>Δt</>, 'time']],
+    learn: { slug: 'kinematic-equations', title: 'Kinematic equations' },
+  },
+  kvec: {
+    formulas: [<>R = √(a² + b²)</>, <>θ = tan⁻¹(<Frac n="opposite" d="adjacent" />)</>],
+    vars: [[<>[E θ N]</>, 'face east, then turn θ toward north']],
+  },
+  kvecob: {
+    formulas: [<>R² = a² + b² − 2ab cos C</>, <><Frac n="sin θ" d="b" /> = <Frac n="sin C" d="R" /></>],
+    vars: [[<>C</>, 'the angle inside the triangle, between the two legs drawn tip-to-tail']],
+    learn: { slug: 'sine-cosine-law', title: 'Sine & cosine law' },
+  },
+  ohmconv: {
+    formulas: [<>V = IR</>, <>1 A = 1000 mA</>, <>1 kΩ = 1000 Ω</>],
+    vars: [[<>mA</>, 'milliamps: multiply by 1 A over 1000 mA'], [<>kΩ</>, 'kilohms: multiply by 1000 Ω over 1 kΩ']],
+    learn: { slug: 'ohms-law', title: 'Ohm’s law' },
+  },
+  lighttime: {
+    formulas: [<>t = <Frac n="d" d="v" /></>, <>1 AU = 1.5 × 10⁸ km</>],
+    vars: [[<>v</>, 'the speed of light, 3.0 × 10⁵ km/s'], [<>t</>, 'in seconds; multiply by 1 min over 60 s for minutes']],
+  },
+  scinote: {
+    formulas: [<>a × 10<sup>n</sup>, with a from 1 to 10</>],
+    vars: [[<>n &gt; 0</>, 'a big number'], [<>n &lt; 0</>, 'a number less than 1']],
+  },
+  metric: {
+    formulas: [<>kilo = 1000 · centi: <Frac n="1" d="100" /> · milli: <Frac n="1" d="1000" /></>],
+    vars: [[<>to a smaller unit</>, 'the number gets bigger'], [<>to a bigger unit</>, 'the number gets smaller']],
   },
   ohm: {
     formulas: [<>V = IR</>, <>I = <Frac n="V" d="R" /></>, <>R = <Frac n="V" d="I" /></>],
@@ -330,7 +544,7 @@ export const FORMULAS: Record<string, FormulaCard> = {
     learn: { slug: 'power-rule', title: 'Power rule' },
   },
   prodquot12: {
-    formulas: [<>(uv)′ = u′v + uv′</>, <>(<Frac n="u" d="v" />)′ = <Frac n="u′v − uv′" d="v²" /></>],
+    formulas: [<>(uv)′ = u′v + uv′</>, <><Par><Frac n="u" d="v" /></Par>′ = <Frac n="u′v − uv′" d="v²" /></>],
     vars: [[<>u, v</>, 'the two functions'], [<>u′, v′</>, 'their derivatives']],
   },
   chain12: {
