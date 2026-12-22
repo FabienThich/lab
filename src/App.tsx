@@ -40,6 +40,9 @@ const Radians = lazy(() => import('./topics/Radians').then((m) => ({ default: m.
 const CompoundAngles = lazy(() => import('./topics/CompoundAngles').then((m) => ({ default: m.CompoundAngles })))
 const Logarithms = lazy(() => import('./topics/Logarithms').then((m) => ({ default: m.Logarithms })))
 const RatesOfChange = lazy(() => import('./topics/RatesOfChange').then((m) => ({ default: m.RatesOfChange })))
+const LogScales = lazy(() => import('./topics/LogScales').then((m) => ({ default: m.LogScales })))
+const CompositeFunctions = lazy(() => import('./topics/CompositeFunctions').then((m) => ({ default: m.CompositeFunctions })))
+const FirstPrinciples = lazy(() => import('./topics/FirstPrinciples').then((m) => ({ default: m.FirstPrinciples })))
 const CombiningFunctions = lazy(() => import('./topics/CombiningFunctions').then((m) => ({ default: m.CombiningFunctions })))
 const PowerRule = lazy(() => import('./topics/PowerRule').then((m) => ({ default: m.PowerRule })))
 const CurveSketching = lazy(() => import('./topics/CurveSketching').then((m) => ({ default: m.CurveSketching })))
@@ -103,6 +106,9 @@ const PAGES: Record<string, ReactNode> = {
   logarithms: <Logarithms />,
   'rates-of-change': <RatesOfChange />,
   'combining-functions': <CombiningFunctions />,
+  'composite-functions': <CompositeFunctions />,
+  'log-scales': <LogScales />,
+  'first-principles': <FirstPrinciples />,
   'power-rule': <PowerRule />,
   'related-rates': <RelatedRates />,
   'curve-sketching': <CurveSketching />,

@@ -78,6 +78,30 @@ const THUMBS: Record<string, ReactNode> = {
       <rect x="8" y="30" width="34" height="30" rx="5" fill="none" stroke={B} strokeWidth="3" /><text x="25" y="51" textAnchor="middle" fontSize="16" fontWeight="700" fill={B}>g</text><rect x="64" y="30" width="34" height="30" rx="5" fill="none" stroke={A} strokeWidth="3" /><text x="81" y="51" textAnchor="middle" fontSize="16" fontWeight="700" fill={A}>f</text><path d="M42,45 H60 M55,40 L61,45 L55,50" fill="none" stroke={INK} strokeWidth="2.5" /><path d="M98,45 H114 M109,40 L115,45 L109,50" fill="none" stroke={C} strokeWidth="2.5" />
     </svg>
   ),
+  'log-scales': (
+    <svg viewBox="0 0 120 90">
+      <path d="M6,34 H22 L27,24 L33,46 L40,8 L48,60 L55,22 L61,42 L66,34 H114" fill="none" stroke={HI} strokeWidth="2.5" strokeLinejoin="round" />
+      <line x1="10" y1="74" x2="110" y2="74" stroke={INK} strokeWidth="2" />
+      {[10, 30, 50, 70, 90, 110].map((x) => <line key={x} x1={x} x2={x} y1="69" y2="79" stroke={INK} strokeWidth="2" />)}
+      <circle cx="30" cy="74" r="5" fill={A} /><circle cx="90" cy="74" r="5" fill={B} />
+    </svg>
+  ),
+  'composite-functions': (
+    <svg viewBox="0 0 120 90">
+      <rect x="18" y="12" width="32" height="30" rx="5" fill={B} fillOpacity=".15" stroke={B} strokeWidth="2.5" /><text x="34" y="32" textAnchor="middle" fontSize="15" fontWeight="700" fill={B}>g</text>
+      <rect x="70" y="12" width="32" height="30" rx="5" fill={A} fillOpacity=".15" stroke={A} strokeWidth="2.5" /><text x="86" y="32" textAnchor="middle" fontSize="15" fontWeight="700" fill={A}>f</text>
+      <path d="M4,27 H14 M54,27 H66 M106,27 H116" stroke={INK} strokeWidth="2.5" />
+      <line x1="8" y1="68" x2="112" y2="68" stroke={INK} strokeOpacity=".35" strokeWidth="2.5" /><line x1="58" y1="68" x2="112" y2="68" stroke={C} strokeWidth="5" /><circle cx="58" cy="68" r="5" fill={C} /><circle cx="30" cy="68" r="5" fill={HI} />
+    </svg>
+  ),
+  'first-principles': (
+    <svg viewBox="0 0 120 90">
+      <path d="M8,80 Q62,78 104,6" fill="none" stroke={INK} strokeWidth="2.5" />
+      <line x1="22" y1="86" x2="108" y2="20" stroke={HI} strokeWidth="2.5" />
+      <line x1="42" y1="71" x2="90" y2="71" stroke={A} strokeWidth="3" /><line x1="90" y1="71" x2="90" y2="33" stroke={B} strokeWidth="3" />
+      <circle cx="42" cy="71" r="4" fill={HI} /><circle cx="90" cy="33" r="4" fill={HI} /><text x="66" y="86" textAnchor="middle" fontSize="14" fontWeight="700" fill={A}>h</text>
+    </svg>
+  ),
   'power-rule': (
     <svg viewBox="0 0 120 90">
       <rect x="22" y="30" width="48" height="48" fill={A} fillOpacity=".3" stroke={A} strokeWidth="2.5" /><rect x="70" y="30" width="14" height="48" fill={B} fillOpacity=".4" stroke={B} strokeWidth="2.5" /><rect x="22" y="16" width="48" height="14" fill={B} fillOpacity=".4" stroke={B} strokeWidth="2.5" /><rect x="70" y="16" width="14" height="14" fill={HI} fillOpacity=".4" stroke={HI} strokeWidth="2.5" /><text x="46" y="59" textAnchor="middle" fontSize="15" fontWeight="700" fill={A}>x²</text>

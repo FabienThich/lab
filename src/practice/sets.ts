@@ -122,9 +122,9 @@ const TOPIC: Record<string, string> = {
   remthm: 'Remainder & factor theorems', factthm: 'Remainder & factor theorems',
   polyineq: 'Polynomial inequalities', ratasym: 'Rational functions',
   logeval: 'Logarithms', logform: 'Logarithms', loglaws: 'Laws of logarithms',
-  expsolve: 'Exponential & log equations', logeq: 'Exponential & log equations', halflife: 'Growth & decay with logs',
+  expsolve: 'Exponential & log equations', logeq: 'Exponential & log equations', halflife: 'Growth & decay with logs', growthvars: 'Growth & decay with logs', richter: 'Logarithmic scales', decibel: 'Logarithmic scales', phscale: 'Logarithmic scales',
   aroc: 'Rates of change', iroc: 'Rates of change',
-  compval: 'Combining functions', compexpr: 'Combining functions', evenodd: 'Even & odd functions',
+  compval: 'Combining functions', compexpr: 'Composite functions', compdom: 'Composite functions', decomp: 'Composite functions', evenodd: 'Even & odd functions',
   // Grade 12 MDM4U
   factdm: 'Permutations', permdm: 'Permutations', identdm: 'Permutations', combdm: 'Combinations', pathdm: 'Combinations',
   probdm: 'Probability', condm: 'Probability',
@@ -318,9 +318,9 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   },
   {
     slug: 'logs-12', grade: 'Grade 12', course: 'MHF4U Advanced Functions', title: 'Exponential & logarithmic functions',
-    blurb: 'Evaluating logs, switching forms, the log laws, solving equations with logs, and doubling and half-life.',
+    blurb: 'Evaluating logs, switching forms, the log laws, solving equations with logs, doubling and half-life, and the Richter, decibel and pH scales.',
     kinds: topics(logKinds),
-    learn: [{ slug: 'logarithms', title: 'Logarithms' }, { slug: 'exponential', title: 'Exponential growth' }],
+    learn: [{ slug: 'logarithms', title: 'Logarithms' }, { slug: 'log-scales', title: 'Log scales' }, { slug: 'exponential', title: 'Exponential growth' }],
   },
   {
     slug: 'trig-12', grade: 'Grade 12', course: 'MHF4U Advanced Functions', title: 'Trigonometry',
@@ -330,9 +330,9 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   },
   {
     slug: 'rates-12', grade: 'Grade 12', course: 'MHF4U Advanced Functions', title: 'Rates of change & combining functions',
-    blurb: 'Average and instantaneous rates of change, sums, products and compositions, and even and odd functions.',
+    blurb: 'Average and instantaneous rates of change, sums and products, composite functions and their domains, and even and odd functions.',
     kinds: topics(rateKinds),
-    learn: [{ slug: 'rates-of-change', title: 'Rates of change' }, { slug: 'combining-functions', title: 'Combining functions' }],
+    learn: [{ slug: 'rates-of-change', title: 'Rates of change' }, { slug: 'combining-functions', title: 'Combining functions' }, { slug: 'composite-functions', title: 'Composite functions' }],
   },
   {
     slug: 'exam-12-mcv4u', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Calculus & Vectors exam review', featured: true,
@@ -344,7 +344,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'derivatives-12', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Limits & derivatives',
     blurb: 'Limits, first principles, the power, product, quotient and chain rules, exponential, log and trig derivatives, and tangent lines.',
     kinds: topics(derivativeKinds),
-    learn: [{ slug: 'limits', title: 'Limits' }, { slug: 'power-rule', title: 'Power rule' }],
+    learn: [{ slug: 'limits', title: 'Limits' }, { slug: 'first-principles', title: 'The definition of the derivative' }, { slug: 'power-rule', title: 'Power rule' }],
   },
   {
     slug: 'applications-12', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Applications of derivatives',

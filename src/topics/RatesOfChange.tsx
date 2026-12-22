@@ -83,6 +83,11 @@ export function RatesOfChange() {
           the rate at that instant.
         </Callout>
         <Callout>
+          In calculus, the secant starts at x and ends at x + h, and its slope <Eq><Frac n="f(x + h) − f(x)" d="h" /></Eq> is called the difference
+          quotient. See it come out of the AROC formula on{' '}
+          <Link to="/first-principles" className="text-accent underline">the definition of the derivative</Link>.
+        </Callout>
+        <Callout>
           Why a cubic and not a parabola? On a parabola, a secant centred on a is <em>always</em> parallel to the tangent, whatever h is: the
           estimate is exact straight away, so there would be nothing to watch.
         </Callout>

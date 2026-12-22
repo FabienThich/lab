@@ -136,6 +136,10 @@ export function CombiningFunctions() {
         </Callout>
       </Step>
 
+      <p className="mb-6 text-base text-muted">
+        Next: <Link to="/composite-functions" className="text-accent underline">composite functions</Link>, where some inputs get stuck between the two.
+      </p>
+
       <Step kind="check" title="Check yourself">
         <Quiz
           questions={[

@@ -1,11 +1,11 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac } from '../../components/ui'
+import { Frac, Par, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { Big, nm, numChoices, Terms } from '../fmt'
 import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
 
-/* MHF4U: rates of change (proved on rates-of-change: secant → tangent) and combining functions (combining-functions). */
+/* MHF4U: rates of change (proved on rates-of-change: secant → tangent), combining functions (combining-functions) and composites (composite-functions). */
 
 const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
   prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
@@ -135,6 +135,96 @@ function compexpr(rng: Rng): Problem {
   )
 }
 
+/** ax + b with friendly signs */
+const linT = (a: number, b: number) => `${a === 1 ? '' : a === -1 ? '−' : nm(a)}x${b ? (b > 0 ? ` + ${b}` : ` − ${-b}`) : ''}`
+
+/* =================== The domain of a composite =================== */
+function compdom(rng: Rng): Problem {
+  const type = rng.pick(['root', 'recip', 'recipsq', 'hidden'] as const)
+  const r = rng.pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6])
+  const a = rng.pick([1, 2, 3, -1, -2])
+  const c = rng.pick([-4, -3, -1, 2, 5])
+  const inner = linT(a, -a * r)
+  const all = { key: 'all', content: 'all real numbers' }
+  const opt = (content: string, hint: string) => ({ key: content, content, hint })
+  let defs: ReactNode, right: string, wrong: { key: string; content: string; hint?: string }[], work: Line[]
+  let works: (x: number) => boolean, fog: (x: number) => number
+  if (type === 'root') {
+    right = `x ${a > 0 ? '≥' : '≤'} ${nm(r)}`
+    defs = <>f(x) = <Sqrt>x</Sqrt> and g(x) = {inner}</>
+    wrong = [opt(`x ${a > 0 ? '≤' : '≥'} ${nm(r)}`, 'Dividing an inequality by a negative flips the sign; dividing by a positive doesn’t.'), opt('x ≥ 0', 'That is the domain of f alone. Here g(x) goes into the root, not x.'), opt(`x ≥ ${nm(-r)}`, 'Check the sign when you solve for x.'), { ...all, hint: 'A square root can’t take a negative input.' }]
+    work = [{ math: <>f(g(x)) = <Sqrt>{inner}</Sqrt></>, note: 'put all of g(x) into f' }, { math: <>{inner} ≥ 0</>, note: 'g takes any x, but its output has to be allowed in the square root' }, { math: <>{right}</>, note: a < 0 ? 'dividing by a negative flips the inequality' : 'solve for x' }]
+    works = (x) => (a > 0 ? x >= r : x <= r); fog = (x) => Math.sqrt(a * x - a * r)
+  } else if (type === 'recip') {
+    right = `x ≠ ${nm(r)}`
+    defs = <>f(x) = <Frac n="1" d="x" /> and g(x) = {inner}</>
+    wrong = [opt('x ≠ 0', 'That is the domain of f alone. Here g(x) is on the bottom, not x.'), opt(`x ≠ ${nm(-r)}`, 'Check the sign when you solve g(x) = 0.'), opt(`x ≥ ${nm(r)}`, 'Only dividing by 0 is a problem; negatives are fine.'), { ...all, hint: 'You can’t divide by 0: when is g(x) = 0?' }]
+    work = [{ math: <>f(g(x)) = <Frac n="1" d={inner} /></>, note: 'put all of g(x) into f' }, { math: <>{inner} ≠ 0, so {right}</>, note: 'the bottom can’t be 0' }]
+    works = (x) => x !== r; fog = (x) => 1 / (a * x - a * r)
+  } else if (type === 'recipsq') {
+    const k = Math.abs(r)
+    right = `x ≠ ${k} and x ≠ −${k}`
+    defs = <>f(x) = <Frac n="1" d="x" /> and g(x) = x² − {k * k}</>
+    wrong = [opt(`x ≠ ${k}`, 'x² = k has two solutions, one positive and one negative.'), opt('x ≠ 0', 'That is the domain of f alone. Here g(x) is on the bottom, not x.'), opt(`x ≥ ${k}`, 'Only dividing by 0 is a problem; negatives are fine.'), { ...all, hint: 'You can’t divide by 0: when is g(x) = 0?' }]
+    work = [{ math: <>f(g(x)) = <Frac n="1" d={`x² − ${k * k}`} /></>, note: 'put all of g(x) into f' }, { math: <>x² − {k * k} ≠ 0, so {right}</>, note: `both ${k} and −${k} square to ${k * k}` }]
+    works = (x) => Math.abs(x) !== k; fog = (x) => 1 / (x * x - k * k)
+  } else {
+    // f undoes the root, so the simplified rule hides the restriction
+    const under = linT(1, -r)
+    right = `x ≥ ${nm(r)}`
+    defs = <>f(x) = x² {c > 0 ? '+' : '−'} {Math.abs(c)} and g(x) = <Sqrt>{under}</Sqrt></>
+    wrong = [{ ...all, hint: 'The simplified rule accepts everything, but x has to get through the square root first.' }, opt('x ≥ 0', 'What is under the root is not x by itself.'), opt(`x ≥ ${nm(-r)}`, 'Check the sign when you solve for x.'), opt(`x ≠ ${nm(r)}`, 'A square root can take 0, but not a negative.')]
+    work = [{ math: <>{under} ≥ 0, so {right}</>, note: 'x goes into g first, and the square root needs 0 or more' }, { math: <>f(g(x)) = <Par><Sqrt>{under}</Sqrt></Par>² {c > 0 ? '+' : '−'} {Math.abs(c)} = {linT(1, c - r)}</>, note: 'the simplified rule looks fine for every x, but the restriction stays' }]
+    works = (x) => x >= r; fog = (x) => Math.sqrt(x - r) ** 2 + c
+  }
+  const steps: PStep[] = [{ ask: 'Domain:', choices: choose(rng, { key: right, content: right }, wrong) }]
+  return prob(<>Given {defs}, what is the domain of f(g(x))?</>, steps, work, () => {
+    for (let x = -8; x <= 8; x += 0.5) if (Number.isFinite(fog(x)) !== works(x)) return `domain wrong at x = ${x}`
+    return null
+  })
+}
+
+/* =================== Taking a composite apart =================== */
+type Part = { key: string; show: (u: ReactNode) => ReactNode; f: (u: number) => number }
+function decomp(rng: Rng): Problem {
+  const n = rng.pick([3, 4, 5, 6])
+  const power = (k: number): Part => ({ key: `p${k}`, show: (u) => <>{u}<sup>{k}</sup></>, f: (u) => u ** k })
+  const outers: Part[] = [
+    power(n),
+    { key: 'root', show: (u) => <Sqrt>{u}</Sqrt>, f: (u) => Math.sqrt(u) },
+    { key: 'recip', show: (u) => <Frac n="1" d={u} />, f: (u) => 1 / u },
+  ]
+  const oi = rng.int(0, 2)
+  const outer = outers[oi]
+  const a = rng.pick([2, 3, 4, 5]), b = rng.int(1, 9)
+  const sq = rng.chance(0.4)
+  const text = sq ? `x² + ${b}` : `${a}x + ${b}`
+  const inner: Part = { key: 'in', show: () => text, f: (x) => (sq ? x * x + b : a * x + b) }
+  const bare: Part = { key: 'bare', show: () => (sq ? 'x²' : `${a}x`), f: (x) => (sq ? x * x : a * x) }
+  const add: Part = { key: 'add', show: (u) => <>{u} + {b}</>, f: (u) => u + b }
+  const other = outers[(oi + 1) % 3]
+  const h = (x: number) => outer.f(inner.f(x))
+  const pair = (f: Part, g: Part, hint?: string) => ({ key: `${f.key}|${g.key}`, content: <>f(x) = {f.show('x')}, g(x) = {g.show('x')}</>, hint, at: (x: number) => f.f(g.f(x)) })
+  const right = pair(outer, inner)
+  const wrong = [
+    pair(inner, outer, 'That is the other order. g is the inside function: the step you do first.'),
+    pair(outer, bare, `The + ${b} is part of the inside too.`),
+    pair(add, { key: 'ob', show: () => outer.show(oi === 0 ? <Par>{bare.show('x')}</Par> : bare.show('x')), f: (x) => outer.f(bare.f(x)) }, `That adds ${b} at the end, but in h it is added on the inside.`),
+    pair(other, inner, 'The inside is right. Look again at what is done to it last.'),
+  ]
+  const steps: PStep[] = [{ ask: 'One pair that works:', choices: choose(rng, right, wrong) }]
+  const hx = oi === 0 ? <>({text})<sup>{n}</sup></> : outer.show(text)
+  return prob(<>Write h(x) = {hx} as f(g(x)). Which pair works?</>, steps, [
+    { math: <>g(x) = {text}</>, note: 'the inside: what you would work out first for a given x' },
+    { math: <>f(x) = {outer.show('x')}</>, note: 'the outside: what you do to that result last' },
+    { math: <>f(g(x)) = {hx}</>, note: 'check: put g back into f' },
+  ], () => {
+    const same = (k: (x: number) => number) => [0.5, 1.3, 2].every((x) => Math.abs(k(x) - h(x)) < 1e-9)
+    if (!same(right.at)) return 'decomposition wrong'
+    return wrong.some((w) => same(w.at)) ? 'a wrong pair also works' : null
+  })
+}
+
 function evenodd(rng: Rng): Problem {
   const type = rng.pick(['even', 'odd', 'neither'] as const)
   const pows = type === 'even' ? rng.pick([[4, 2, 0], [2, 0], [6, 2], [4, 0]]) : type === 'odd' ? rng.pick([[3, 1], [5, 3], [5, 1], [3]]) : rng.pick([[3, 2], [2, 1], [4, 1], [3, 0], [2, 1, 0]])
@@ -161,5 +251,7 @@ export const rateKinds: Kind[] = [
   { id: 'iroc', label: 'Instantaneous rate of change', group: 'Rates of change', make: iroc },
   { id: 'compval', label: 'Combine & compose: values', group: 'Combining functions', make: compval },
   { id: 'compexpr', label: 'Composition: expressions', group: 'Combining functions', make: compexpr },
+  { id: 'compdom', label: 'Domain of a composite', group: 'Combining functions', make: compdom },
+  { id: 'decomp', label: 'Take a composite apart', group: 'Combining functions', make: decomp },
   { id: 'evenodd', label: 'Even, odd or neither', group: 'Combining functions', make: evenodd },
 ]

@@ -420,6 +420,26 @@ export const FORMULAS: Record<string, FormulaCard> = {
     vars: [[<>b</>, 'the base of the power'], [<>c</>, 'what the power equals, after dividing out any number in front']],
     learn: { slug: 'logarithms', title: 'Logarithms' },
   },
+  growthvars: {
+    formulas: [<>A = A₀(1 + r)<sup>t</sup></>, <>A = A₀(<Frac n="1" d="2" />)<sup><Frac n="t" d="h" /></sup></>],
+    vars: [[<>A</>, 'the amount at time t'], [<>A₀</>, 'the starting amount'], [<>r</>, 'the growth rate as a decimal'], [<>h</>, 'the half-life'], [<>t</>, 'time']],
+    learn: { slug: 'exponential', title: 'Exponential growth' },
+  },
+  richter: {
+    formulas: [<>M = log <Par><Frac n="I" d="I₀" /></Par></>, <>M₂ − M₁ = log <Par><Frac n="I₂" d="I₁" /></Par></>, <><Frac n="I₂" d="I₁" /> = 10<sup>M₂ − M₁</sup></>],
+    vars: [[<>M</>, 'the magnitude'], [<>I</>, 'the intensity of the earthquake'], [<>I₀</>, 'the intensity of a standard, barely measurable earthquake']],
+    learn: { slug: 'log-scales', title: 'Log scales' },
+  },
+  decibel: {
+    formulas: [<>β = 10 log <Par><Frac n="I" d="I₀" /></Par></>, <>β₂ − β₁ = 10 log <Par><Frac n="I₂" d="I₁" /></Par></>, <><Frac n="I₂" d="I₁" /> = 10<sup><Frac n="β₂ − β₁" d="10" /></sup></>],
+    vars: [[<>β</>, 'the sound level in decibels (dB)'], [<>I</>, 'the intensity of the sound, in W/m²'], [<>I₀</>, '10⁻¹² W/m², about the quietest sound you can hear']],
+    learn: { slug: 'log-scales', title: 'Log scales' },
+  },
+  phscale: {
+    formulas: [<>pH = −log [H⁺]</>, <>[H⁺] = 10<sup>−pH</sup></>, <>pH₁ − pH₂ = log <Par><Frac n="[H⁺]₂" d="[H⁺]₁" /></Par></>],
+    vars: [[<>[H⁺]</>, 'the concentration of hydrogen ions, in mol/L']],
+    learn: { slug: 'log-scales', title: 'Log scales' },
+  },
   halflife: {
     formulas: [<>A = A₀(1 + r)<sup>t</sup></>, <>A = A₀(<Frac n="1" d="2" />)<sup><Frac n="t" d="h" /></sup></>],
     vars: [[<>A₀</>, 'the starting amount'], [<>r</>, 'the growth rate as a decimal'], [<>h</>, 'the half-life'], [<>t</>, 'time']],
@@ -429,6 +449,16 @@ export const FORMULAS: Record<string, FormulaCard> = {
     formulas: [<>AROC = <Frac n="f(b) − f(a)" d="b − a" /></>],
     vars: [[<>a, b</>, 'the start and end of the interval'], [<>f(a), f(b)</>, 'the y-values there']],
     learn: { slug: 'rates-of-change', title: 'Rates of change' },
+  },
+  compexpr: {
+    formulas: [<>(f ∘ g)(x) = f(g(x))</>],
+    vars: [[<>g</>, 'the inside function: it goes first'], [<>f</>, 'the outside function: replace every x in it with all of g(x)']],
+    learn: { slug: 'composite-functions', title: 'Composite functions' },
+  },
+  compdom: {
+    formulas: [<>domain of f(g(x)): every x allowed in g, with g(x) allowed in f</>],
+    vars: [[<>√u</>, 'needs u ≥ 0'], [<Frac key="r" n="1" d="u" />, 'needs u ≠ 0']],
+    learn: { slug: 'composite-functions', title: 'Composite functions' },
   },
   iroc: {
     formulas: [<>IROC ≈ <Frac n="f(a + h) − f(a)" d="h" />, for a very small h</>],
@@ -536,7 +566,7 @@ export const FORMULAS: Record<string, FormulaCard> = {
   fp12: {
     formulas: [<>f′(x) = lim<sub>h→0</sub> <Frac n="f(x + h) − f(x)" d="h" /></>],
     vars: [[<>h</>, 'the width of the secant, shrinking to 0'], [<>f′(x)</>, 'the slope of the tangent at x']],
-    learn: { slug: 'power-rule', title: 'Power rule' },
+    learn: { slug: 'first-principles', title: 'The definition of the derivative' },
   },
   pow12: {
     formulas: [<><Frac n="d" d="dx" />xⁿ = nxⁿ⁻¹</>, <><Frac n="d" d="dx" />c = 0</>],

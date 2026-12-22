@@ -373,12 +373,14 @@ const logLines = [
   { math: <>b<sup>m</sup> × b<sup>n</sup> = b<sup>m + n</sup> → log MN = log M + log N</>, note: 'each log law is an exponent law read backwards' },
   { math: <>(b<sup>m</sup>)<sup>k</sup> = b<sup>mk</sup> → log M<sup>k</sup> = k log M</>, note: 'the power law: it brings an unknown exponent down' },
   { math: <>b<sup>x</sup> = c → x log b = log c → x = <Frac n="log c" d="log b" /></>, note: 'take log of both sides, then divide' },
+  { math: <>M = log <Par><Frac n="I" d="I₀" /></Par>, β = 10 log <Par><Frac n="I" d="I₀" /></Par>, pH = −log [H⁺]</>, note: 'log scales record the exponent of 10, so equal steps mean equal multiplying (proved on the Log scales page)' },
   { math: <>check every answer: log of zero or a negative number is undefined</>, note: 'why log equations can have extraneous roots' },
 ]
 const rateLines = [
   { math: <>AROC = <Frac n="f(b) − f(a)" d="b − a" /></>, note: 'the slope of the secant through two points on the graph' },
   { math: <>IROC = slope of the tangent ≈ <Frac n="f(a + h) − f(a)" d="h" /> with tiny h</>, note: 'as h shrinks the secant turns into the tangent (proved on the Rates of change page)' },
   { math: <>(f ∘ g)(x) = f(g(x))</>, note: 'inside function first, then the outer one; the order matters' },
+  { math: <>domain of f(g(x)): x is allowed in g, and g(x) is allowed in f</>, note: 'x has to make it through both functions; find this before you simplify' },
   { math: <>even: f(−x) = f(x) &nbsp;&nbsp; odd: f(−x) = −f(x)</>, note: 'a polynomial with only even powers is even; only odd powers is odd' },
 ]
 
@@ -425,6 +427,7 @@ const geometry9Lines = [
 ]
 
 const derivLines = [
+  { math: <>AROC = <Frac n="f(x₂) − f(x₁)" d="x₂ − x₁" /> = <Frac n="f(x + h) − f(x)" d="h" /></>, note: 'call the first point x and the run h, so x₂ = x + h: the difference quotient' },
   { math: <>f′(x) = lim<sub>h→0</sub> <Frac n="f(x + h) − f(x)" d="h" /></>, note: 'the slope of a secant, as the second point slides onto the first' },
   { math: <>(x + h)ⁿ = xⁿ + nxⁿ⁻¹h + (terms with h²) → (xⁿ)′ = nxⁿ⁻¹</>, note: 'only the second term survives dividing by h and letting h → 0 (the power rule page)' },
   { math: <>(uv)′ = u′v + uv′</>, note: 'a rectangle u by v grows by two strips, u′v and uv′; the corner is too small to count' },
