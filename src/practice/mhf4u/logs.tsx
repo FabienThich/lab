@@ -1,35 +1,21 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac, FracNum, Par } from '../../components/ui'
-import { gcd } from '../../lib/math'
+import { Frac, Par } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { prob, QN, red, showLine, type Q } from '../common'
 import { Big, nm, numChoices, shift, sup, Terms } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
 
 /* MHF4U: exponential and logarithmic functions. Proved on the logarithms page (log as the inverse of bˣ, the laws) and
    on log-scales (Richter, decibels, pH). */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 /** log with its base as a subscript; base 10 is written plain */
 const Log = ({ b, children }: { b: number | string; children: ReactNode }) => (
   <>log{b === 10 ? '' : <sub>{b}</sub>} {children}</>
 )
 
 /* ---------- rationals ---------- */
-type Q = [number, number]
-const red = ([p, q]: Q): Q => {
-  if (q < 0) [p, q] = [-p, -q]
-  const g = gcd(Math.abs(p), q) || 1
-  return [p / g, q / g]
-}
 const qKey = (x: Q) => red(x).join('/')
-const QN = ({ x }: { x: Q }) => {
-  const [p, q] = red(x)
-  return q === 1 ? <>{nm(p)}</> : <>{p < 0 && '−'}<FracNum n={Math.abs(p)} d={q} /></>
-}
 /** b to the power n as a number in a prompt: 8, or 1 over 8 for negative n */
 const Pow = ({ b, n }: { b: number; n: number }) => (n >= 0 ? <>{b ** n}</> : <Frac n={1} d={b ** -n} />)
 const qChoices = (rng: Rng, right: Q, wrong: [Q, ReactNode][]): Choice[] =>

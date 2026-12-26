@@ -2,13 +2,13 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { prob } from '../common'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 import { textChoices } from './pfmt'
 
 /* Grade 8: F = ma with one force, a mass and an acceleration. Whole-number answers, no friction, no tension, no
    free-body diagrams. Kind ids end in 8 to stay unique. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[]): Problem => ({ prompt, steps, solution, check: () => checkChoices(steps) })
 const N = (x: number) => `${x} N`
 const KG = (x: number) => `${x} kg`
 const MS = (x: number) => `${x} m/s²`

@@ -3,7 +3,8 @@ import type { Rng } from '../../lib/rng'
 import { nm } from '../fmt'
 import { ask, askNum, near, prob, q, Table, test } from '../kit'
 import type { Kind, Problem } from '../types'
-import { bankQ, nCr, phi, type Q } from './dmfmt'
+import { bank, type Fact } from '../common'
+import { nCr, phi } from './dmfmt'
 
 /* MDM4U: quartiles, percentiles, box plots and histograms, two-way tables, probability distributions, choosing a
    distribution, margin of error, and judging studies and graphs. */
@@ -143,7 +144,7 @@ function contdm(rng: Rng): Problem {
 
 /* =================== Independent or mutually exclusive =================== */
 function indepdm(rng: Rng): Problem {
-  if (rng.chance(0.4)) return bankQ(rng, INDEP)
+  if (rng.chance(0.4)) return bank(INDEP)(rng)
   const a = rng.int(2, 7) / 10, b = rng.int(2, 7) / 10, D = (x: number) => nm(x, 3), mode = rng.pick(['orInd', 'orEx', 'test', 'and'] as const), G = <>P(A) = {D(a)} and P(B) = {D(b)}. </>
   if (mode === 'and') return prob(<>{G}A and B are independent. Find P(A and B).</>, [askNum(rng, 'P(A and B) =', a * b, [[a + b, 'Multiply for “and”.'], [0, 'That is only true for mutually exclusive events.'], [a + b - a * b, 'That is P(A or B).']], D, () => rng.int(5, 90) / 100)], [[`P(A) × P(B) = ${D(a)} × ${D(b)} = ${D(a * b)}`, 'independent: one doesn’t change the other, so take that fraction of that fraction']])
   if (mode === 'orInd') return prob(<>{G}A and B are independent. Find P(A or B).</>, [askNum(rng, 'P(A or B) =', a + b - a * b, [[a + b, 'The outcomes in both A and B got counted twice.'], [a * b, 'That is P(A and B).'], [1 - a * b, 'Add, then subtract the overlap.']], D, () => rng.int(5, 95) / 100)], [[`P(A and B) = ${D(a)} × ${D(b)} = ${D(a * b)}`, 'independent events'], [`${D(a)} + ${D(b)} − ${D(a * b)} = ${D(a + b - a * b)}`, 'add, then take away the overlap once']])
@@ -158,7 +159,7 @@ function indepdm(rng: Rng): Problem {
 }
 const kind3 = (a: string): [string, string][] => ['independent', 'mutually exclusive', 'dependent, but not mutually exclusive'].filter((k) => k !== a).map((k) => [k, 'Can both happen? Does one change the probability of the other?'])
 const IND = 'independent', EXC = 'mutually exclusive', DEP = 'dependent, but not mutually exclusive'
-const INDEP: Q[] = ([
+const INDEP: Fact[] = ([
   ['A coin lands heads, and a die shows 6.', IND, 'the coin doesn’t affect the die'], ['One card is drawn. It is a heart; it is a spade.', EXC, 'one card can’t be both suits'], ['Two cards are drawn without putting the first back. The first is an ace; the second is an ace.', DEP, 'removing an ace changes what is left'],
   ['A card is drawn, put back, and the deck is shuffled. The first card is a king; the second card is a king.', IND, 'the deck is the same both times'], ['One die is rolled. It shows an even number; it shows 5.', EXC, '5 is odd, so both can’t happen'], ['One die is rolled. It shows an even number; it shows more than 3.', DEP, 'both happen for 4 and 6, and P(even given more than 3) is 2 out of 3, not 1 out of 2'],
   ['One card is drawn. It is a heart; it is a king.', IND, 'the fraction of kings among hearts is the same as in the whole deck'], ['Two marbles are taken from a bag together. One is red; the other is red.', DEP, 'one red marble fewer is left for the second'], ['A student passes math; the same student fails math.', EXC, 'both can’t be true'],
@@ -218,12 +219,12 @@ function bincumdm(rng: Rng): Problem {
 /* =================== Which distribution? =================== */
 const DISTS = ['binomial', 'hypergeometric', 'uniform', 'normal']
 const DW: Record<string, string> = { binomial: 'a fixed number of independent trials, each with the same chance of success', hypergeometric: 'choosing without putting back, so the trials are dependent', uniform: 'every outcome is equally likely', normal: 'a continuous measurement that clusters around a mean' }
-const WHICH: Q[] = ([
+const WHICH: Fact[] = ([
   ['the number of heads in 12 coin flips', 0], ['the number of spades in a hand of 5 cards', 1], ['the number rolled on one fair die', 2], ['the heights of all Grade 12 students in Ontario', 3], ['the number of girls on a committee of 4 chosen from 9 girls and 7 boys', 1], ['the number of correct answers when guessing on 10 multiple-choice questions', 0],
   ['the masses of bags of chips filled by one machine', 3], ['the number of defective phones in 5 chosen from a box of 20 with 3 defective', 1], ['the number of sixes in 8 rolls of a die', 0], ['the winning number in a draw from tickets 1 to 100', 2], ['the number of red marbles when 3 are drawn together from a bag of 5 red and 6 blue', 1],
   ['the number of made shots in 15 tries by a player who makes 40% of shots', 0], ['the time runners take to finish a 10 km race', 3], ['the day of the week when a spinner with 7 equal parts stops', 2], ['the number of kings when 4 cards are drawn, putting each card back before the next', 0], ['blood pressures in a large population', 3],
 ] as [string, number][]).map(([t, k]) => ({ q: <>Which distribution fits this best: {t}?</>, a: DISTS[k], wrong: DISTS.filter((_, i) => i !== k).map((d): [string, string] => [d, `That one is for ${DW[d]}.`]), why: DW[DISTS[k]] }))
-const whichdm = (rng: Rng) => bankQ(rng, WHICH)
+const whichdm = bank(WHICH)
 
 /* =================== Margin of error and confidence intervals =================== */
 const CONF: [number, number][] = [[90, 1.645], [95, 1.96], [99, 2.576]]
@@ -249,16 +250,16 @@ function moedm(rng: Rng): Problem {
     const k = rng.pick([4, 9, 16, 25]), r = Math.sqrt(k), S = (x: number) => `it is divided by ${x}`
     return prob(<>A pollster uses a sample {k} times as large. What happens to the margin of error?</>, [ask(rng, 'The margin of error:', S(r), [[S(k), 'The sample size is under a square root.'], [`it is multiplied by ${r}`, 'A bigger sample gives a smaller margin.'], ['it stays the same', 'A bigger sample gives a smaller margin.']])], [[S(r), `√${k} = ${r}, and √n is in the denominator`]])
   }
-  return bankQ(rng, [
+  return bank([
     { q: <>“46% support the plan, accurate to ±3%, 19 times out of 20.” What does it mean?</>, a: 'about 95% of samples like this one give a result within 3% of the true value', wrong: [['exactly 46% of everyone supports the plan', 'A sample only estimates the population.'], ['19 out of 20 people support the plan', '“19 times out of 20” is the confidence level.'], ['the pollster made a 3% mistake', 'It is the spread expected from random sampling.']], why: '19 out of 20 is 95% confidence, and 3% is the margin of error' },
     { q: <>“52%, accurate to ±4%, 19 times out of 20.” Can the poll claim that more than half support the plan?</>, a: 'no, because the interval goes from 48% to 56%', wrong: [['yes, because 52% is more than half', 'Look at the whole interval.'], ['yes, because it is right 19 times out of 20', 'The interval still includes values below 50%.'], ['no, because polls are never accurate', 'The margin of error says how accurate it is.']], why: 'the interval includes values below 50%' },
     { q: <>Which change makes a confidence interval wider?</>, a: 'going from 95% to 99% confidence', wrong: [['using a larger sample', 'That makes it narrower.'], ['a smaller standard deviation', 'That makes it narrower.'], ['going from 95% to 90% confidence', 'Less confidence needs a narrower interval.']], why: 'being more sure of catching the true value needs a wider net' },
     { q: <>What does “19 times out of 20” tell you about a poll?</>, a: 'the confidence level is 95%', wrong: [['the margin of error is 19%', 'That is given separately, with ±.'], ['20 people were asked', 'The sample size is given separately.'], ['the poll was done 20 times', 'It describes how often such polls come close to the truth.']], why: '19 out of 20 is 95%' },
-  ])
+  ])(rng)
 }
 
 /* =================== Misleading graphs and claims =================== */
-const misleaddm = (rng: Rng) => bankQ(rng, [
+const misleaddm = bank([
   { q: <>A bar graph’s vertical axis starts at 90 instead of 0. What is the effect?</>, a: 'small differences look large', wrong: [['large differences look small', 'Cutting off the bottom stretches what is left.'], ['the data becomes wrong', 'The numbers are right; the picture is misleading.'], ['nothing changes', 'The heights of the bars are no longer in proportion.']], why: 'the bars’ heights are no longer in proportion to the values' },
   { q: <>A picture of a house is drawn twice as tall and twice as wide to show prices that doubled. Why is this misleading?</>, a: 'the area is 4 times as large', wrong: [['the area is only 2 times as large', 'Both dimensions doubled: 2 × 2.'], ['prices can’t double', 'The data may be right; look at the picture.'], ['it should be 2 times as deep too', 'That would exaggerate even more.']], why: '2 × 2 = 4, and readers compare areas' },
   { q: <>An ad says “4 out of 5 dentists recommend it.” What is most important to ask?</>, a: 'how many dentists were asked, and how they were chosen', wrong: [['the names of the dentists', 'The sample size and the method matter more.'], ['whether 4 out of 5 is 80%', 'It is, but that doesn’t make it reliable.'], ['what the fifth dentist said', 'The sample matters more.']], why: 'a tiny or hand-picked sample can give any result' },
@@ -275,8 +276,8 @@ const misleaddm = (rng: Rng) => bankQ(rng, [
 
 /* =================== Experiments and observational studies =================== */
 const OE = ['an experiment', 'an observational study']
-const eo = (t: string, k: 0 | 1, why: string): Q => ({ q: <>{t} What kind of study is this?</>, a: OE[k], wrong: [[OE[1 - k], 'Did the researchers decide who gets the treatment, or only watch?'], ['a census', 'A census asks everyone in the population.'], ['a simulation', 'A simulation models the situation with random numbers.']], why })
-const expobsdm = (rng: Rng) => bankQ(rng, [
+const eo = (t: string, k: 0 | 1, why: string): Fact => ({ q: <>{t} What kind of study is this?</>, a: OE[k], wrong: [[OE[1 - k], 'Did the researchers decide who gets the treatment, or only watch?'], ['a census', 'A census asks everyone in the population.'], ['a simulation', 'A simulation models the situation with random numbers.']], why })
+const expobsdm = bank([
   eo('Researchers split 200 volunteers at random into two groups. One gets a new medicine, the other a placebo.', 0, 'the researchers decide who gets the treatment'), eo('Researchers record how much students sleep and compare it with their marks.', 1, 'nothing is changed: they only record what happens'),
   eo('A farmer uses fertilizer on 10 plots chosen at random and none on 10 others.', 0, 'the farmer applies a treatment'), eo('A scientist compares the lung health of smokers and non-smokers.', 1, 'people chose for themselves whether to smoke'),
   eo('A teacher gives half the class, chosen at random, music during a test.', 0, 'the teacher decides who hears music'), eo('A biologist counts the birds at two lakes over a summer.', 1, 'the biologist only watches'),

@@ -3,11 +3,11 @@ import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { nm, numChoices } from '../fmt'
 import type { Kind, PStep, Problem } from '../types'
-import { decChoices, fracChoices, money, nCr, phi, prob } from './dmfmt'
+import { C, decChoices, fracChoices, money, nCr, phi } from './dmfmt'
+import { prob } from '../common'
 
 /* MDM4U strand B: probability distributions. Expected value, binomial, hypergeometric and normal. */
 
-const C = ({ n, r }: { n: number | string; r: number | string }) => <><sub className="text-[0.7em]">{n}</sub>C<sub className="text-[0.7em]">{r}</sub></>
 
 /* =================== Expected value =================== */
 function evdm(rng: Rng): Problem {

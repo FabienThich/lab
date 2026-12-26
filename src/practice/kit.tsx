@@ -5,7 +5,8 @@ import { ZoomPlane } from '../components/ZoomPlane'
 import { gcd } from '../lib/math'
 import type { Rng } from '../lib/rng'
 import { nm, numChoices, sup } from './fmt'
-import { checkChoices, choose, type Line, type PStep, type Problem } from './types'
+import { nz, par, prob as plainProb } from './common'
+import { choose, type Line, type PStep, type Problem } from './types'
 
 /**
  * Textbook math from a short string, so an answer choice can be compared as text and still be drawn properly:
@@ -54,9 +55,7 @@ export function tx(s: string): ReactNode {
 }
 
 export const prob = (prompt: ReactNode, steps: PStep[], solution: [string | ReactNode, (string | ReactNode)?][], extra?: () => string | null, more: Partial<Problem> = {}): Problem => ({
-  prompt, steps,
-  solution: solution.map(([m, n]): Line => ({ math: typeof m === 'string' ? tx(m) : m, note: typeof n === 'string' ? tx(n) : n })),
-  check: () => checkChoices(steps) ?? extra?.() ?? null,
+  ...plainProb(prompt, steps, solution.map(([m, n]): Line => ({ math: typeof m === 'string' ? tx(m) : m, note: typeof n === 'string' ? tx(n) : n })), extra),
   ...more,
 })
 /** a step whose answers are strings in the short notation above */
@@ -69,16 +68,10 @@ export const ask = (rng: Rng, q: ReactNode, right: string, wrong: [string, strin
 export const askNum = (rng: Rng, q: ReactNode, v: number, wrong: [number, string][], show: (x: number) => string = (x) => nm(x), spread?: () => number): PStep => ({
   ask: q, choices: numChoices(rng, v, wrong, (x) => tx(show(x)), spread),
 })
-export const nz = (rng: Rng, lo: number, hi: number) => {
-  let v = 0
-  while (v === 0) v = rng.int(lo, hi)
-  return v
-}
+export { nz, par }
 export const test = (ok: boolean, why: string) => () => (ok ? null : why)
 
 /* ---------- writing math ---------- */
-/** a negative number in brackets, for substituting */
-export const par = (x: number, d = 2) => (x < 0 ? `(${nm(x, d)})` : nm(x, d))
 export const pt = (x: number, y: number) => `(${nm(x)}, ${nm(y)})`
 /** a reduced fraction as a string: −{3|4}, or a whole number */
 export function q(n: number, d = 1): string {

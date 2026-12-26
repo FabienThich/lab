@@ -4,15 +4,13 @@ import { Frac, rootify } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
 import { CastSketch } from '../CastSketch'
+import { deg, prob as plainProb, rad, showLine } from '../common'
 import { Big, close, nm, numChoices } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type PStep, type Problem } from '../types'
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
-  prompt, steps, solution, visual, hint: visual ? 'diagram' : undefined, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const rad = (d: number) => (d * Math.PI) / 180
-const deg = (r: number) => (r * 180) / Math.PI
+/** like the shared `prob`, but a picture stays behind a Show diagram button: the student sketches it first */
+const prob = (...args: Parameters<typeof plainProb>): Problem => ({ ...plainProb(...args), hint: args[4] ? 'diagram' : undefined })
+
 /** a square, with brackets around a negative base: (−8)² */
 const sq = (v: number) => (v < 0 ? `(${nm(v)})²` : `${v}²`)
 export const dg = (x: number, d = 1) => `${nm(x, d)}°`

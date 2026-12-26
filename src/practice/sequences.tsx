@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { Frac, FracNum } from '../components/ui'
 import type { Rng } from '../lib/rng'
+import { M } from './fmt'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from './types'
 
 /* ---------- numbers and notation ---------- */
@@ -15,7 +16,6 @@ const num = (x: number) => (x < 0 ? `−${-x}` : `${x}`)
 const RatR = ({ r }: { r: Rat }) => (r.d === 1 ? <>{num(r.n)}</> : <FracNum n={r.n} d={r.d} />)
 const termsR = (vals: number[]) => vals.map(num).join(', ') + ', …'
 const vkey = (vals: number[]) => vals.map((x) => x.toFixed(4)).join(',')
-const M = ({ children }: { children: ReactNode }) => <span className="math text-xl">{children}</span>
 
 /* ---------- the sequence itself ---------- */
 type Seq = { fam: 'a'; a: number; d: number } | { fam: 'g'; a: number; r: Rat }

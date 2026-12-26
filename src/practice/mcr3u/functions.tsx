@@ -2,24 +2,11 @@
 import type { ReactNode } from 'react'
 import { Frac, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { nz, prob, showLine } from '../common'
 import { Big, Quad, Terms, close, money, nm, numChoices, plus, shift } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
 
-const nz = (rng: Rng, a: number, b: number, avoid: number[] = []) => {
-  for (;;) {
-    const v = rng.int(a, b)
-    if (v !== 0 && !avoid.includes(v)) return v
-  }
-}
 const coef = (a: number) => (a === 1 ? '' : a === -1 ? '−' : nm(a))
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
-  prompt,
-  steps,
-  solution,
-  visual,
-  check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 
 /* =================== 1. Domain and range =================== */
 type SetT = { op: 'all' | 'ge' | 'le' | 'ne'; v: number }

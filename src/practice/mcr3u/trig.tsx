@@ -1,17 +1,10 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { ZoomPlane } from '../../components/ZoomPlane'
 import { Frac, Sqrt, rootify } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { deg, prob, rad, showLine } from '../common'
 import { Big, Fr, close, nm, numChoices, plus } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
-  prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const rad = (d: number) => (d * Math.PI) / 180
-const deg = (r: number) => (r * 180) / Math.PI
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* =================== 1. Special angles (with reciprocal ratios) =================== */
 type F6 = 'sin' | 'cos' | 'tan' | 'csc' | 'sec' | 'cot'

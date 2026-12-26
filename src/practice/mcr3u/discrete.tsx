@@ -1,15 +1,11 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import { nCr } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { prob, showLine } from '../common'
 import { Big, close, money, nm, numChoices, sup } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const SUBS = '₀₁₂₃₄₅₆₇₈₉'
 const sub = (n: number | string) => String(n).split('').map((c) => (/\d/.test(c) ? SUBS[+c] : c)).join('')
 const series = (terms: number[], last: number) => `${terms.map(nm).join(' + ').replace(/\+ −/g, '− ')} + … ${last < 0 ? '− ' + nm(-last) : '+ ' + nm(last)}`

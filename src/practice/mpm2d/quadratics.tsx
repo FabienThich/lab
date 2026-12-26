@@ -3,16 +3,13 @@ import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { nz, prob, showLine } from '../common'
 import { Big, nm, numChoices, Quad } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type PStep, type Problem } from '../types'
 
 /* Grade 10 (MPM2D): quadratics. Proved on algebra-tiles (expanding / factoring), completing-square, and the quadratic
    formula derivation there. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 type Tri = [number, number, number]
 const key = (t: Tri) => t.join(',')
 const triChoices = (rng: Rng, right: Tri, wrong: [Tri, string][]): Choice[] =>
@@ -21,11 +18,6 @@ const triChoices = (rng: Rng, right: Tri, wrong: [Tri, string][]): Choice[] =>
 const bin = (p: number, q: number) => {
   const px = p === 1 ? 'x' : p === -1 ? '−x' : `${nm(p)}x`
   return q === 0 ? px : `(${px} ${q > 0 ? '+' : '−'} ${Math.abs(q)})`
-}
-const nz = (rng: Rng, lo: number, hi: number) => {
-  let v = 0
-  while (v === 0) v = rng.int(lo, hi)
-  return v
 }
 
 /* =================== Expanding =================== */

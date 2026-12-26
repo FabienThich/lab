@@ -38,7 +38,7 @@ export function rootify(node: ReactNode, deep = false): ReactNode {
   const kids = el.props.children
   if (deep && typeof el.type === 'function' && el.type !== Sqrt && typeof kids !== 'function') {
     const type = el.type as Fn
-    return isStandIn.has(type) ? node : createElement(standIn(type), { ...el.props, key: el.key })
+    return isStandIn.has(type) ? node : createElement(standIn(type), el.key === null ? el.props : { ...el.props, key: el.key })
   }
   if (kids === undefined || typeof kids === 'function' || el.type === Sqrt || (typeof el.type === 'string' && NO_ROOT.has(el.type))) return node
   return Array.isArray(kids) ? cloneElement(el, undefined, ...joinRoots(kids).map((k) => rootify(k, deep))) : cloneElement(el, undefined, rootify(kids, deep))

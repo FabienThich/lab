@@ -3,15 +3,11 @@ import type { ReactNode } from 'react'
 import { Frac, FracNum } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { par, prob } from '../common'
 import { Big, money, nm, numChoices, sup } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* Grade 9 (MTH1W): number sense and financial literacy. */
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const par = (x: number) => (x < 0 ? `(${nm(x)})` : nm(x))
 
 /* =================== Exponent laws =================== */
 function explaw9(rng: Rng): Problem {

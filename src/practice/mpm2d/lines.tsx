@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components -- question data file */
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import type { Q } from '../common'
 import { nm } from '../fmt'
 import { ask, askNum, Curve, Eqn, near, nz, par, prob, pt, q, Table, terms, test } from '../kit'
 import type { Kind, Problem } from '../types'
@@ -8,8 +9,6 @@ import type { Kind, Problem } from '../types'
 /* Grade 10 (MPM2D): equations of lines (the 2022 addendum), right bisectors, medians, altitudes, distance to a line,
    verifying shapes with coordinates, and more linear-system problems. */
 
-/** y = mx + b with m = [rise, run] and b = [top, bottom] */
-type Q = [number, number]
 const val = ([a, b]: Q) => a / b
 const line = (m: Q, b: Q) => (val(m) === 0 ? `y = ${q(b[0], b[1])}` : `y = ${terms([m, 'x'], [b, ''])}`)
 /** the b that makes a line of slope m pass through (x, y) */

@@ -1,16 +1,12 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { prob, showLine } from '../common'
 import { Big, nm, numChoices } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* MCV4U: applications of derivatives. Proved on optimization (max where the slope is 0) and related-rates. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const PI = Math.PI
 const sgn = (x: number) => (x < 0 ? '−' : '+')
 /** the factor (x − p), or just x when p = 0 */

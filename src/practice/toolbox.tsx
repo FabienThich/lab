@@ -71,7 +71,7 @@ function UnitCircleProof() {
             const x = cx + R * Math.cos(r), y = cy - R * Math.sin(r)
             return (
               <g key={a} onClick={() => setDeg(a)} className="cursor-pointer">
-                <title>{a}°</title>
+                <title>{`${a}°`}</title>
                 <circle cx={x} cy={y} r={7} fill="transparent" />
                 <circle cx={x} cy={y} r={2.6} fill="var(--color-panel)" stroke="var(--color-ink)" strokeWidth={1.2} />
               </g>

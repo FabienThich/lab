@@ -120,7 +120,7 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
     <div>
       <div className="ws-bar sticky top-0 z-10 border-b border-line bg-page px-4 py-3">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
-          <Link to={`/practice/${info.slug}`} className="text-sm text-muted hover:text-ink">← {info.title} practice</Link>
+          <Link to={`/practice/${info.slug}`} className="text-sm text-muted hover:text-ink">← Back to practice</Link>
           <span className="flex items-center gap-2 sm:ml-auto">
             <span className="text-sm font-semibold">Question pages:</span>
             <button className={pill} aria-label="One page fewer" disabled={!fit || (wanted ?? count) <= 1} onClick={() => change({ pages: (wanted ?? count) - 1 })}>−</button>

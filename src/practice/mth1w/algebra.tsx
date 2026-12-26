@@ -1,34 +1,14 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac, FracNum } from '../../components/ui'
-import { gcd } from '../../lib/math'
+import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { nz, par, prob, QN, red, showLine, type Q } from '../common'
 import { Big, money, nm, numChoices, Terms } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type Line, type PStep, type Problem } from '../types'
 
 /* Grade 9 (MTH1W): algebra and linear relations. Proved on the slope page (rise over run, y = mx + b). */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const par = (x: number) => (x < 0 ? `(${nm(x)})` : nm(x))
-const nz = (rng: Rng, lo: number, hi: number) => {
-  let v = 0
-  while (v === 0) v = rng.int(lo, hi)
-  return v
-}
 const Lin = ({ a, b, v = 'x' }: { a: number; b: number; v?: string }) => <Terms t={[[a, v], [b, '']]} />
-type Q = [number, number]
-const red = ([p, q]: Q): Q => {
-  if (q < 0) [p, q] = [-p, -q]
-  const g = gcd(Math.abs(p), q) || 1
-  return [p / g, q / g]
-}
-const QN = ({ x }: { x: Q }) => {
-  const [p, q] = red(x)
-  return q === 1 ? <>{nm(p)}</> : <>{p < 0 && '−'}<FracNum n={Math.abs(p)} d={q} /></>
-}
 
 /* =================== Simplify expressions =================== */
 function simplify9(rng: Rng): Problem {

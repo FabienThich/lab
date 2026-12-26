@@ -2,21 +2,12 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { nz, par, prob, showLine } from '../common'
 import { Big, nm, numChoices, sup } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type PStep, type Problem } from '../types'
 
 /* MCV4U: limits and derivatives. Proved on limits (approaching a value), power-rule (first principles → nxⁿ⁻¹). */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const nz = (rng: Rng, lo: number, hi: number) => {
-  let v = 0
-  while (v === 0) v = rng.int(lo, hi)
-  return v
-}
-const par = (x: number) => (x < 0 ? `(${nm(x)})` : nm(x))
 /** a + bx written nicely, e.g. lin(3, -2) = "3x − 2" */
 const lin = (a: number, b: number) => `${a === 1 ? '' : a === -1 ? '−' : nm(a)}x${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}`
 

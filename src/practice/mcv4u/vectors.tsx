@@ -1,15 +1,12 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { par, prob } from '../common'
 import { nm, numChoices } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* MCV4U: vectors, lines and planes. Vectors are written as [x, y, z], the Ontario textbook form. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
 type V = number[]
 const vec = (rng: Rng, n: number): V => Array.from({ length: n }, () => rng.int(-6, 6))
 const show = (v: V) => `[${v.map((x) => nm(x)).join(', ')}]`
@@ -19,7 +16,6 @@ const dot = (a: V, b: V) => a.reduce((s, x, i) => s + x * b[i], 0)
 const mag = (a: V) => Math.sqrt(dot(a, a))
 const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const U = ({ n }: { n: string }) => <span className="math">{n}&#8407;</span>
-const par = (x: number) => (x < 0 ? `(${nm(x)})` : nm(x))
 const vChoices = (rng: Rng, right: V, wrong: [V, string][]) =>
   choose(rng, { key: show(right), content: show(right) }, wrong.map(([w, h]) => ({ key: show(w), content: show(w), hint: h })))
 

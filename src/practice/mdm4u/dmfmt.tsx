@@ -3,11 +3,7 @@ import type { ReactNode } from 'react'
 import { FracNum } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
-import { checkChoices, choose, type Choice, type Line, type PStep, type Problem } from '../types'
-
-export const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
+import { choose, type Choice } from '../types'
 
 export const fact = (n: number): number => (n <= 1 ? 1 : n * fact(n - 1))
 export const nPr = (n: number, r: number) => (r > n || r < 0 ? 0 : fact(n) / fact(n - r))
@@ -17,6 +13,8 @@ export const nCr = (n: number, r: number) => {
   for (let i = 1; i <= r; i++) c = (c * (n - r + i)) / i
   return Math.round(c)
 }
+/** ₙCᵣ, written with small letters */
+export const C = ({ n, r }: { n: number | string; r: number | string }) => <><sub className="text-[0.7em]">{n}</sub>C<sub className="text-[0.7em]">{r}</sub></>
 /** a whole number with thousands separators: 3,628,800 */
 export const big = (x: number) => Math.round(x).toLocaleString('en-CA')
 
@@ -44,15 +42,6 @@ export function decChoices(rng: Rng, v: number, wrong: [number, ReactNode][], dp
 }
 
 export const money = (x: number) => `${x < 0 ? '−' : ''}$${Math.abs(x).toFixed(2)}`
-
-/** a question from a bank of facts */
-export type Q = { q: ReactNode; a: string; wrong: [string, string][]; why: string }
-export function bankQ(rng: Rng, list: Q[]): Problem {
-  const it = rng.pick(list)
-  const right: Choice = { key: it.a, content: it.a }
-  const steps: PStep[] = [{ ask: 'Choose one:', choices: choose(rng, right, it.wrong.map(([w, h]) => ({ key: w, content: w, hint: h }))) }]
-  return prob(<>{it.q}</>, steps, [{ math: <>{it.a}</>, note: it.why }])
-}
 
 /** standard normal: percent below z */
 export function phi(z: number) {

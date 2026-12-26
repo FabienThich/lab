@@ -2,12 +2,12 @@
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import type { Kind, PStep, Problem } from '../types'
-import { big, fact, fracChoices, intChoices, nCr, nPr, prob } from './dmfmt'
+import { C, big, fact, fracChoices, intChoices, nCr, nPr } from './dmfmt'
+import { prob } from '../common'
 
 /* MDM4U strand A: counting and probability. Every count is built from "fill the slots" (the Permutations &
    Combinations page): n! arrangements, divide out orders that don't matter. */
 
-const C = ({ n, r }: { n: number | string; r: number | string }) => <><sub className="text-[0.7em]">{n}</sub>C<sub className="text-[0.7em]">{r}</sub></>
 const P = ({ n, r }: { n: number | string; r: number | string }) => <><sub className="text-[0.7em]">{n}</sub>P<sub className="text-[0.7em]">{r}</sub></>
 
 /* =================== Factorials =================== */

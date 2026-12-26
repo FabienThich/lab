@@ -1,26 +1,12 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { bank, one, prob, showLine, type Fact } from '../common'
 import { money, nm, numChoices } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import type { Kind, Line, PStep, Problem } from '../types'
 
 /* Grade 9 science (SNC1W), Physics: electricity. The formulas are proved on the Grade 9 physics pages (static
    electricity, Ohm's law, series & parallel, electrical power), so these questions link back to them. */
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const one = (rng: Rng, ask: ReactNode, right: string, wrong: [string, ReactNode][]): PStep => ({
-  ask,
-  choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, hint]) => ({ key: w, content: w, hint }))),
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-type Q = { q: string; a: string; wrong: [string, string][]; why: string }
-const bank = (list: Q[]) => (rng: Rng): Problem => {
-  const it = rng.pick(list)
-  return prob(<>{it.q}</>, [one(rng, 'Choose one:', it.a, it.wrong)], [{ math: <>{it.a}</>, note: it.why }])
-}
 
 /* =================== Static electricity =================== */
 /** the electrostatic series: the higher in the list, the more easily it gives up electrons (becomes positive) */
@@ -49,7 +35,7 @@ function charging(rng: Rng): Problem {
   )
 }
 
-const STATIC: Q[] = [
+const STATIC: Fact[] = [
   { q: 'Two negatively charged balloons are brought close together. What happens?', a: 'they repel', wrong: [['they attract', 'Opposite charges attract; like charges repel.'], ['nothing happens', 'Charged objects push or pull without touching.'], ['they both become neutral', 'They don’t touch, so no electrons move between them.']], why: 'like charges repel' },
   { q: 'A positively charged rod is brought near a negatively charged ball. What happens?', a: 'they attract', wrong: [['they repel', 'Only like charges repel.'], ['nothing happens', 'Charged objects push or pull without touching.'], ['the rod becomes negative', 'Without touching, no electrons move between them.']], why: 'opposite charges attract' },
   { q: 'Why does a charged balloon stick to a neutral wall?', a: 'it repels electrons in the wall, leaving the nearby surface oppositely charged', wrong: [['the wall is already charged', 'The wall is neutral; its charges only rearrange.'], ['the balloon is sticky', 'The force is electric, not glue.'], ['the balloon gives the wall protons', 'Protons never move between objects; only electrons do.']], why: 'charging by induction: a charged object attracts a neutral one by separating its charges' },
@@ -99,7 +85,7 @@ function rtotal(rng: Rng): Problem {
   ], () => (Math.abs(1 / t - (1 / a + 1 / b)) < 1e-9 ? null : 'parallel wrong'))
 }
 
-const RULES: Q[] = [
+const RULES: Fact[] = [
   { q: 'In a series circuit, how does the current compare in each resistor?', a: 'it is the same everywhere', wrong: [['it is biggest in the biggest resistor', 'There is only one path, so the same current flows through all of it.'], ['it splits between the resistors', 'Current splits only in parallel branches.'], ['it is used up along the way', 'Current isn’t used up; energy is.']], why: 'a series circuit has only one path' },
   { q: 'In a parallel circuit, how does the voltage across each branch compare with the source?', a: 'each branch gets the full source voltage', wrong: [['the voltage is shared between the branches', 'That is series. Each parallel branch connects straight across the source.'], ['only the first branch gets voltage', 'Every branch is connected across the source.'], ['it is zero', 'Then no current would flow.']], why: 'every branch connects directly to both ends of the source' },
   { q: 'Two bulbs are in series and one burns out. What happens to the other?', a: 'it goes out too', wrong: [['it gets brighter', 'The only path is broken, so no current flows.'], ['nothing changes', 'In series there is only one path.'], ['it gets dimmer but stays on', 'An open circuit carries no current at all.']], why: 'a break anywhere in a series circuit stops the current everywhere' },
@@ -161,9 +147,8 @@ function efficiency(rng: Rng): Problem {
   ])
 }
 
-
 /* =================== Topics from the SNC1W guide =================== */
-const INDUCTION: Q[] = [
+const INDUCTION: Fact[] = [
   { q: 'A negatively charged rod touches a neutral electroscope. What charge does the electroscope get?', a: 'negative', wrong: [['positive', 'Charging by contact gives the SAME sign as the rod.'], ['none', 'Electrons move from the rod onto the electroscope.'], ['both, equally', 'It ends with extra electrons.']], why: 'contact: same sign as the charging object' },
   { q: 'Two neutral objects are rubbed together. How do their charges compare afterwards?', a: 'opposite signs, equal amounts', wrong: [['the same sign', 'One gains the electrons the other loses.'], ['both stay neutral', 'Rubbing moves electrons.'], ['opposite signs, but one has much more', 'Every electron gained by one was lost by the other.']], why: 'friction: opposite, equal charges' },
   { q: 'A negative rod is held near (not touching) a neutral metal sphere. What happens in the sphere?', a: 'electrons move to the far side', wrong: [['protons move toward the rod', 'Protons stay in the nucleus; only electrons move.'], ['the sphere becomes negative overall', 'No charge enters or leaves: it stays neutral overall.'], ['nothing happens', 'The rod repels electrons in the sphere.']], why: 'induced charge separation; the near side becomes positive' },
@@ -173,7 +158,7 @@ const INDUCTION: Q[] = [
   { q: 'What does a lightning rod do?', a: 'gives lightning a safe path to the ground', wrong: [['attracts more storms', 'It doesn’t create storms.'], ['stores the lightning’s energy', 'It conducts it safely into the ground.'], ['stops clouds becoming charged', 'Clouds still charge up.']], why: 'grounding' },
 ]
 
-const CIRCUIT: Q[] = [
+const CIRCUIT: Fact[] = [
   { q: 'Which part of a circuit changes electrical energy into another form?', a: 'the load', wrong: [['the source', 'The source supplies the energy.'], ['the switch', 'The switch opens and closes the circuit.'], ['the wires', 'Wires carry the current.']], why: 'bulbs, motors, buzzers, resistors' },
   { q: 'What is the unit of resistance?', a: 'the ohm (Ω)', wrong: [['the ampere (A)', 'Amperes measure current.'], ['the volt (V)', 'Volts measure potential difference.'], ['the coulomb (C)', 'Coulombs measure charge.']], why: 'I in A, V in V, R in Ω, Q in C' },
   { q: 'How is a voltmeter connected to measure the voltage across a bulb?', a: 'in parallel, across the bulb', wrong: [['in series with the bulb', 'That’s how an ammeter goes.'], ['between the battery terminals only', 'Put it across the component you are measuring.'], ['it doesn’t matter', 'A voltmeter in series blocks the current.']], why: 'ammeter in series, voltmeter in parallel' },
@@ -209,7 +194,7 @@ function ohmConv(rng: Rng): Problem {
   ])
 }
 
-const TRANSFORM: Q[] = [
+const TRANSFORM: Fact[] = [
   { q: 'What energy transformation happens in a battery powering a flashlight?', a: 'chemical → electrical', wrong: [['electrical → chemical', 'That happens while a battery is CHARGING.'], ['light → electrical', 'That is a solar panel.'], ['kinetic → electrical', 'That is a generator.']], why: 'a battery stores chemical energy' },
   { q: 'What energy transformation happens in an electric motor?', a: 'electrical → kinetic', wrong: [['kinetic → electrical', 'That is a generator.'], ['electrical → chemical', 'That is charging a battery.'], ['light → thermal', 'Motors make motion.']], why: 'plus some wasted thermal and sound energy' },
   { q: 'What energy transformation happens in a solar panel?', a: 'light → electrical', wrong: [['electrical → light', 'That is a light bulb.'], ['thermal → chemical', 'Solar panels make electricity directly.'], ['chemical → electrical', 'That is a battery.']], why: 'photovoltaic cells' },
@@ -218,7 +203,7 @@ const TRANSFORM: Q[] = [
   { q: 'A device has an efficiency of 120%. What went wrong?', a: 'input and output were swapped in the formula', wrong: [['nothing: some devices are over 100%', 'No device can put out more energy than it takes in.'], ['the device creates energy', 'Energy can’t be created.'], ['the units were in kWh', 'The units cancel either way.']], why: 'efficiency = useful output over total input × 100%' },
 ]
 
-const SOURCES: Q[] = [
+const SOURCES: Fact[] = [
   { q: 'Which energy source is non-renewable?', a: 'nuclear (uranium)', wrong: [['wind', 'Wind keeps blowing: renewable.'], ['hydroelectric', 'The water cycle keeps refilling the reservoir.'], ['solar', 'Sunlight keeps coming.']], why: 'uranium is mined and runs out; nuclear is low-carbon but not renewable' },
   { q: 'Where does most of Ontario’s electricity come from?', a: 'nuclear and hydroelectric', wrong: [['coal', 'Ontario phased out coal by 2014.'], ['solar only', 'Solar is a small part.'], ['oil', 'Oil makes very little of Ontario’s electricity.']], why: 'plus natural gas, wind and solar' },
   { q: 'What is the main challenge with wind and solar power?', a: 'they are intermittent: not always available', wrong: [['they release greenhouse gases when running', 'They don’t burn fuel.'], ['they run out', 'They are renewable.'], ['they make radioactive waste', 'That is nuclear.']], why: 'battery storage and smart grids help' },

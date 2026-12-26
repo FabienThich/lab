@@ -2,15 +2,11 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { prob, rad, showLine } from '../common'
 import { Big, close, nm, numChoices, plus } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type PStep, type Problem } from '../types'
 import { SinEq, Wave, kR } from './trig'
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
-  prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const rad = (d: number) => (d * Math.PI) / 180
 const trigFn = (fn: string) => (fn === 'sin' ? Math.sin : Math.cos)
 /** the same phase shift moved by whole periods into (−P/2, P/2] */
 const red = (d: number, P: number) => {

@@ -1,9 +1,9 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { prob, showLine } from '../common'
 import { close } from '../fmt'
-import { checkChoices, type Kind, type Line, type PStep, type Problem } from '../types'
+import type { Kind, PStep, Problem } from '../types'
 import { EW, UD, gv, nearby, sf, sq, textChoices, vq, type Axis } from './pfmt'
 
 /* Grade 11 physics (SPH3U), Unit 2: Forces, in the order of the teacher's lessons: free-body diagrams and net force,
@@ -11,10 +11,6 @@ import { EW, UD, gv, nearby, sf, sq, textChoices, vq, type Axis } from './pfmt'
    law, connected objects and tension, pulleys and Atwood machines, and forces with motion. g = 9.8 N/kg. */
 
 const g = 9.8
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: Problem['visual']): Problem => ({
-  prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 /** F with a subscript: F<sub>net</sub>, F<sub>N</sub> … */
 const F = (s: string) => <>F<sub>{s}</sub></>
 const MU = (s: 'k' | 's') => <>μ<sub>{s}</sub></>

@@ -2,8 +2,9 @@
 import type { ReactNode } from 'react'
 import { Frac, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { prob, rad, showLine } from '../common'
 import { close } from '../fmt'
-import { checkChoices, type Kind, type Line, type PStep, type Problem } from '../types'
+import type { Kind, Line, PStep, Problem } from '../types'
 import { Conv, EW, FB, NS, UD, nearby, sf, sq, textChoices, vq } from './pfmt'
 
 /* Grade 11 physics (SPH3U), Unit 1: Kinematics, in the order of the teacher's lessons: distance and displacement, speed
@@ -11,10 +12,6 @@ import { Conv, EW, FB, NS, UD, nearby, sf, sq, textChoices, vq } from './pfmt'
    equations, free fall, and adding vectors in two dimensions. Every answer is rounded to significant figures and
    carries a direction, the way the answer keys write it. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: Problem['visual']): Problem => ({
-  prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 /** a given value: significant figures, but a round number stays a plain number (20 m/s, not 2.0 × 10¹ m/s) */
 const gv = (x: number, n = 2) => {
   const s = sf(x, n)
@@ -492,7 +489,6 @@ function freeFall(rng: Rng): Problem {
 const DIRS = ['E', 'N', 'W', 'S'] as const
 type Dir = (typeof DIRS)[number]
 const ANG: Record<Dir, number> = { E: 0, N: 90, W: 180, S: 270 }
-const rad = (d: number) => (d * Math.PI) / 180
 /** "[E 53° N]": start facing the first direction, turn θ toward the second */
 const comp = (from: Dir, th: number, to: Dir) => `[${from} ${Math.round(th)}° ${to}]`
 /** the compass name of a standard-position angle, measured from the E–W line */

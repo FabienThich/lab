@@ -1,12 +1,12 @@
 /* oxlint-disable react/only-export-components -- question data file */
 import type { Rng } from '../../lib/rng'
+import { deg, rad } from '../common'
 import { nm } from '../fmt'
 import { askNum, near, prob, test } from '../kit'
 import type { Kind, Problem } from '../types'
 
 /* Grade 10 (MPM2D): similar-triangle, right-triangle and acute-triangle problems in real settings. */
 
-const rad = (d: number) => (d * Math.PI) / 180, deg = (r: number) => (r * 180) / Math.PI
 const m1 = (x: number) => `${nm(x, 1)} m`, dg = (x: number) => `${nm(x, 0)}°`
 
 type P = [number, number]

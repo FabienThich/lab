@@ -3,21 +3,12 @@ import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { one, prob, showLine } from '../common'
 import { Big, nm, numChoices, shift, sup } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* MHF4U: polynomial and rational functions. The pages that prove the ideas: polynomials (end behaviour, multiplicity),
    factor-theorem (remainder and factor theorems), rational-functions (asymptotes). */
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const one = (rng: Rng, ask: ReactNode, right: string, wrong: [string, ReactNode][], show?: ReactNode): PStep => ({
-  ask,
-  choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, hint]) => ({ key: w, content: w, hint }))),
-  show,
-})
 
 /* ---------- polynomials as coefficient lists, lowest power first ---------- */
 type Poly = number[]

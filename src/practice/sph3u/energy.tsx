@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
-import { checkChoices, type Kind, type Line, type PStep, type Problem } from '../types'
+import { prob, showLine, type Fact } from '../common'
+import type { Kind, PStep, Problem } from '../types'
 import { sup } from '../fmt'
 import { gv, nearby, sf as sf0, sq as sq0, textChoices } from './pfmt'
 
@@ -22,10 +23,6 @@ const sf = (x: number, n = 2): string => {
 }
 const sq = (x: number, unit: string, n = 2) => (Math.abs(x) >= 1e-3 ? sq0(x, unit, n) : `${sf(x, n)} ${unit}`)
 const C = 3.0e8
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const half = <Frac n="1" d="2" />
 const E = (s: string) => <>E<sub>{s}</sub></>
 const J = (x: number, n = 2) => sq(x, 'J', n)
@@ -258,8 +255,7 @@ function efficiency(rng: Rng): Problem {
 }
 
 /* =================== 8. Heat and temperature =================== */
-type Q = { q: string; a: string; wrong: [string, string][]; why: string }
-const HEATQ: Q[] = [
+const HEATQ: Fact[] = [
   { q: 'A pot handle gets hot. Which kind of heat transfer is this?', a: 'conduction', wrong: [['convection', 'Convection needs a moving fluid.'], ['radiation', 'The handle touches the hot pot: particles collide.'], ['insulation', 'Insulation slows heat transfer.']], why: 'particles collide and pass energy along, mainly in solids' },
   { q: 'Hot air rises above a radiator. Which kind of heat transfer is this?', a: 'convection', wrong: [['conduction', 'The warm air itself moves.'], ['radiation', 'Radiation needs no moving particles.'], ['evaporation', 'Nothing changes state.']], why: 'warm fluid expands, becomes less dense and rises' },
   { q: 'The Sun warms your face. Which kind of heat transfer is this?', a: 'radiation', wrong: [['conduction', 'Nothing touches your face from the Sun.'], ['convection', 'Space has no air to carry the energy.'], ['friction', 'No rubbing is involved.']], why: 'electromagnetic waves travel through empty space' },
@@ -411,7 +407,7 @@ function halfLife(rng: Rng): Problem {
 }
 
 /* =================== 13. E = mc², fission, fusion and energy sources =================== */
-const SOURCES: Q[] = [
+const SOURCES: Fact[] = [
   { q: 'What is nuclear fission?', a: 'a large nucleus splitting into smaller ones', wrong: [['two small nuclei joining', 'That is fusion.'], ['an electron leaving an atom', 'That is ionization.'], ['a nucleus giving off an alpha particle', 'That is alpha decay.']], why: 'U-235 absorbs a neutron and splits, releasing 2–3 more neutrons: a chain reaction' },
   { q: 'What powers the Sun?', a: 'nuclear fusion of hydrogen', wrong: [['nuclear fission of uranium', 'Fission splits heavy nuclei; the Sun fuses light ones.'], ['burning hydrogen gas', 'It isn’t combustion.'], ['radioactive decay', 'Decay is too slow.']], why: 'needs extremely high temperature and pressure' },
   { q: 'In a CANDU reactor, what does the heavy water moderator do?', a: 'slows neutrons so they are more likely to cause fission', wrong: [['speeds up the neutrons', 'Slow neutrons are absorbed more easily.'], ['stops all radiation', 'That is the shielding’s job.'], ['makes the uranium fuse', 'CANDU reactors use fission.']], why: 'Pickering, Darlington and Bruce use CANDU reactors' },

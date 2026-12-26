@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { showLine } from '../common'
 import { nm, numChoices } from '../fmt'
 import { checkChoices, type Kind, type Line, type PStep, type Problem } from '../types'
 
@@ -11,7 +12,6 @@ import { checkChoices, type Kind, type Line, type PStep, type Problem } from '..
 const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], visual?: (done: boolean) => ReactNode, extra?: () => string | null): Problem => ({
   prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
 })
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const D = Math.PI / 180
 const sin = (d: number) => Math.sin(d * D), cos = (d: number) => Math.cos(d * D), tan = (d: number) => Math.tan(d * D)
 

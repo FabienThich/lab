@@ -20,8 +20,7 @@ export const trap = (id: string, label: string, name: string, trapFor: string[],
 /** an instruction with an equation on its own line */
 export const Do = ({ say, eq, then }: { say: string; eq: string; then?: string }) => <>{say} <Eqn s={eq} />{then && <> {then}</>}</>
 
-export const rad = (d: number) => (d * Math.PI) / 180
-export const deg = (r: number) => (r * 180) / Math.PI
+export { deg, rad } from './common'
 /** rounded to d decimals, as a number */
 export const rnd = (x: number, d = 1) => Math.round(x * 10 ** d) / 10 ** d
 /** draw until `good` accepts it */

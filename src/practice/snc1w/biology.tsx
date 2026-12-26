@@ -1,18 +1,12 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
 import type { Rng } from '../../lib/rng'
+import { bank, one, prob, type Fact } from '../common'
 import { Big, nm, numChoices } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import type { Kind, PStep, Problem } from '../types'
 
 /* Grade 9 science (SNC1W), Biology: sustainable ecosystems and human activity. Practice only, test-style. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const one = (rng: Rng, ask: ReactNode, right: string, wrong: [string, ReactNode][]): PStep => ({
-  ask,
-  choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, hint]) => ({ key: w, content: w, hint }))),
-})
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1)
 /** a whole number with thousands separators, e.g. 50 000 kJ written 50,000 */
 const big = (x: number) => (Math.abs(x - Math.round(x)) < 1e-6 ? Math.round(x).toLocaleString('en-CA') : nm(x, 4))
@@ -109,8 +103,7 @@ function biomag(rng: Rng): Problem {
 }
 
 /* =================== Cycles =================== */
-type Q = { q: string; a: string; wrong: [string, string][]; why: string }
-const CYCLES: Q[] = [
+const CYCLES: Fact[] = [
   { q: 'About how much of the atmosphere is nitrogen gas?', a: 'about 78%', wrong: [['about 21%', 'That is oxygen.'], ['less than 1%', 'Nitrogen is the most common gas in the air.'], ['about 50%', 'It is more than three quarters.']], why: 'but most organisms can’t use N₂ directly' },
   { q: 'How do animals get the nitrogen they need?', a: 'by eating plants or other animals', wrong: [['by breathing it in', 'Animals breathe out the N₂ unchanged.'], ['by drinking water', 'Water has no nitrogen.'], ['through their skin', 'It comes from food.']], why: 'plants take in nitrates; animals eat plants' },
   { q: 'Energy flows through an ecosystem, but matter…', a: 'cycles', wrong: [['is used up', 'Matter is never destroyed; it cycles.'], ['flows one way too', 'Only energy flows one way, leaving as heat.'], ['turns into energy', 'In ecosystems matter is recycled by decomposers.']], why: 'Earth is nearly a closed system for matter' },
@@ -211,14 +204,9 @@ function terms(rng: Rng): Problem {
   return prob(<>What does <strong>{term}</strong> mean?</>, steps, [{ math: <>{term}</>, note: def }])
 }
 
-
 /* =================== Topics from the SNC1W guide: spheres, ecosystem health, climate, sustainability =================== */
-const bank = (list: Q[]) => (rng: Rng): Problem => {
-  const it = rng.pick(list)
-  return prob(<>{it.q}</>, [one(rng, 'Choose one:', it.a, it.wrong)], [{ math: <>{it.a}</>, note: it.why }])
-}
 
-const SPHERES: Q[] = [
+const SPHERES: Fact[] = [
   { q: 'Which sphere includes rock and soil?', a: 'the lithosphere', wrong: [['the hydrosphere', 'The hydrosphere is all the water.'], ['the atmosphere', 'The atmosphere is the air.'], ['the biosphere', 'The biosphere is living things and where they live.']], why: 'litho means stone' },
   { q: 'Which sphere includes groundwater and glaciers?', a: 'the hydrosphere', wrong: [['the lithosphere', 'The lithosphere is rock and soil.'], ['the atmosphere', 'Water vapour is in the air, but liquid water and ice belong to the hydrosphere.'], ['the biosphere', 'The biosphere is living things.']], why: 'the hydrosphere is ALL of Earth’s water: oceans, lakes, ice and groundwater' },
   { q: 'What is the biosphere?', a: 'all living things and the places where they live', wrong: [['only the plants and animals', 'It also includes the zone where life exists.'], ['the layer of air around Earth', 'That is the atmosphere.'], ['the solid rock of Earth', 'That is the lithosphere.']], why: 'it overlaps the other three spheres' },
@@ -229,7 +217,7 @@ const SPHERES: Q[] = [
   { q: 'Which Canadian biome has permafrost and no trees?', a: 'tundra', wrong: [['boreal forest', 'The boreal forest has many coniferous trees.'], ['grassland', 'Grasslands have deep soil, no permafrost.'], ['temperate rainforest', 'That is the wet west coast.']], why: 'the tundra is too cold and dry for trees' },
 ]
 
-const HEALTH: Q[] = [
+const HEALTH: Fact[] = [
   { q: 'Why is an ecosystem with high biodiversity more resilient?', a: 'if one species is lost, others can fill its role', wrong: [['it has fewer predators', 'Biodiversity means more species, including predators.'], ['it needs less sunlight', 'Biodiversity doesn’t change sunlight.'], ['its species never compete', 'Species still compete.']], why: 'many food sources and many species doing each job' },
   { q: 'Beavers build dams that create wetlands many species depend on. Beavers are a…', a: 'keystone species', wrong: [['invasive species', 'Beavers are native to Ontario.'], ['indicator species', 'An indicator species shows how healthy an ecosystem is.'], ['producer', 'Beavers eat plants: consumers.']], why: 'removing a keystone species changes the whole ecosystem' },
   { q: 'Which is an invasive species in Ontario?', a: 'zebra mussel', wrong: [['white-tailed deer', 'Deer are native.'], ['sugar maple', 'Sugar maples are native.'], ['beaver', 'Beavers are native.']], why: 'invasive species spread quickly and harm native species (zebra mussels, emerald ash borer, purple loosestrife, round goby)' },
@@ -241,7 +229,7 @@ const HEALTH: Q[] = [
   { q: 'Mayfly and stonefly larvae (benthic invertebrates) are found in a stream. What does that tell you?', a: 'the water quality is good', wrong: [['the water is polluted', 'These insects can’t survive pollution: they are indicator species.'], ['the stream has too many nutrients', 'They need clean, oxygen-rich water.'], ['nothing', 'They are bioindicators.']], why: 'bioindicators show water quality' },
 ]
 
-const CLIMATE: Q[] = [
+const CLIMATE: Fact[] = [
   { q: 'What is the difference between weather and climate?', a: 'weather is short-term; climate is the long-term average', wrong: [['they mean the same thing', 'One is today, one is decades of data.'], ['climate is short-term; weather is long-term', 'It is the other way around.'], ['weather is only about rain', 'Weather includes temperature, wind and more.']], why: 'one cold day says nothing about the climate' },
   { q: 'Why is the natural greenhouse effect important?', a: 'it keeps Earth warm enough for life', wrong: [['it causes climate change', 'The ENHANCED greenhouse effect does that.'], ['it blocks all sunlight', 'Sunlight gets in; heat is trapped on the way out.'], ['it makes the ozone hole', 'The ozone hole is a different problem.']], why: 'without it Earth would be about −18 °C' },
   { q: 'What is the enhanced greenhouse effect?', a: 'extra greenhouse gases from human activity trapping more heat', wrong: [['the natural warming that makes life possible', 'That is the natural greenhouse effect.'], ['the hole in the ozone layer', 'The ozone hole lets in UV; it is a separate issue.'], ['acid rain', 'Acid rain comes from sulfur and nitrogen oxides.']], why: 'burning fossil fuels and deforestation add CO₂' },
@@ -252,7 +240,7 @@ const CLIMATE: Q[] = [
   { q: 'Which three problems are often mixed up but are different?', a: 'acid rain, the ozone hole and climate change', wrong: [['photosynthesis, respiration and decomposition', 'Those are natural processes in the carbon cycle.'], ['weather, climate and seasons', 'Those are all about the atmosphere, but they are not environmental problems.'], ['mutualism, commensalism and parasitism', 'Those are species relationships.']], why: 'different causes: SO₂ and NOₓ, CFCs, and greenhouse gases' },
 ]
 
-const SUSTAIN: Q[] = [
+const SUSTAIN: Fact[] = [
   { q: 'In Three Sisters planting (corn, beans and squash), what do the beans do?', a: 'they add nitrogen to the soil', wrong: [['they shade out weeds', 'The squash leaves do that.'], ['they give the others something to climb', 'The corn stalks do that.'], ['they scare away pests', 'Their role is the nitrogen cycle.']], why: 'bacteria in bean roots fix nitrogen' },
   { q: 'Why does crop rotation help the soil?', a: 'different crops use and return different nutrients', wrong: [['it uses more fertilizer', 'It means LESS fertilizer.'], ['it kills all soil organisms', 'It keeps soil healthy.'], ['it lets one crop grow forever', 'That is monoculture.']], why: 'it links to the nitrogen cycle; legumes put nitrogen back' },
   { q: 'Fertilizer runs off a farm into a lake. What happens first?', a: 'algae grow quickly', wrong: [['fish multiply', 'The fish later die from low oxygen.'], ['the lake becomes acidic', 'That is acid precipitation.'], ['the water gets colder', 'Nutrients don’t change temperature.']], why: 'eutrophication: algae bloom, die, and decomposers use up the oxygen' },

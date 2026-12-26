@@ -2,22 +2,18 @@
 import type { ReactNode } from 'react'
 import { Frac, Par, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { par, prob, showLine } from '../common'
 import { Big, nm, numChoices, Terms } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type Line, type PStep, type Problem } from '../types'
 
 /* MHF4U: rates of change (proved on rates-of-change: secant → tangent), combining functions (combining-functions) and composites (composite-functions). */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 /** a polynomial given as coefficients, highest power first: [a, b, c] → ax² + bx + c */
 const poly = (cs: number[]) => (x: number) => cs.reduce((s, c) => s * x + c, 0)
 const PolyT = ({ cs, v = 'x' }: { cs: number[]; v?: string }) => {
   const n = cs.length - 1
   return <Terms t={cs.map((c, i): [number, ReactNode] => [c, n - i === 0 ? '' : n - i === 1 ? v : <>{v}<sup>{n - i}</sup></>])} />
 }
-const par = (x: number) => (x < 0 ? `(${nm(x)})` : nm(x))
 
 /* =================== Average rate of change =================== */
 function aroc(rng: Rng): Problem {

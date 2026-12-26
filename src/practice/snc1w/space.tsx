@@ -1,26 +1,14 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import type { Rng } from '../../lib/rng'
+import { bank, one, prob, type Fact } from '../common'
 import { nm, numChoices } from '../fmt'
 import { Frac } from '../../components/ui'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* Grade 9 science (SNC1W), Space: the solar system, stars, Earth–Moon–Sun motions, distances, and exploration.
    Practice only, test-style. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const one = (rng: Rng, ask: ReactNode, right: string, wrong: [string, ReactNode][]): PStep => ({
-  ask,
-  choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, hint]) => ({ key: w, content: w, hint }))),
-})
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1)
-type Q = { q: string; a: string; wrong: [string, string][]; why: string }
-const bank = (list: Q[]) => (rng: Rng): Problem => {
-  const it = rng.pick(list)
-  return prob(<>{it.q}</>, [one(rng, 'Choose one:', it.a, it.wrong)], [{ math: <>{it.a}</>, note: it.why }])
-}
 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 /** scientific notation with 3 significant figures: 9.46 × 10¹² */
@@ -64,7 +52,7 @@ const PLANETS: [string, 'terrestrial' | 'gas giant' | 'ice giant'][] = [
   ['Mercury', 'terrestrial'], ['Venus', 'terrestrial'], ['Earth', 'terrestrial'], ['Mars', 'terrestrial'],
   ['Jupiter', 'gas giant'], ['Saturn', 'gas giant'], ['Uranus', 'ice giant'], ['Neptune', 'ice giant'],
 ]
-const FACTS: Q[] = [
+const FACTS: Fact[] = [
   { q: 'Which planet is the hottest?', a: 'Venus', wrong: [['Mercury', 'Mercury is closest, but it has almost no atmosphere to trap heat.'], ['Mars', 'Mars is colder than Earth.'], ['Jupiter', 'Jupiter is far from the Sun and very cold at the cloud tops.']], why: 'its thick carbon dioxide atmosphere traps heat (a runaway greenhouse effect)' },
   { q: 'Which is the largest planet?', a: 'Jupiter', wrong: [['Saturn', 'Saturn is second largest.'], ['Neptune', 'Neptune is much smaller than Jupiter.'], ['Earth', 'Earth is the largest terrestrial planet, but tiny next to the giants.']], why: 'more than 11 Earths would fit across it' },
   { q: 'Which planet is famous for its bright system of rings?', a: 'Saturn', wrong: [['Jupiter', 'Jupiter has faint rings; Saturn’s are the bright ones.'], ['Mars', 'Mars has no rings.'], ['Venus', 'Venus has no rings.']], why: 'its rings are made of ice and rock' },
@@ -91,7 +79,7 @@ function planets(rng: Rng): Problem {
 }
 
 /* =================== Stars and the Sun =================== */
-const STARS: Q[] = [
+const STARS: Fact[] = [
   { q: 'Where are stars born?', a: 'in a nebula', wrong: [['in a black hole', 'A black hole is the end of a very massive star.'], ['in a supernova', 'A supernova is a massive star’s explosive death (though its gas can later form new stars).'], ['inside a planet', 'Planets are far too small to become stars.']], why: 'gravity pulls the gas and dust of a nebula together until fusion starts' },
   { q: 'What happens in the core of a main-sequence star like the Sun?', a: 'hydrogen fuses into helium', wrong: [['helium splits into hydrogen', 'Fusion joins small nuclei into bigger ones.'], ['it burns oxygen like a fire', 'Stars don’t burn by combustion; it’s nuclear fusion.'], ['iron fuses into gold', 'Main-sequence stars fuse hydrogen.']], why: 'nuclear fusion releases the energy that makes the star shine' },
   { q: 'What will the Sun become after its red giant stage?', a: 'a white dwarf', wrong: [['a black hole', 'Only very massive stars become black holes; the Sun is too small.'], ['a neutron star', 'Neutron stars come from massive stars after a supernova.'], ['a new nebula', 'The Sun’s outer layers drift off as a planetary nebula, but the core left behind is a white dwarf.']], why: 'a Sun-like star: nebula → main sequence → red giant → white dwarf' },
@@ -104,7 +92,7 @@ const STARS: Q[] = [
 ]
 
 /* =================== Earth, Moon and Sun =================== */
-const MOTIONS: Q[] = [
+const MOTIONS: Fact[] = [
   { q: 'What causes day and night?', a: 'Earth rotating on its axis', wrong: [['Earth revolving around the Sun', 'One trip around the Sun takes a year.'], ['the Moon blocking the Sun', 'That is a solar eclipse, and it is rare.'], ['the Sun moving around Earth', 'The Sun only seems to move because Earth spins.']], why: 'one rotation takes about 24 hours' },
   { q: 'What causes the seasons?', a: 'the tilt of Earth’s axis', wrong: [['Earth’s distance from the Sun changing', 'Earth is actually closest to the Sun in January, during Canada’s winter.'], ['the Moon’s phases', 'The phases repeat every month, not every year.'], ['the Sun getting hotter in summer', 'The Sun’s output barely changes.']], why: 'the tilt (23.5°) makes sunlight hit each hemisphere more directly for part of the year, and the days longer' },
   { q: 'How long does it take Earth to revolve once around the Sun?', a: 'about 365 days', wrong: [['24 hours', 'That is one rotation on its axis.'], ['about 29.5 days', 'That is the Moon’s cycle of phases.'], ['about 7 days', 'A week isn’t an astronomical period.']], why: 'one revolution is one year' },
@@ -149,7 +137,7 @@ function lightyear(rng: Rng): Problem {
 }
 
 /* =================== Exploration =================== */
-const EXPLORE: Q[] = [
+const EXPLORE: Fact[] = [
   { q: 'What is the Canadarm?', a: 'a Canadian-built robotic arm used on the space shuttle and space station', wrong: [['a Canadian rocket', 'Canada doesn’t launch its own crewed rockets; the Canadarm is a robot arm.'], ['a telescope', 'Canada helped build the James Webb Space Telescope, but the Canadarm is a robot arm.'], ['a satellite that maps Canada', 'That is RADARSAT.']], why: 'Canadarm2 builds and repairs the International Space Station' },
   { q: 'Which type of satellite helps a phone find its location?', a: 'a GPS (navigation) satellite', wrong: [['a weather satellite', 'Weather satellites watch clouds and storms.'], ['a space telescope', 'Telescopes look outward, at space.'], ['the International Space Station', 'The ISS is a lab where astronauts live.']], why: 'your phone times signals from several GPS satellites to find where it is' },
   { q: 'What is space junk?', a: 'old satellites and pieces of rockets left in orbit', wrong: [['meteoroids from the asteroid belt', 'Those are natural; space junk is made by people.'], ['garbage astronauts throw out of the station', 'Most of it is broken satellites and rocket parts.'], ['dust from comets', 'Comet dust is natural.']], why: 'it travels very fast and can damage working satellites' },
@@ -157,7 +145,6 @@ const EXPLORE: Q[] = [
   { q: 'Why is it hard for humans to live in space for a long time?', a: 'low gravity weakens bones and muscles', wrong: [['there is too much oxygen', 'Space has no air at all.'], ['it is too warm', 'Space can be extremely cold, or very hot in direct sunlight.'], ['the food is too heavy', 'Things are weightless in orbit.']], why: 'astronauts exercise about 2 hours a day; radiation is another danger' },
   { q: 'What does a space telescope like the James Webb Space Telescope do better than a telescope on the ground?', a: 'it sees without Earth’s atmosphere blurring or blocking the light', wrong: [['it is closer to the stars', 'It is only slightly farther from the stars; distance isn’t the advantage.'], ['it can visit other planets', 'It stays in one place and observes.'], ['it works only at night', 'In space there is no daytime sky glow to wait for.']], why: 'the atmosphere blurs starlight and absorbs infrared' },
 ]
-
 
 /* =================== Topics from the SNC1W guide =================== */
 const C_LIGHT = 3.0e5
@@ -182,7 +169,7 @@ function lighttime(rng: Rng): Problem {
   ])
 }
 
-const ORIGIN: Q[] = [
+const ORIGIN: Fact[] = [
   { q: 'About how old is the universe?', a: '13.8 billion years', wrong: [['4.6 billion years', 'That is the age of the solar system.'], ['6000 years', 'Evidence shows billions of years.'], ['100 million years', 'Far too young.']], why: 'Big Bang theory' },
   { q: 'Which is evidence for the Big Bang?', a: 'light from distant galaxies is redshifted', wrong: [['the Moon has phases', 'Phases come from the Moon’s orbit.'], ['Earth has seasons', 'Seasons come from Earth’s tilt.'], ['the Sun has sunspots', 'Sunspots are magnetic activity on the Sun.']], why: 'galaxies moving away: the universe is expanding' },
   { q: 'What is the cosmic microwave background (CMB)?', a: 'faint radiation left over from the early universe', wrong: [['light from the Sun', 'It comes from every direction in the sky.'], ['radio signals from Earth', 'It was discovered as cosmic, not human-made.'], ['a type of star', 'It is radiation.']], why: 'found by Penzias and Wilson; evidence for the Big Bang' },
@@ -192,7 +179,7 @@ const ORIGIN: Q[] = [
   { q: 'A galaxy’s light is blueshifted. What does that tell you?', a: 'it is moving toward us', wrong: [['it is moving away', 'That is redshift.'], ['it is very hot', 'Blueshift is about motion, not temperature.'], ['it has blue stars', 'Shift is a change in all its light.']], why: 'Andromeda is blueshifted' },
 ]
 
-const SKY: Q[] = [
+const SKY: Fact[] = [
   { q: 'Are the stars in a constellation close to each other?', a: 'no: they only look close from Earth', wrong: [['yes: they all orbit each other', 'They can be hundreds of light-years apart.'], ['yes: they are the same distance from Earth', 'They are at very different distances.'], ['only in summer', 'Distances don’t change with seasons.']], why: 'a constellation is a pattern as seen from Earth' },
   { q: 'Which star stays almost still in the northern sky?', a: 'Polaris (the North Star)', wrong: [['Sirius', 'Sirius is the brightest star, but it rises and sets.'], ['the Sun', 'The Sun moves across the sky.'], ['Betelgeuse', 'Betelgeuse moves across the sky with Orion.']], why: 'it is above Earth’s north pole; find it from the Big Dipper' },
   { q: 'Which is the brightest star in the night sky?', a: 'Sirius', wrong: [['Polaris', 'Polaris is useful for direction but not the brightest.'], ['Proxima Centauri', 'It is the closest star after the Sun, but very dim.'], ['Vega', 'Vega is bright but not the brightest.']], why: 'a common mix-up with Polaris' },
@@ -201,7 +188,7 @@ const SKY: Q[] = [
   { q: 'Why do circumpolar constellations never set?', a: 'they are close to Polaris and circle it all night', wrong: [['they are closer to Earth', 'They are about the same distances as other stars.'], ['they are brighter', 'Brightness doesn’t keep a star up.'], ['they move with Earth’s orbit', 'It is about where they sit in the sky.']], why: 'Earth’s rotation makes them circle the pole' },
 ]
 
-const CANADA: Q[] = [
+const CANADA: Fact[] = [
   { q: 'What was Alouette 1 (1962)?', a: 'Canada’s first satellite', wrong: [['the first Canadian astronaut', 'The first Canadian in space was Marc Garneau (1984).'], ['a robotic arm', 'That is the Canadarm.'], ['a space telescope', 'Alouette studied the upper atmosphere.']], why: 'Canada became the third country with a satellite in orbit' },
   { q: 'How do RADARSAT satellites help on Earth?', a: 'they monitor sea ice, floods and crops', wrong: [['they carry astronauts', 'They are uncrewed Earth-observation satellites.'], ['they make GPS work', 'GPS satellites do that.'], ['they explore Mars', 'They orbit Earth.']], why: 'radar sees through clouds and darkness' },
   { q: 'Why do astronauts on the ISS float?', a: 'they and the station are falling around Earth together', wrong: [['there is no gravity in space', 'Gravity at the ISS is about 90% of what it is on the ground.'], ['the station spins', 'Spinning isn’t why.'], ['there is no air', 'Air doesn’t hold you down.']], why: 'free fall (orbit)' },

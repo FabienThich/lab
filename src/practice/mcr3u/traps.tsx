@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { deg, rad } from '../common'
 import { Big, close, M, nm, numChoices } from '../fmt'
 import { DEG, QUADRATIC, quadratic, setChoice, SetR, solve, square, union } from '../trigEquations'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
@@ -14,8 +15,6 @@ import { dg, pairTxt, quadsFor, T } from './trigextra'
  */
 
 type F3 = 'sin' | 'cos' | 'tan'
-const rad = (d: number) => (d * Math.PI) / 180
-const deg = (r: number) => (r * 180) / Math.PI
 const r1 = (x: number) => Math.round(x * 10) / 10
 const DOMAIN = <M>0° ≤ θ ≤ 360°</M>
 

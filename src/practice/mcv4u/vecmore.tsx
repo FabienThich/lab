@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components -- question data file */
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { deg, rad } from '../common'
 import { nm } from '../fmt'
 import { ask, askNum, Eqn, near, nz, par, prob, q, terms, test } from '../kit'
 import type { Kind, Problem } from '../types'
@@ -15,7 +16,6 @@ const point = (v: V) => `(${v.map((x) => nm(x)).join(', ')})`
 const add = (a: V, b: V) => a.map((x, i) => x + b[i]), scale = (k: number, a: V) => a.map((x) => k * x), sub = (a: V, b: V) => a.map((x, i) => x - b[i])
 const dot = (a: V, b: V) => a.reduce((s, x, i) => s + x * b[i], 0), mag = (a: V) => Math.sqrt(dot(a, a))
 const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const rad = (d: number) => (d * Math.PI) / 180, deg = (r: number) => (r * 180) / Math.PI
 const vec = (rng: Rng, n: number, lo = -4, hi = 4): V => { const v = Array.from({ length: n }, () => rng.int(lo, hi)); return v.some((x) => x) ? v : vec(rng, n, lo, hi) }
 /** smallest whole-number vector in the same direction */
 const reduce = (v: V): V => { const g = v.reduce((a, b) => gcd(a, b), 0) || 1; return v.map((x) => x / g + 0) }

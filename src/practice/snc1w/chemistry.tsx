@@ -3,21 +3,12 @@ import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { bank, one, prob, showLine, type Fact } from '../common'
 import { Big, nm, numChoices, subs, sup } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /* Grade 9 science (SNC1W), Chemistry: matter, atoms, the periodic table, ions and compounds. Practice only (no proof
    pages), test-style like the math sets. Every wrong choice still carries a hint for that mistake. */
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
-  prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-/** A one-step multiple-choice question from a correct answer and wrong answers with hints. */
-const one = (rng: Rng, ask: ReactNode, right: string, wrong: [string, ReactNode][]): PStep => ({
-  ask,
-  choices: choose(rng, { key: right, content: right }, wrong.map(([w, hint]) => ({ key: w, content: w, hint }))),
-})
 
 /* ---------------- the first 20 elements ---------------- */
 type El = { z: number; sym: string; name: string; a: number; group: number; kind: 'metal' | 'non-metal' | 'metalloid' }
@@ -537,15 +528,9 @@ function states(rng: Rng): Problem {
   )
 }
 
-
 /* =================== Topics from the SNC1W guide: atomic theory, Lewis diagrams, molecules, uses =================== */
-type Q = { q: string; a: string; wrong: [string, string][]; why: string }
-const bank = (list: Q[]) => (rng: Rng): Problem => {
-  const it = rng.pick(list)
-  return prob(<>{it.q}</>, [one(rng, 'Choose one:', it.a, it.wrong)], [{ math: <>{it.a}</>, note: it.why }])
-}
 
-const HISTORY: Q[] = [
+const HISTORY: Fact[] = [
   { q: 'Who discovered the electron, using a cathode ray tube?', a: 'Thomson', wrong: [['Rutherford', 'Rutherford found the nucleus with gold foil.'], ['Dalton', 'Dalton’s atoms were solid, indivisible spheres.'], ['Chadwick', 'Chadwick discovered the neutron.']], why: 'J. J. Thomson, 1897: the plum pudding (raisin bun) model' },
   { q: 'In the gold foil experiment, most alpha particles passed straight through. What did Rutherford conclude?', a: 'the atom is mostly empty space', wrong: [['the atom is a solid ball', 'Then the particles would have bounced off.'], ['electrons are in fixed shells', 'That was Bohr’s idea.'], ['gold has no protons', 'Every atom has protons.']], why: 'each result goes with one conclusion' },
   { q: 'In the gold foil experiment, a few alpha particles bounced back. What did Rutherford conclude?', a: 'there is a small, dense, positive nucleus', wrong: [['the atom is mostly empty space', 'That came from the particles that went straight through.'], ['electrons orbit in shells', 'That was Bohr.'], ['the foil was too thick', 'The bounces showed something tiny and dense.']], why: 'only a direct hit on the tiny positive nucleus bounces back' },
@@ -584,7 +569,7 @@ function lewis(rng: Rng): Problem {
   ])
 }
 
-const MOLECULES: Q[] = [
+const MOLECULES: Fact[] = [
   { q: 'Which of these is a diatomic element?', a: 'O₂', wrong: [['H₂O', 'Water is a compound: two elements.'], ['He', 'Helium atoms stay single.'], ['CO₂', 'Carbon dioxide is a compound.']], why: 'H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂ (HOFBrINCl)' },
   { q: 'How many atoms are in 2H₂O?', a: '6', wrong: [['3', 'The 2 in front means two molecules: 2 × 3.'], ['4', 'Each H₂O has 3 atoms, and there are 2 molecules.'], ['5', 'Multiply the whole molecule by the coefficient.']], why: 'coefficient 2 × (2 H + 1 O) = 6' },
   { q: 'In 3CO₂, what does the 3 mean?', a: 'there are three molecules', wrong: [['there are three oxygen atoms', 'The subscript ₂ counts oxygen in each molecule.'], ['there are three carbon atoms in each molecule', 'Each molecule has one carbon.'], ['the molecule has three elements', 'CO₂ has two elements.']], why: 'a coefficient in front counts molecules; a subscript counts atoms in one molecule' },
@@ -595,7 +580,7 @@ const MOLECULES: Q[] = [
   { q: 'CO and Co are different. What is Co?', a: 'cobalt, an element', wrong: [['carbon monoxide', 'That is CO: two capital letters, two elements.'], ['carbon and oxygen mixed', 'One capital letter means one element.'], ['copper', 'Copper is Cu.']], why: 'a new capital letter starts a new element' },
 ]
 
-const USES: Q[] = [
+const USES: Fact[] = [
   { q: 'Copper is used for electrical wiring because it is…', a: 'ductile and a good conductor', wrong: [['very light and corrosion resistant', 'That describes aluminum.'], ['unreactive and shiny', 'That describes gold.'], ['a semiconductor', 'That describes silicon.']], why: 'it can be drawn into wires, and current flows easily' },
   { q: 'Aluminum is used for cans and aircraft because it is…', a: 'light and resists corrosion', wrong: [['very dense', 'Aluminum is one of the lightest metals.'], ['a gas at room temperature', 'It is a solid metal.'], ['radioactive', 'Aluminum isn’t radioactive.']], why: 'low density and a protective oxide layer' },
   { q: 'Helium fills party balloons because it is…', a: 'less dense than air and unreactive', wrong: [['flammable', 'Hydrogen is flammable; helium is safe.'], ['a good conductor', 'That isn’t why balloons float.'], ['heavier than air', 'Then the balloon would sink.']], why: 'a noble gas, very low density' },

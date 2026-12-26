@@ -4,13 +4,9 @@ import { ZoomPlane } from '../../components/ZoomPlane'
 import { Frac, Par } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { prob, showLine } from '../common'
 import { Big, close, money, nm, numChoices, plus, shift, sup } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
-  prompt, steps, solution, visual, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
+import { choose, type Kind, type PStep, type Problem } from '../types'
 
 /** A number as a stacked fraction when it isn't whole (best fraction with a small denominator). */
 function ratR(x: number): ReactNode {
@@ -308,7 +304,6 @@ function expGraph(rng: Rng): Problem {
     visual,
   )
 }
-
 
 /* =================== 4. Equations with a common base =================== */
 /** a·x + c as text for an exponent, like "2x − 3" (or just the number when a = 0) */

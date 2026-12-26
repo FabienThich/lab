@@ -3,7 +3,7 @@ import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { nm, numChoices } from '../fmt'
 import type { Kind, PStep, Problem } from '../types'
-import { bankQ, prob, type Q } from './dmfmt'
+import { bank, prob, type Fact } from '../common'
 import { textChoices } from '../sph3u/pfmt'
 
 /* MDM4U strands C and D: organizing data and statistical analysis. */
@@ -78,7 +78,7 @@ function zdm(rng: Rng): Problem {
 }
 
 /* =================== Correlation =================== */
-const CORR: Q[] = [
+const CORR: Fact[] = [
   { q: 'Which value of r shows the strongest linear relationship?', a: 'r = −0.94', wrong: [['r = 0.81', 'Strength is how close |r| is to 1.'], ['r = 0.12', 'That is very weak.'], ['r = −0.50', 'That is moderate.']], why: 'the sign only gives the direction; |r| gives the strength' },
   { q: 'r = −0.85 describes…', a: 'a strong negative linear correlation', wrong: [['a weak negative linear correlation', '|r| = 0.85 is close to 1.'], ['a strong positive linear correlation', 'The sign is negative.'], ['no correlation', 'r far from 0 means a relationship.']], why: 'as one variable rises, the other falls' },
   { q: 'Ice-cream sales and drownings both rise in summer. The relationship is…', a: 'common cause', wrong: [['cause and effect', 'Ice cream doesn’t cause drowning.'], ['reverse cause and effect', 'Drowning doesn’t cause ice-cream sales either.'], ['accidental', 'A real third variable (hot weather) links them.']], why: 'a hidden variable drives both' },
@@ -89,7 +89,7 @@ const CORR: Q[] = [
   { q: 'An outlier far from the line of best fit usually…', a: 'weakens the correlation', wrong: [['strengthens the correlation', 'It moves the points away from a line.'], ['has no effect on r', 'Every point affects r.'], ['changes the sign of r every time', 'Only a very extreme point could.']], why: 'it adds scatter around the line' },
 ]
 function corrdm(rng: Rng): Problem {
-  return bankQ(rng, CORR)
+  return bank(CORR)(rng)
 }
 
 /* =================== Line of best fit =================== */
@@ -124,7 +124,7 @@ function regdm(rng: Rng): Problem {
 }
 
 /* =================== Sampling, bias and variables =================== */
-const SAMPLE: Q[] = [
+const SAMPLE: Fact[] = [
   { q: 'A principal lists every student alphabetically and surveys every 10th one, starting at a random student. This is a…', a: 'systematic sample', wrong: [['simple random sample', 'The picks follow a fixed interval.'], ['stratified sample', 'The school isn’t split into groups first.'], ['cluster sample', 'No whole groups are chosen.']], why: 'every kth member after a random start' },
   { q: 'A school surveys a random 10% of each grade. This is a…', a: 'stratified sample', wrong: [['cluster sample', 'Members are chosen from every group, not whole groups.'], ['systematic sample', 'No fixed interval.'], ['convenience sample', 'The picks are random.']], why: 'the population is split into groups and each is sampled in proportion' },
   { q: 'Three homerooms are picked at random and every student in them is surveyed. This is a…', a: 'cluster sample', wrong: [['stratified sample', 'Whole groups are surveyed, not a share of each.'], ['simple random sample', 'Students aren’t picked one by one.'], ['multi-stage sample', 'There is only one stage of picking.']], why: 'random whole groups' },
@@ -138,7 +138,7 @@ const SAMPLE: Q[] = [
   { q: 'The time to run 100 m is what kind of variable?', a: 'quantitative, continuous', wrong: [['quantitative, discrete', 'Time can take any value in a range.'], ['categorical, ordinal', 'It is measured.'], ['categorical, nominal', 'It is a number.']], why: 'measured, any value in an interval' },
 ]
 function sampledm(rng: Rng): Problem {
-  return bankQ(rng, SAMPLE)
+  return bank(SAMPLE)(rng)
 }
 
 export const statisticsKinds: Kind[] = [

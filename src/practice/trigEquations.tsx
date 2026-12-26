@@ -5,6 +5,7 @@ import { gcd } from '../lib/math'
 import type { Rng } from '../lib/rng'
 import { piR } from './expr'
 import { CastSketch, type ValueLine } from './CastSketch'
+import { M } from './fmt'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from './types'
 
 type F3 = 'sin' | 'cos' | 'tan'
@@ -144,7 +145,6 @@ function Side({ terms }: { terms: Term[] }) {
   )
 }
 const fb = (fn: F3, u: U, p = 1) => <>{fn}{p === 2 ? '²' : ''} {u.x}</>
-const M = ({ children }: { children: ReactNode }) => <span className="math text-xl">{children}</span>
 
 function eqProblem(u: U, eq: ReactNode, steps: PStep[], solution: Line[], lines: ValueLine[], sols: number[], extraCheck?: () => string | null): Problem {
   return {

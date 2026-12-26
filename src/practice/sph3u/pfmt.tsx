@@ -54,7 +54,6 @@ export function textChoices(rng: Rng, right: string, wrong: [string, ReactNode][
 /** a nearby wrong value: the right one off by 10–40 % */
 export const nearby = (rng: Rng, x: number) => x * (1 + (rng.int(1, 4) * (rng.chance(0.5) ? 1 : -1)) / 10)
 
-export const Sub = ({ children }: { children: ReactNode }) => <sub className="text-[0.7em]">{children}</sub>
 
 /* Unit conversion by multiplying by 1: each factor is a fraction whose top and bottom are equal (1 km over 1000 m), and
    units that appear on top and on the bottom cancel (struck through). */

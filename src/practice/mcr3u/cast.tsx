@@ -4,24 +4,19 @@ import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
 import { CastSketch, type ValueLine } from '../CastSketch'
+import { deg, prob, rad, showLine } from '../common'
 import { Big, close, nm, numChoices } from '../fmt'
-import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
+import { choose, type Choice, type Kind, type PStep, type Problem } from '../types'
 import { Ex, Fx, PAIRS, QN, pairTxt, quadOf, quadsFor, surd } from './trigextra'
 
 /* The CAST worksheet, one multi-part type per part: angles in standard position, exact values of any angle (six ratios,
    axes, over 360°), one ratio and a sign, solving over different intervals, signs without a calculator, exact
    expressions, and equations that need isolating first. Every question draws new numbers. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
 /** the CAST sketch beside an equation, hidden until the student has drawn their own */
 const withCast = (c: { lines: ValueLine[]; sols: number[] }, p: Problem): Problem => ({
   ...p, visual: (done) => <CastSketch {...c} done={done} />, hint: 'CAST diagram',
 })
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
-const rad = (d: number) => (d * Math.PI) / 180
-const deg = (r: number) => (r * 180) / Math.PI
 const isInt = (x: number) => Math.abs(x - Math.round(x)) < 1e-6
 /** an angle: exact when it is a whole number of degrees, otherwise to one decimal */
 const ang = (x: number) => `${isInt(x) ? nm(Math.round(x), 0) : nm(x, 1)}°`

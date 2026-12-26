@@ -1,23 +1,12 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
-import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { bank, one, prob, type Fact } from '../common'
 import { nm } from '../fmt'
-import { checkChoices, choose, type Kind, type Line, type PStep, type Problem } from '../types'
+import type { Kind, Problem } from '../types'
 
 /* Grade 9 science (SNC1W), Strand A: STEM investigation skills, woven through every unit (measurement, scientific
    notation, the experimentation process, lab safety and WHMIS). */
-
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[]): Problem => ({ prompt, steps, solution, check: () => checkChoices(steps) })
-const one = (rng: Rng, ask: ReactNode, right: string, wrong: [string, ReactNode][]): PStep => ({
-  ask,
-  choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, hint]) => ({ key: w, content: w, hint }))),
-})
-type Q = { q: string; a: string; wrong: [string, string][]; why: string }
-const bank = (list: Q[]) => (rng: Rng): Problem => {
-  const it = rng.pick(list)
-  return prob(<>{it.q}</>, [one(rng, 'Choose one:', it.a, it.wrong)], [{ math: <>{it.a}</>, note: it.why }])
-}
 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 const pow = (e: number) => `10${e < 0 ? '⁻' : ''}${String(Math.abs(e)).split('').map((d) => SUP[Number(d)]).join('')}`
@@ -64,7 +53,7 @@ function metric(rng: Rng): Problem {
   ])
 }
 
-const INQUIRY: Q[] = [
+const INQUIRY: Fact[] = [
   { q: 'Students test how the amount of fertilizer affects plant height. What is the independent variable?', a: 'the amount of fertilizer', wrong: [['the plant height', 'That is what you measure: the dependent variable.'], ['the type of plant', 'That should stay the same: a controlled variable.'], ['the amount of sunlight', 'That should be controlled.']], why: 'the one thing you change on purpose; it goes on the x-axis' },
   { q: 'Students test how the amount of fertilizer affects plant height. What is the dependent variable?', a: 'the plant height', wrong: [['the amount of fertilizer', 'That is what you change: the independent variable.'], ['the size of the pots', 'That should be controlled.'], ['the room temperature', 'That should be controlled.']], why: 'what you measure; it goes on the y-axis' },
   { q: 'Why do scientists keep controlled variables the same?', a: 'so only the independent variable can cause the change', wrong: [['to make the experiment faster', 'It is about a fair test.'], ['so the results are bigger', 'It is about fairness, not size.'], ['because the teacher said so', 'It makes the test fair.']], why: 'a fair test' },
@@ -76,7 +65,7 @@ const INQUIRY: Q[] = [
   { q: 'In the engineering design process, what is a constraint?', a: 'a limit, such as cost, time or materials', wrong: [['what the design must do', 'That is a criterion.'], ['the final product', 'That is the solution.'], ['a failed prototype', 'A failed prototype is data for the next design.']], why: 'criteria: what it must do; constraints: the limits' },
 ]
 
-const SAFETY: Q[] = [
+const SAFETY: Fact[] = [
   { q: 'How do you read the volume in a graduated cylinder?', a: 'at eye level, at the bottom of the meniscus', wrong: [['from above, at the top of the meniscus', 'Reading from an angle gives the wrong value.'], ['at the top edge of the cylinder', 'Read where the liquid curves.'], ['from below, at the top of the liquid', 'Use the bottom of the curve, at eye level.']], why: 'avoid parallax error' },
   { q: 'How should you smell a chemical in the lab?', a: 'waft the vapour toward your nose', wrong: [['sniff it directly', 'Never put your nose over a container.'], ['taste it first', 'Never taste anything in the lab.'], ['never: smell is useless', 'Wafting is the safe way.']], why: 'small amounts only' },
   { q: 'When diluting an acid, what is the safe order?', a: 'add acid to water', wrong: [['add water to acid', 'That can boil and splash acid.'], ['either order is fine', 'The order matters for safety.'], ['mix them in a closed bottle', 'Never seal a reaction.']], why: '“Do as you oughta, add acid to water”' },

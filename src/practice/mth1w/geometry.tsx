@@ -2,15 +2,12 @@
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
+import { prob, showLine } from '../common'
 import { nm, numChoices } from '../fmt'
-import { checkChoices, type Kind, type Line, type PStep, type Problem } from '../types'
+import type { Kind, PStep, Problem } from '../types'
 
 /* Grade 9 (MTH1W): geometry and measurement. Proved on pythagoras, angle-sum, circle-area and area-volume. */
 
-const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
-  prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
-})
-const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const PI = Math.PI
 
 /* =================== Pythagorean theorem =================== */
