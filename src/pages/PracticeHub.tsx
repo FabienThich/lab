@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { SheetCodeBox } from '../components/SheetCodeBox'
 import { PRACTICE_SETS } from '../practice/sets'
 
 /** The Practice tab: every unlimited practice set, grouped by grade. */
@@ -13,6 +14,7 @@ export function PracticeHub() {
           New numbers every time, set up like a test: answer what each question asks, then check the worked solution to see
           every step. Practice one unit at a time, or mix everything for exam review.
         </p>
+        <div className="mt-4 max-w-2xl"><SheetCodeBox /></div>
       </header>
       {grades.map((g) => (
         <section key={g} className="mb-10">

@@ -62,7 +62,7 @@ function arithSeries(rng: Rng): Problem {
     [
       { math: <>d = {nm(d)}, a = {nm(a)}</>, note: 'the same difference each time: arithmetic' },
       { math: <>{nm(l)} = {nm(a)} + (n − 1)({nm(d)}) → n = {n}</>, note: 'use tₙ to count the terms' },
-      { math: <>S{sub(n)} = <Frac n={n} d="2" />({nm(a)} + {nm(l)}) = {nm(S)}</>, note: 'Sₙ = n over 2 × (first + last)' },
+      { math: <>S{sub(n)} = <Frac n={n} d="2" />({nm(a)} + {l < 0 ? `(${nm(l)})` : nm(l)}) = {nm(S)}</>, note: 'Sₙ = n over 2 × (first + last)' },
     ],
     () => (close(S, (n / 2) * (2 * a + (n - 1) * d)) ? null : 'sum wrong'),
   )

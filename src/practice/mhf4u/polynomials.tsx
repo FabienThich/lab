@@ -230,7 +230,7 @@ function ratasym(rng: Rng): Problem {
       ]),
     },
   ]
-  const num = <>{a === 1 ? '' : a === -1 ? '−' : a}x {b < 0 ? '−' : '+'} {Math.abs(b)}</>
+  const num = <>{a === 1 ? '' : a === -1 ? '−' : nm(a)}x{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>
   const den = <>{c === 1 ? '' : c === -1 ? '−' : c}x {d < 0 ? '−' : '+'} {Math.abs(d)}</>
   return prob(<>Find the asymptotes of<Big>f(x) = <Frac n={num} d={den} /></Big></>, steps, [
     { math: <>{den} = 0 → x = {va.node}</>, note: 'the denominator is 0 there (and the numerator isn’t), so f blows up' },

@@ -4,7 +4,7 @@ import { Frac, Sqrt } from '../components/ui'
 import { gcd } from '../lib/math'
 import type { Rng } from '../lib/rng'
 import { piR } from './expr'
-import { SolutionCircle, type ValueLine } from './SolutionCircle'
+import { CastSketch, type ValueLine } from './CastSketch'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from './types'
 
 type F3 = 'sin' | 'cos' | 'tan'
@@ -30,10 +30,10 @@ const TAN: V[] = [v(0), v(1), v(-1), v(1, 3), v(-1, 3), v(1, 3, 3), v(-1, 3, 3)]
 
 /** Everything about the units: degrees for Grade 11, radians for Grade 12. */
 type U = { rad: boolean; x: string; max: number }
-const DEG: U = { rad: false, x: 'θ', max: 360 }
-const RAD: U = { rad: true, x: 'x', max: 360 }
+export const DEG: U = { rad: false, x: 'θ', max: 360 }
+export const RAD: U = { rad: true, x: 'x', max: 360 }
 const ang = (deg: number, u: U): ReactNode => {
-  if (!u.rad) return `${deg}°`
+  if (!u.rad) return `${deg < 0 ? '−' : ''}${Math.abs(deg)}°`
   if (deg === 0) return '0'
   const g = gcd(deg, 180)
   return piR(deg / g, 180 / g)
@@ -41,7 +41,7 @@ const ang = (deg: number, u: U): ReactNode => {
 const domain = (u: U) => (u.rad ? <>0 ≤ x ≤ 2π</> : <>0° ≤ θ ≤ 360°</>)
 
 /** All solutions in the domain (every special angle is a multiple of 15°). */
-function solve(fn: F3, value: number): number[] {
+export function solve(fn: F3, value: number): number[] {
   const out: number[] = []
   for (let d = 0; d <= 360; d += 15) {
     const t = (d * Math.PI) / 180
@@ -50,9 +50,9 @@ function solve(fn: F3, value: number): number[] {
   }
   return out
 }
-const union = (...sets: number[][]) => [...new Set(sets.flat())].sort((a, b) => a - b)
+export const union = (...sets: number[][]) => [...new Set(sets.flat())].sort((a, b) => a - b)
 const setKey = (s: number[]) => `S:${s.join(',')}`
-function SetR({ s, u }: { s: number[]; u: U }) {
+export function SetR({ s, u }: { s: number[]; u: U }) {
   if (s.length === 0) return <>no solution</>
   return (
     <>
@@ -60,7 +60,7 @@ function SetR({ s, u }: { s: number[]; u: U }) {
     </>
   )
 }
-const setChoice = (s: number[], u: U, hint?: ReactNode): Choice => ({ key: setKey(s), content: <SetR s={s} u={u} />, hint })
+export const setChoice = (s: number[], u: U, hint?: ReactNode): Choice => ({ key: setKey(s), content: <SetR s={s} u={u} />, hint })
 
 /** The angle a calculator gives (inverse sin / cos / tan), which may be negative. */
 const calc = (fn: F3, value: number) => {
@@ -157,11 +157,18 @@ function eqProblem(u: U, eq: ReactNode, steps: PStep[], solution: Line[], lines:
     ),
     steps,
     solution,
-    visual: (done) => <SolutionCircle lines={lines} sols={sols} rad={u.rad} play={done} />,
-    hint: 'unit circle',
+    visual: (done) => <CastSketch lines={lines} sols={sols} rad={u.rad} x={u.x} done={done} />,
+    hint: 'CAST diagram',
     check: () => checkChoices(steps) ?? extraCheck?.() ?? null,
   }
 }
+
+/* ---------- the methods each type covers: a worksheet makes sure every one appears ---------- */
+const BASIC = ['Special triangle, positive value', 'Special triangle, negative value (CAST)', 'Tangent equations', 'Values on the axes (0, 1 or −1)']
+const LINEAR = ['Move the constant, then divide', 'Isolate when there is a square root']
+export const QUADRATIC = ['Common factor', 'Trinomial, both brackets work', 'Trinomial, one bracket has no solution', 'Difference of squares']
+const SQUARE = ['Square root both sides, sin or cos', 'Square root both sides, tan']
+const PYTH = ['Replace cos² with 1 − sin²', 'Replace sin² with 1 − cos²']
 
 /* ---------- 1. fn(x) = value ---------- */
 function basic(rng: Rng, u: U): Problem {
@@ -170,7 +177,8 @@ function basic(rng: Rng, u: U): Problem {
   const sols = solve(fn, val(x))
   const w = wrongSets(fn, x, u, rng)
   const steps = [{ ask: 'All the solutions:', choices: choose(rng, setChoice(sols, u), w.list, w.fill) }]
-  return eqProblem(u, <>{fb(fn, u)} = <VR x={x} /></>, steps, solveLines(fn, x, u), [{ fn, v: val(x) }], sols, () => (sols.length ? null : 'no solutions'))
+  const method = sols.every((d) => d % 90 === 0) ? BASIC[3] : fn === 'tan' ? BASIC[2] : x.n < 0 ? BASIC[1] : BASIC[0]
+  return { ...eqProblem(u, <>{fb(fn, u)} = <VR x={x} /></>, steps, solveLines(fn, x, u), [{ fn, v: val(x) }], sols, () => (sols.length ? null : 'no solutions')), method }
 }
 
 /* ---------- 2. linear: A fn(x) + B = C ---------- */
@@ -182,11 +190,17 @@ function linear(rng: Rng, u: U): Problem {
   const K = m * x.n // A·value = K·√r
   let eq: ReactNode
   let isolate: ReactNode
+  let moved = false // is there a constant to move first?
+  let method: string | undefined
   if (x.r === 1) {
     const B = rng.pick([0, rng.int(-6, 6)])
+    moved = B !== 0
+    if (moved && A > 1) method = LINEAR[0]
     eq = <><Side terms={[{ k: A, body: fb(fn, u) }, { k: B }]} /> = {K + B < 0 ? `−${-(K + B)}` : K + B}</>
     isolate = <><Side terms={[{ k: A, body: fb(fn, u) }]} /> = {K < 0 ? `−${-K}` : K}</>
   } else if (rng.chance(0.5)) {
+    moved = true
+    method = LINEAR[1]
     eq = <><Side terms={[{ k: A, body: fb(fn, u) }, { k: -K, rad: x.r }]} /> = 0</>
     isolate = <><Side terms={[{ k: A, body: fb(fn, u) }]} /> = <Side terms={[{ k: K, rad: x.r }]} /></>
   } else {
@@ -207,13 +221,15 @@ function linear(rng: Rng, u: U): Problem {
     { ask: <>Step 1: isolate {fn} {u.x}.</>, choices: choose(rng, { key: `v:${value.toFixed(6)}`, content: <>{fb(fn, u)} = <VR x={x} /></> }, wrongV), show: <div className="math text-lg text-muted">{fb(fn, u)} = <VR x={x} /></div> },
     { ask: 'Step 2: all the solutions:', choices: choose(rng, setChoice(sols, u), w.list, w.fill) },
   ]
+  const found = solveLines(fn, x, u)
   const solution: Line[] = [
-    { math: eq, note: 'start' },
-    ...(isolate !== eq ? [{ math: isolate, note: 'move the constant to the other side' }] : []),
-    { math: <>{fb(fn, u)} = <VR x={x} /></>, note: A === 1 ? 'already isolated' : `divide both sides by ${A}` },
-    ...solveLines(fn, x, u).slice(1),
+    { math: eq, note: A === 1 && !moved ? 'already isolated' : 'start' },
+    ...(moved ? [{ math: isolate, note: 'move the constant to the other side' }] : []),
+    ...(A === 1 ? [] : [{ math: <>{fb(fn, u)} = <VR x={x} /></>, note: `divide both sides by ${A}` }]),
+    // a value on the axes has a single line, which is also the answer
+    ...(found.length > 1 ? found.slice(1) : found),
   ]
-  return eqProblem(u, eq, steps, solution, [{ fn, v: value }], sols, () => (sols.length ? null : 'no solutions'))
+  return { ...eqProblem(u, eq, steps, solution, [{ fn, v: value }], sols, () => (sols.length ? null : 'no solutions')), method }
 }
 
 /* ---------- 3. quadratics ---------- */
@@ -283,7 +299,7 @@ function solveStep(rng: Rng, fn: F3, a: Root, b: Root, u: U): { step: PStep; sol
   }
 }
 
-function quadratic(rng: Rng, u: U): Problem {
+export function quadratic(rng: Rng, u: U): Problem {
   const fn = rng.pick<F3>(['sin', 'cos', 'sin', 'cos', 'tan'])
   const [a, b] = pickRoots(rng, fn, true)
   const p = expand(a, b)
@@ -297,17 +313,19 @@ function quadratic(rng: Rng, u: U): Problem {
     ...s.lines,
     { math: <SetR s={s.sols} u={u} />, note: 'all the solutions together' },
   ]
-  return eqProblem(u, eq, steps, solution, [{ fn, v: rootV(a) }, { fn, v: rootV(b) }], s.sols, () => {
+  const method = a.n === 0 || b.n === 0 ? QUADRATIC[0] : p[1] === 0 ? QUADRATIC[3] : Math.max(Math.abs(rootV(a)), Math.abs(rootV(b))) > 1 ? QUADRATIC[2] : QUADRATIC[1]
+  const made = eqProblem(u, eq, steps, solution, [{ fn, v: rootV(a) }, { fn, v: rootV(b) }], s.sols, () => {
     for (const d of s.sols) {
       const y = FN[fn]((d * Math.PI) / 180)
       if (Math.abs(p[0] * y * y + p[1] * y + p[2]) > 1e-9) return `x = ${d} doesn't satisfy the equation`
     }
     return null
   })
+  return { ...made, method }
 }
 
 /* ---------- 4. squares: D·fn²(x) = N ---------- */
-function square(rng: Rng, u: U): Problem {
+export function square(rng: Rng, u: U): Problem {
   const fn = rng.pick<F3>(['sin', 'cos', 'tan'])
   const x = rng.pick(fn === 'tan' ? [v(1), v(1, 3), v(1, 3, 3)] : [v(1, 1, 2), v(1, 2, 2), v(1, 3, 2)])
   const c = val(x) ** 2
@@ -335,7 +353,7 @@ function square(rng: Rng, u: U): Problem {
     { math: <>{fb(fn, u)} = ± <VR x={x} /></>, note: 'square root both sides: two signs!' },
     { math: <SetR s={sols} u={u} />, note: 'the + value and the − value together: one angle in every quadrant' },
   ]
-  return eqProblem(u, eq, steps, solution, [{ fn, v: val(x) }, { fn, v: -val(x) }], sols)
+  return { ...eqProblem(u, eq, steps, solution, [{ fn, v: val(x) }, { fn, v: -val(x) }], sols), method: SQUARE[fn === 'tan' ? 1 : 0] }
 }
 
 /* ---------- 5. Pythagorean substitution: A cos² x + … in terms of sin x ---------- */
@@ -373,13 +391,14 @@ function pythSub(rng: Rng, u: U): Problem {
     ...s.lines,
     { math: <SetR s={s.sols} u={u} />, note: 'all the solutions' },
   ]
-  return eqProblem(u, eq, steps, solution, [{ fn, v: rootV(a) }, { fn, v: rootV(b) }], s.sols, () => {
+  const made = eqProblem(u, eq, steps, solution, [{ fn, v: rootV(a) }, { fn, v: rootV(b) }], s.sols, () => {
     for (const d of s.sols) {
       const t = (d * Math.PI) / 180
       if (Math.abs(A * FN[g](t) ** 2 - B * FN[fn](t) - (A + C)) > 1e-9) return `x = ${d} doesn't satisfy the original equation`
     }
     return null
   })
+  return { ...made, method: PYTH[fn === 'sin' ? 0 : 1] }
 }
 
 /* ---------- 6. Grade 12: double angle equations ---------- */
@@ -424,7 +443,7 @@ function doubleEq(rng: Rng): Problem {
     ]
     const solution: Line[] = [
       { math: <>2 sin x cos x = {cT}</>, note: 'sin 2x = 2 sin x cos x' },
-      { math: <>2 sin x cos x − {cT} = 0</>, note: 'everything on one side (never divide by a trig function: you’d lose solutions)' },
+      { math: <>2 sin x cos x {c.n < 0 ? '+' : '−'} <Side terms={[{ k: Math.abs(c.n), rad: c.r, body: fb(f, u) }]} /> = 0</>, note: 'everything on one side (never divide by a trig function: you’d lose solutions)' },
       { math: <>{fb(f, u)}(<Side terms={[{ k: 2, body: fb(g, u) }, { k: -c.n, rad: c.r }]} />) = 0</>, note: 'common factor' },
       { math: <>{fb(f, u)} = 0 or {fb(g, u)} = <VR x={half} /></>, note: 'each factor = 0' },
       ...solveLines(f, v(0), u).slice(-1),
@@ -484,16 +503,16 @@ function doubleEq(rng: Rng): Problem {
 }
 
 export const trigEquation11: Kind[] = [
-  { id: 'basic', label: 'sin θ = value', group: 'Equations (degrees)', make: (rng) => basic(rng, DEG) },
-  { id: 'lin', label: 'Linear', group: 'Equations (degrees)', make: (rng) => linear(rng, DEG) },
-  { id: 'quad', label: 'Quadratic (factor)', group: 'Equations (degrees)', make: (rng) => quadratic(rng, DEG) },
-  { id: 'sq', label: 'Squares: ±', group: 'Equations (degrees)', make: (rng) => square(rng, DEG) },
-  { id: 'sub', label: 'Use sin² + cos² = 1', group: 'Equations (degrees)', make: (rng) => pythSub(rng, DEG) },
+  { id: 'basic', label: 'sin θ = value', group: 'Equations (degrees)', methods: BASIC, make: (rng) => basic(rng, DEG) },
+  { id: 'lin', label: 'Linear', group: 'Equations (degrees)', methods: LINEAR, make: (rng) => linear(rng, DEG) },
+  { id: 'quad', label: 'Quadratic (factor)', group: 'Equations (degrees)', methods: QUADRATIC, make: (rng) => quadratic(rng, DEG) },
+  { id: 'sq', label: 'Squares: ±', group: 'Equations (degrees)', methods: SQUARE, make: (rng) => square(rng, DEG) },
+  { id: 'sub', label: 'Use sin² + cos² = 1', group: 'Equations (degrees)', methods: PYTH, make: (rng) => pythSub(rng, DEG) },
 ]
 export const trigEquation12: Kind[] = [
-  { id: 'linr', label: 'Linear', group: 'Equations (radians)', make: (rng) => linear(rng, RAD) },
-  { id: 'quadr', label: 'Quadratic (factor)', group: 'Equations (radians)', make: (rng) => quadratic(rng, RAD) },
-  { id: 'sqr', label: 'Squares: ±', group: 'Equations (radians)', make: (rng) => square(rng, RAD) },
-  { id: 'subr', label: 'Use sin² + cos² = 1', group: 'Equations (radians)', make: (rng) => pythSub(rng, RAD) },
+  { id: 'linr', label: 'Linear', group: 'Equations (radians)', methods: LINEAR, make: (rng) => linear(rng, RAD) },
+  { id: 'quadr', label: 'Quadratic (factor)', group: 'Equations (radians)', methods: QUADRATIC, make: (rng) => quadratic(rng, RAD) },
+  { id: 'sqr', label: 'Squares: ±', group: 'Equations (radians)', methods: SQUARE, make: (rng) => square(rng, RAD) },
+  { id: 'subr', label: 'Use sin² + cos² = 1', group: 'Equations (radians)', methods: PYTH, make: (rng) => pythSub(rng, RAD) },
   { id: 'dbleq', label: 'Double angle', group: 'Equations (radians)', make: doubleEq },
 ]

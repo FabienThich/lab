@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
+import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
 import { Big, nm, numChoices, Quad } from '../fmt'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
@@ -46,7 +47,7 @@ function expand2(rng: Rng): Problem {
     ]),
   }]
   return prob(<>Expand and simplify:<Big>{shown}</Big></>, steps, [
-    { math: <>{shown} = {nm(p * r)}x² {p * s < 0 ? '−' : '+'} {Math.abs(p * s)}x {q * r < 0 ? '−' : '+'} {Math.abs(q * r)}x {q * s < 0 ? '−' : '+'} {Math.abs(q * s)}</>, note: 'multiply each term in the first bracket by each term in the second (FOIL)' },
+    { math: <>{shown} = {p * r === 1 ? '' : p * r === -1 ? '−' : nm(p * r)}x² {p * s < 0 ? '−' : '+'} {Math.abs(p * s) === 1 ? '' : Math.abs(p * s)}x {q * r < 0 ? '−' : '+'} {Math.abs(q * r) === 1 ? '' : Math.abs(q * r)}x {q * s < 0 ? '−' : '+'} {Math.abs(q * s)}</>, note: 'multiply each term in the first bracket by each term in the second (FOIL)' },
     { math: <><Quad a={right[0]} b={right[1]} c={right[2]} /></>, note: 'collect the two x-terms' },
   ])
 }
@@ -66,15 +67,19 @@ function factor2(rng: Rng): Problem {
     note = `two numbers that multiply to ${nm(c)} and add to ${nm(b)}: ${nm(m)} and ${nm(n)}`
   } else if (mode === 'complex') {
     const p = rng.pick([2, 3, 5]), r = 1
-    const q = nz(rng, -6, 6)
+    // no common factor inside (px + q), or the answer would not be fully factored
+    let q = nz(rng, -6, 6)
+    while (gcd(p, q) > 1) q = nz(rng, -6, 6)
     let s = nz(rng, -6, 6)
-    while (s === 0 || p * s + q * r === 0) s = nz(rng, -6, 6)
+    while (p * s + q * r === 0) s = nz(rng, -6, 6)
     shown = <Quad a={p * r} b={p * s + q * r} c={q * s} />
     right = `${bin(p, q)}${bin(r, s)}`
     wrong = [[`${bin(p, s)}${bin(r, q)}`, 'Expand to check: the middle term comes out wrong.'], [`${bin(p, -q)}${bin(r, -s)}`, 'Check the signs.'], [`${bin(1, q)}${bin(p, -s)}`, 'Expand your answer: it must give back the whole trinomial.']]
     note = `ac = ${nm(p * r * q * s)}: split the middle term with two numbers that multiply to ac and add to b, then group`
   } else if (mode === 'dos') {
-    const p = rng.pick([1, 1, 2, 3, 4, 5]), q = rng.int(1, 9)
+    const p = rng.pick([1, 1, 2, 3, 4, 5])
+    let q = rng.int(1, 9)
+    while (gcd(p, q) > 1) q = rng.int(1, 9) // 4x² − 16 has a common factor first
     shown = <>{p * p === 1 ? '' : p * p}x² − {q * q}</>
     right = `${bin(p, q)}${bin(p, -q)}`
     wrong = [[`${bin(p, -q)}²`, `That expands to a trinomial with a middle term.`], [`${bin(p, q)}²`, 'A difference of squares factors into a sum times a difference.'], [`${bin(p * p, q)}${bin(1, -q)}`, `Take the square root of each term: √(${p * p}x²) = ${p === 1 ? '' : p}x.`]]
@@ -89,7 +94,8 @@ function factor2(rng: Rng): Problem {
     note = `common factor ${g} first, then factor the simple trinomial`
   }
   const steps: PStep[] = [{ ask: 'Fully factored:', choices: choose(rng, { key: right, content: right }, wrong.filter(([w]) => w !== right).map(([w, h]) => ({ key: w, content: w, hint: h }))) }]
-  return prob(<>Factor fully:<Big>{shown}</Big></>, steps, [{ math: <>{right}</>, note }, { math: <>check: expand {right}</>, note: 'it should give back the original expression' }])
+  return prob(<>Factor fully:<Big>{shown}</Big></>, steps, [{ math: <>{right}</>, note }, { math: <>check: expand {right}</>, note: 'it should give back the original expression' }],
+    () => ([...right.matchAll(/\((−?\d*)x [+−] (\d+)\)/g)].every((m) => gcd(Number(m[1].replace('−', '') || 1), Number(m[2])) === 1) ? null : 'not fully factored'))
 }
 
 /* =================== Vertex form =================== */

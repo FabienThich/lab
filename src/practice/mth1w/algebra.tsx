@@ -65,7 +65,7 @@ function solve9(rng: Rng): Problem {
     const c = a * x + b
     shown = <><Lin a={a} b={b} /> = {nm(c)}</>
     wrong = [[(c + b) / a, `Undo ${b < 0 ? '−' : '+'} ${Math.abs(b)} by doing the opposite: ${b < 0 ? 'add' : 'subtract'} ${Math.abs(b)}.`], [c / a - b, `Undo the ${b < 0 ? 'subtraction' : 'addition'} first, then divide.`], [(c - b) * a, `Divide by ${nm(a)}; don’t multiply.`]]
-    work = [{ math: <>{nm(a)}x = {nm(c - b)}</>, note: `${b < 0 ? 'add' : 'subtract'} ${Math.abs(b)} on both sides` }, { math: <>x = {nm(x)}</>, note: `divide both sides by ${nm(a)}` }]
+    work = [{ math: <><Lin a={a} b={0} /> = {nm(c - b)}</>, note: `${b < 0 ? 'add' : 'subtract'} ${Math.abs(b)} on both sides` }, { math: <>x = {nm(x)}</>, note: `divide both sides by ${nm(a)}` }]
   } else if (form === 'both') {
     const a = nz(rng, -5, 8)
     let c = nz(rng, -5, 8)
@@ -73,7 +73,7 @@ function solve9(rng: Rng): Problem {
     const b = rng.int(-10, 10), d = (a - c) * x + b
     shown = <><Lin a={a} b={b} /> = <Lin a={c} b={d} /></>
     wrong = [[(d - b) / (a + c), 'Move the x-term by subtracting it from both sides.'], [(d + b) / (a - c), 'Move the number by doing the opposite operation.'], [-x || 1, 'Check the signs: substitute your answer back in.']]
-    work = [{ math: <>{nm(a - c)}x = {nm(d - b)}</>, note: `collect x-terms on one side, numbers on the other` }, { math: <>x = {nm(x)}</>, note: `divide by ${nm(a - c)}` }]
+    work = [{ math: <><Lin a={a - c} b={0} /> = {nm(d - b)}</>, note: `collect x-terms on one side, numbers on the other` }, { math: <>x = {nm(x)}</>, note: `divide by ${nm(a - c)}` }]
   } else if (form === 'bracket') {
     const k = rng.pick([2, 3, 4, 5, -2, -3]), b = rng.int(-6, 6) || 1, c = rng.int(-9, 9)
     const rhs = k * (x + b) + c
@@ -131,7 +131,7 @@ function slope9(rng: Rng): Problem {
     ]),
   }]
   return prob(<>Find the slope of the line through ({nm(x1)}, {nm(y1)}) and ({nm(x2)}, {nm(y2)}).</>, steps, [
-    { math: <>m = <Frac n="rise" d="run" /> = <Frac n={`${nm(y2)} − ${par(y1)}`} d={`${nm(x2)} − ${par(x1)}`} /> = <Frac n={y2 - y1} d={x2 - x1} /> = <QN x={m} /></>, note: 'change in y over change in x' },
+    { math: <>m = <Frac n="rise" d="run" /> = <Frac n={`${nm(y2)} − ${par(y1)}`} d={`${nm(x2)} − ${par(x1)}`} /> = <Frac n={nm(y2 - y1)} d={nm(x2 - x1)} /> = <QN x={m} /></>, note: 'change in y over change in x' },
   ])
 }
 
@@ -169,7 +169,7 @@ function variation9(rng: Rng): Problem {
   const type = fixed ? 'partial variation' : 'direct variation'
   const steps: PStep[] = [
     { ask: 'Step 1: the equation', choices: choose(rng, { key: 'ok', content: <>C = {nm(rate)}n{fixed ? ` + ${fixed}` : ''}</> }, [
-      { key: 'sw', content: <>C = {fixed || rate * 2}n + {nm(rate)}</>, hint: 'The rate multiplies n; the fixed cost is added once.' },
+      { key: 'sw', content: <>C = {(fixed || rate * 2) === 1 ? '' : fixed || rate * 2}n + {nm(rate)}</>, hint: 'The rate multiplies n; the fixed cost is added once.' },
       { key: 'nf', content: <>C = {nm(rate)}n{fixed ? '' : ' + ' + nm(rate)}</>, hint: fixed ? `Include the $${fixed} fixed cost.` : 'There is no fixed cost: it’s a direct variation.' },
       { key: 'mul', content: <>C = {nm(rate + (fixed || 1))}n</>, hint: 'Add the fixed cost on; don’t fold it into the rate.' },
     ]), show: showLine(<>C = {nm(rate)}n{fixed ? ` + ${fixed}` : ''} ({type})</>) },

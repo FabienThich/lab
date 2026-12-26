@@ -70,7 +70,7 @@ function percent9(rng: Rng): Problem {
   const W = Number.isInteger(whole) ? whole : part * 4
   const ans = (part / W) * 100
   const steps: PStep[] = [{ ask: 'Percent:', choices: numChoices(rng, ans, [[(W / part) * 100, 'Part over whole: the smaller number on top here.'], [part / W, 'Multiply by 100 to make a percent.'], [W - part, 'Divide part by whole.']], (x) => `${nm(x, 1)}%`) }]
-  return prob(<>A student got {part} out of {W} on a quiz. What percent is that?</>, steps, [{ math: <><Frac n={part} d={W} /> × 100% = {nm(ans, 1)}%</>, note: 'part ÷ whole, then × 100' }])
+  return prob(<>A student got {part} out of {W} on a quiz. What percent is that?</>, steps, [{ math: <><Frac n={part} d={W} /> × 100% = {nm(ans, 1)}%</>, note: 'part over whole, then × 100' }])
 }
 
 function ratio9(rng: Rng): Problem {
@@ -102,7 +102,7 @@ function ratio9(rng: Rng): Problem {
   wr.push([p + q, q, 'Check the arithmetic, one step at a time.'])
   const steps: PStep[] = [{ ask: 'In lowest terms:', choices: choose(rng, { key: key(p, q), content: F(p, q) }, wr.filter(([, m]) => m > 0).map(([n, m, h]) => ({ key: key(n, m), content: F(n, m), hint: h }))) }]
   return prob(<>Evaluate, in lowest terms:<Big><Frac n={a} d={b} /> {op} <Frac n={c} d={d} /></Big></>, steps, [
-    { math: op === '+' || op === '−' ? <><Frac n={a * d} d={b * d} /> {op} <Frac n={c * b} d={b * d} /> = <Frac n={p} d={q} /></> : op === '×' ? <><Frac n={`${a} × ${c}`} d={`${b} × ${d}`} /> = <Frac n={p} d={q} /></> : <><Frac n={a} d={b} /> × <Frac n={d} d={c} /> = <Frac n={p} d={q} /></>, note: op === '+' || op === '−' ? 'common denominator' : op === '×' ? 'multiply across' : 'multiply by the reciprocal' },
+    { math: op === '+' || op === '−' ? <><Frac n={a * d} d={b * d} /> {op} <Frac n={c * b} d={b * d} /> = <Frac n={nm(p)} d={q} /></> : op === '×' ? <><Frac n={`${a} × ${c}`} d={`${b} × ${d}`} /> = <Frac n={nm(p)} d={q} /></> : <><Frac n={a} d={b} /> × <Frac n={d} d={c} /> = <Frac n={nm(p)} d={q} /></>, note: op === '+' || op === '−' ? 'common denominator' : op === '×' ? 'multiply across' : 'multiply by the reciprocal' },
     { math: <>= {F(p, q)}</>, note: 'divide top and bottom by their greatest common factor' },
   ])
 }
@@ -124,8 +124,8 @@ function money9(rng: Rng): Problem {
     ]) }]
     const per = unit === 'kg' ? 1 : 100
     return prob(<>Which is the better buy for {item}: {s1} {unit} for {money(p1)}, or {s2} {unit} for {money(p2)}?</>, steps, [
-      { math: <>{money(p1)} ÷ {s1} × {per} = {money((p1 / s1) * per)} per {per === 1 ? unit : `100 ${unit}`}</>, note: 'unit price of the first' },
-      { math: <>{money(p2)} ÷ {s2} × {per} = {money((p2 / s2) * per)} per {per === 1 ? unit : `100 ${unit}`}</>, note: 'unit price of the second' },
+      { math: <><Frac n={money(p1)} d={s1} /> × {per} = {money((p1 / s1) * per)} per {per === 1 ? unit : `100 ${unit}`}</>, note: 'unit price of the first' },
+      { math: <><Frac n={money(p2)} d={s2} /> × {per} = {money((p2 / s2) * per)} per {per === 1 ? unit : `100 ${unit}`}</>, note: 'unit price of the second' },
       { math: <>{lab(better)}</>, note: 'the lower unit price is the better buy' },
     ], () => (Math.abs(p1 / s1 - p2 / s2) > 1e-6 ? null : 'tie'))
   }

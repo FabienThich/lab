@@ -111,13 +111,14 @@ function circle2(rng: Rng): Problem {
       { math: <>x² + y² = {r2}</>, note: '' },
     ])
   }
-  const R2 = r2 + rng.pick([-6, -2, 0, 0, 3, 7])
+  // never 0 or less: x² + y² = −1 is not a circle
+  const R2 = r2 + rng.pick(r2 > 6 ? [-6, -2, 0, 0, 3, 7] : [-3, -2, 0, 0, 3, 7])
   const where = r2 < R2 ? 'inside' : r2 === R2 ? 'on' : 'outside'
   const steps: PStep[] = [{ ask: 'The point is', choices: choose(rng, { key: where, content: `${where} the circle` }, ['inside', 'on', 'outside'].filter((w) => w !== where).map((w) => ({ key: w, content: `${w} the circle`, hint: `x² + y² = ${r2}; compare with r² = ${R2}.` })).concat([{ key: 'cant', content: 'can’t tell without a graph', hint: 'Compare x² + y² with r².' }])) }]
   return prob(<>Is the point {pt(x, y)} inside, on, or outside the circle x² + y² = {R2}?</>, steps, [
     { math: <>({nm(x)})² + ({nm(y)})² = {r2}</>, note: 'the square of its distance from the centre' },
     { math: <>{r2} {r2 < R2 ? '<' : r2 === R2 ? '=' : '>'} {R2}: {where}</>, note: 'smaller than r² is inside, equal is on, bigger is outside' },
-  ])
+  ], () => (R2 > 0 ? null : 'not a circle'))
 }
 
 /* =================== Linear systems =================== */

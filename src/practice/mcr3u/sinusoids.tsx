@@ -46,7 +46,7 @@ type Model = {
   start?: Start // a wheel: where it starts
   half?: [number, number] // max/min contexts: times of a max and the next (or previous) min
   t0: number; t0Text: string; dp: number
-  ampNote: string; axisNote: string
+  ampNote: ReactNode; axisNote: ReactNode
 }
 
 const kNode = (P: number) => (Number.isInteger(360 / P) ? nm(360 / P) : <Frac n="360" d={P} />)
@@ -143,7 +143,7 @@ function wheel(rng: Rng, which: (typeof WHEELS)[number]): Model {
       ...base, v: 'h', u: (x) => `${nm(x, 1)} m`, amp: D / 2, c: D / 2 + p, P: T, t0, dp: 1,
       intro: <>A Ferris wheel {D} m across has its lowest point {p} m above the ground and turns once every {T} s. When the timer starts (t = 0), a rider is <strong>{pos}</strong>. Model the rider’s height ℎ(t) in metres.</>,
       t0Text: `the rider’s height after ${t0} s`,
-      ampNote: `${D} ÷ 2 = ${D / 2} m`, axisNote: `${D / 2} + ${p} = ${D / 2 + p} m`,
+      ampNote: <><Frac n={D} d={2} /> = {D / 2} m</>, axisNote: `${D / 2} + ${p} = ${D / 2 + p} m`,
     }
   }
   if (which === 'pedal') {
@@ -190,7 +190,7 @@ function cycle(rng: Rng, which: 'tide' | 'temp' | 'day' | 'rabbit'): Model {
       ...base, v: 'D', u: (x) => `${nm(x, 1)} m`, tu: 'h', amp: (hi - lo) / 2, c: (hi + lo) / 2, P: 12, d: tM, half: [tM, tM + 6], t0, dp: 1,
       intro: <>In a harbour, high tide (water {hi} m deep) is at t = {tM} h and the next low tide ({lo} m deep) is at t = {tM + 6} h, where t is hours after midnight. Model the depth D(t) in metres.</>,
       t0Text: `the depth at t = ${t0} h`,
-      ampNote: `(${hi} − ${lo}) ÷ 2 = ${nm((hi - lo) / 2)} m`, axisNote: `(${hi} + ${lo}) ÷ 2 = ${nm((hi + lo) / 2)} m`,
+      ampNote: <><Frac n={`${hi} − ${lo}`} d={2} /> = {nm((hi - lo) / 2)} m</>, axisNote: <><Frac n={`${hi} + ${lo}`} d={2} /> = {nm((hi + lo) / 2)} m</>,
     }
   }
   if (which === 'temp') {
@@ -200,7 +200,7 @@ function cycle(rng: Rng, which: 'tide' | 'temp' | 'day' | 'rabbit'): Model {
       ...base, v: 'T', u: (x) => `${nm(x, 1)}°C`, tu: 'months', amp: (hi - lo) / 2, c: (hi + lo) / 2, P: 12, d: 7, half: [7, 1], t0, dp: 1,
       intro: <>In a Canadian city, the average daily high is warmest in July (t = 7) at {hi}°C and coldest in January (t = 1) at −{-lo}°C, where t is the month number. Model the temperature T(t).</>,
       t0Text: `the average daily high in ${MONTHS[t0 - 1]} (t = ${t0})`,
-      ampNote: `(${hi} − (−${-lo})) ÷ 2 = ${nm((hi - lo) / 2)}°C`, axisNote: `(${hi} + (−${-lo})) ÷ 2 = ${nm((hi + lo) / 2)}°C`,
+      ampNote: <><Frac n={`${hi} − (−${-lo})`} d={2} /> = {nm((hi - lo) / 2)}°C</>, axisNote: <><Frac n={`${hi} + (−${-lo})`} d={2} /> = {nm((hi + lo) / 2)}°C</>,
     }
   }
   if (which === 'day') {
@@ -212,7 +212,7 @@ function cycle(rng: Rng, which: 'tide' | 'temp' | 'day' | 'rabbit'): Model {
       ...base, v: 'L', u: (x) => `${nm(x, 1)} h`, tu: 'days', amp, c, P: 365, d: 172, t0, dp: 1,
       intro: <>In one town the longest day is day 172 (June 21), with {nm(hi)} h of daylight, and the shortest day has {nm(lo)} h. The pattern repeats every 365 days. Model the hours of daylight L(t) on day t.</>,
       t0Text: `the hours of daylight on day ${t0}`,
-      ampNote: `(${nm(hi)} − ${nm(lo)}) ÷ 2 = ${nm(amp)} h`, axisNote: `(${nm(hi)} + ${nm(lo)}) ÷ 2 = ${nm(c)} h`,
+      ampNote: <><Frac n={`${nm(hi)} − ${nm(lo)}`} d={2} /> = {nm(amp)} h</>, axisNote: <><Frac n={`${nm(hi)} + ${nm(lo)}`} d={2} /> = {nm(c)} h</>,
     }
   }
   const P = rng.pick([8, 10, 12]), c = rng.pick([2000, 2500, 3000, 3500]), amp = rng.pick([500, 750, 1000, 1250])
@@ -223,7 +223,7 @@ function cycle(rng: Rng, which: 'tide' | 'temp' | 'day' | 'rabbit'): Model {
     ...base, v: 'R', u: (x) => `${nm(Math.round(x), 0)} rabbits`, tu: 'years', amp, c, P, d: tM, half: [tM, tM + P / 2], t0, dp: 0,
     intro: <>A rabbit population peaks at {c + amp} in year {tM} and falls to its next low of {c - amp} in year {tM + P / 2}, then repeats. Model the population R(t), t in years.</>,
     t0Text: `the population in year ${t0} (nearest whole rabbit)`,
-    ampNote: `(${c + amp} − ${c - amp}) ÷ 2 = ${amp}`, axisNote: `(${c + amp} + ${c - amp}) ÷ 2 = ${c}`,
+    ampNote: <><Frac n={`${c + amp} − ${c - amp}`} d={2} /> = {amp}</>, axisNote: <><Frac n={`${c + amp} + ${c - amp}`} d={2} /> = {c}</>,
   }
 }
 
@@ -457,7 +457,7 @@ function factorK(rng: Rng): Problem {
     <>Factor out k, then describe the graph of <Big>{orig}</Big></>,
     steps,
     [
-      { math: <>{kx} {b > 0 ? '−' : '+'} {Math.abs(b)}° = {kStr(k)}(x {d > 0 ? '−' : '+'} {dg(Math.abs(d))})</>, note: `factor out k = ${nm(k)}: ${Math.abs(b)}° ÷ ${nm(k)} = ${dg(Math.abs(d))}` },
+      { math: <>{kx} {b > 0 ? '−' : '+'} {Math.abs(b)}° = {kStr(k)}(x {d > 0 ? '−' : '+'} {dg(Math.abs(d))})</>, note: <>factor out k = {nm(k)}: <Frac n={`${Math.abs(b)}°`} d={nm(k)} /> = {dg(Math.abs(d))}</> },
       { math: <SinEq a={a} fn={fn} k={k} d={d} c={c} />, note: '' },
       { math: <>period = <Frac n="360°" d={kStr(k)} /> = {dg(P)}, phase shift: {dg(Math.abs(d))} {dir(d)}</>, note: '' },
       { math: <>max = {nm(c)} + {amp} = {nm(c + amp)}, min = {nm(c)} − {amp} = {nm(c - amp)}</>, note: `axis y = ${nm(c)}, amplitude: ${amp}` },

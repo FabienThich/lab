@@ -1,10 +1,12 @@
-import { Children, isValidElement, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { makeRng } from '../lib/rng'
 import BANKS from '../practice/banks.json'
 import { FORMULAS, type FormulaCard } from '../practice/formulas'
+import { stripStep } from '../practice/fmt'
 import { fingerprint, questionText } from '../practice/qtext'
 import type { Kind } from '../practice/types'
+import { SheetCodeBox } from './SheetCodeBox'
 import { Button, rootify } from './ui'
 
 const randomSeed = () => 1000 + Math.floor(Math.random() * 90000)
@@ -372,6 +374,19 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
                 {copied === 'link' ? 'Copied ✓' : 'Copy link'}
               </button>
             </div>
+            <div className="space-y-2 border-t border-line pt-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Link
+                  to={`/worksheet/${slug}?topics=${focus.join(',')}`}
+                  target="_blank"
+                  className="rounded-md border border-accent px-3 py-1.5 font-semibold text-accent no-underline hover:bg-accent/10"
+                >
+                  🖨 Print
+                </Link>
+                <span className="text-muted">Put the ticked topics on paper, with answers and room to work.</span>
+              </div>
+              <SheetCodeBox />
+            </div>
           </div>
         )}
         <div className="space-y-2">
@@ -390,14 +405,16 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
                     {unit}
                   </button>
                 )}
-                <div className="flex flex-wrap items-center gap-1.5">
+                {/* name on the left, topics in their own column, so a second row lines up under the first */}
+                <div className="flex flex-wrap items-baseline gap-1.5 sm:flex-nowrap">
                   <button
                     onClick={() => onlyGroup(g)}
                     title={`Practice only ${topic}`}
-                    className="w-full cursor-pointer text-left text-[0.7rem] font-bold tracking-wider text-muted uppercase hover:text-accent sm:w-52"
+                    className="w-full cursor-pointer text-left text-[0.7rem] font-bold tracking-wider text-muted uppercase hover:text-accent sm:w-52 sm:shrink-0"
                   >
                     {topic}
                   </button>
+                  <div className="flex min-w-0 flex-wrap gap-1.5">
                   {kinds
                     .filter((k) => k.group === g)
                     .map((k) => {
@@ -418,6 +435,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
                         </button>
                       )
                     })}
+                  </div>
                 </div>
               </div>
             )
@@ -465,14 +483,14 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
 
         <div className={pic ? 'grid items-start gap-8 md:grid-cols-[minmax(0,1.5fr)_minmax(220px,1fr)]' : ''}>
           <div className="space-y-6">
-            <div className="text-lg leading-relaxed">{rootify(problem.prompt)}</div>
+            <div className="text-lg leading-relaxed">{rootify(problem.prompt, true)}</div>
             {answered.some((s) => s.show) && (
               <div className="space-y-4">
                 {answered.map(
                   (s, i) =>
                     s.show && (
                       <div key={i} className="anim-rise">
-                        {rootify(s.show)}
+                        {rootify(s.show, true)}
                       </div>
                     ),
                 )}
@@ -482,7 +500,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
               <div key={step} className="anim-rise space-y-3 border-t border-line/60 pt-5">
                 <div className="text-lg font-semibold">
                   <span className="text-muted">{order.length > 1 ? `Part ${step + 1} of ${order.length}: ` : 'Answer: '}</span>
-                  {rootify(stripStep(current.ask))}
+                  {rootify(stripStep(current.ask), true)}
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {current.choices.map((c) => {
@@ -496,7 +514,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
                           isWrong ? 'anim-shake border-bad/60 bg-bad/10 text-muted line-through' : 'border-line bg-panel hover:border-accent'
                         }`}
                       >
-                        {rootify(c.content)}
+                        {rootify(c.content, true)}
                       </button>
                     )
                   })}
@@ -671,26 +689,6 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
   )
 }
 
-/** Drops a leading "Step 2:" from a step's question, whether it is a plain string or JSX built from pieces. */
-function stripStep(ask: ReactNode): ReactNode {
-  const re = /^Step \d+:\s*/
-  if (typeof ask === 'string') return ask.replace(re, '')
-  if (!isValidElement(ask)) return ask
-  const kids = Children.toArray((ask.props as { children?: ReactNode }).children)
-  let lead = ''
-  let k = 0
-  while (k < kids.length && (typeof kids[k] === 'string' || typeof kids[k] === 'number')) lead += String(kids[k++])
-  const m = lead.match(re)
-  return m ? (
-    <>
-      {lead.slice(m[0].length)}
-      {kids.slice(k)}
-    </>
-  ) : (
-    ask
-  )
-}
-
 /** each formula, what every letter means, and the topic page that proves it */
 function Formula({ card }: { card: FormulaCard }) {
   return (
@@ -698,20 +696,20 @@ function Formula({ card }: { card: FormulaCard }) {
       <div className="mb-3 text-xs font-bold tracking-wider text-side-c uppercase">Formula</div>
       <div className="space-y-3">
         {card.formulas.map((f, i) => (
-          <div key={i} className="math max-w-full overflow-x-auto pr-[0.25em] text-xl">{rootify(f)}</div>
+          <div key={i} className="math max-w-full overflow-x-auto pr-[0.25em] text-xl">{rootify(f, true)}</div>
         ))}
       </div>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         {card.vars.map(([sym, meaning], i) => (
           <div key={i} className="contents">
-            <dt className="math text-lg font-semibold text-ink">{rootify(sym)}</dt>
-            <dd className="self-center text-muted">{rootify(meaning)}</dd>
+            <dt className="math text-lg font-semibold text-ink">{rootify(sym, true)}</dt>
+            <dd className="self-center text-muted">{rootify(meaning, true)}</dd>
           </div>
         ))}
       </dl>
       {card.learn && (
         <p className="mt-4 text-sm text-muted">
-          Learn it first: <Link to={`/${card.learn.slug}`} className="text-accent underline">{card.learn.title}</Link>, where the formula is proved.
+          Learn it first: <Link to={`/${card.learn.slug}`} className="text-accent underline">{card.learn.title}</Link>{card.inToolbox ? '. The proof is in the toolbox at the bottom of the unit’s practice page.' : ', where the formula is proved.'}
         </p>
       )}
     </div>
@@ -727,8 +725,8 @@ function Solution({ lines }: { lines: { math: ReactNode; note?: ReactNode }[] })
       <ol className="space-y-5">
         {lines.slice(0, n).map((l, i) => (
           <li key={i} className="anim-rise border-l-2 border-side-c/50 pl-5">
-            <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{rootify(l.math)}</div>
-            {l.note && <div className="mt-1 text-sm text-muted">{rootify(l.note)}</div>}
+            <div className="math overflow-x-auto pr-[0.25em] text-xl leading-relaxed">{rootify(l.math, true)}</div>
+            {l.note && <div className="mt-1 text-sm text-muted">{rootify(l.note, true)}</div>}
           </li>
         ))}
       </ol>

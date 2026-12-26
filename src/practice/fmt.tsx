@@ -1,5 +1,5 @@
 /* oxlint-disable react/only-export-components -- small notation helpers shared by the question files */
-import type { ReactNode } from 'react'
+import { Children, isValidElement, type ReactNode } from 'react'
 import { FracNum } from '../components/ui'
 import type { Rng } from '../lib/rng'
 import { choose, type Choice } from './types'
@@ -66,3 +66,23 @@ export function numChoices(rng: Rng, value: number, wrong: [number, ReactNode][]
 
 /** Same numbers, same order, with a small tolerance. */
 export const close = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b))
+
+/** Drops a leading "Step 2:" from a step's question, whether it is a plain string or JSX built from pieces. */
+export function stripStep(ask: ReactNode): ReactNode {
+  const re = /^Step \d+:\s*/
+  if (typeof ask === 'string') return ask.replace(re, '')
+  if (!isValidElement(ask)) return ask
+  const kids = Children.toArray((ask.props as { children?: ReactNode }).children)
+  let lead = ''
+  let k = 0
+  while (k < kids.length && (typeof kids[k] === 'string' || typeof kids[k] === 'number')) lead += String(kids[k++])
+  const m = lead.match(re)
+  return m ? (
+    <>
+      {lead.slice(m[0].length)}
+      {kids.slice(k)}
+    </>
+  ) : (
+    ask
+  )
+}

@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { Frac, rootify } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { CastSketch } from '../CastSketch'
 import { Big, close, nm, numChoices } from '../fmt'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
-import { Wave } from './trig'
 
 const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null, visual?: (d: boolean) => ReactNode): Problem => ({
   prompt, steps, solution, visual, hint: visual ? 'diagram' : undefined, check: () => checkChoices(steps) ?? extra?.() ?? null,
@@ -13,6 +13,8 @@ const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () =>
 const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const rad = (d: number) => (d * Math.PI) / 180
 const deg = (r: number) => (r * 180) / Math.PI
+/** a square, with brackets around a negative base: (−8)² */
+const sq = (v: number) => (v < 0 ? `(${nm(v)})²` : `${v}²`)
 export const dg = (x: number, d = 1) => `${nm(x, d)}°`
 export const T = { sin: Math.sin, cos: Math.cos, tan: Math.tan }
 
@@ -239,8 +241,8 @@ function castTerminal(rng: Rng): Problem {
     <>The terminal arm of θ lies in <strong>quadrant {QN[Q]}</strong>, and <Big>{given} θ = <Fx n={gn} d={gd} /></Big> Find the exact values of {asks[0]} θ and {asks[1]} θ, and decide whether {eName} is positive or negative.</>,
     steps,
     [
-      { math: <>{given === 'tan' ? 'y over x' : given === 'sin' ? 'y over r' : 'x over r'}: {given === 'sin' ? `y = ${y}, r = ${r}` : given === 'cos' ? `x = ${x}, r = ${r}` : `y = ${y}, x = ${x}`}</>, note: `signs from quadrant ${QN[Q]} (CAST)` },
-      { math: <>{given === 'tan' ? `r = √(${x}² + ${y}²) = ${r}` : given === 'sin' ? `x = ±√(${r}² − ${y}²) = ${x}` : `y = ±√(${r}² − ${x}²) = ${y}`}</>, note: 'Pythagoras; pick the sign for the quadrant' },
+      { math: <>{given === 'tan' ? 'y over x' : given === 'sin' ? 'y over r' : 'x over r'}: {given === 'sin' ? `y = ${nm(y)}, r = ${r}` : given === 'cos' ? `x = ${nm(x)}, r = ${r}` : `y = ${nm(y)}, x = ${nm(x)}`}</>, note: `signs from quadrant ${QN[Q]} (CAST)` },
+      { math: <>{given === 'tan' ? `r = √(${sq(x)} + ${sq(y)}) = ${r}` : given === 'sin' ? `x = ±√(${r}² − ${sq(y)}) = ${nm(x)}` : `y = ±√(${r}² − ${sq(x)}) = ${nm(y)}`}</>, note: 'Pythagoras; pick the sign for the quadrant' },
       ...asks.map((f) => ({ math: <>{f} θ = <Fx n={ratio(f)[0]} d={ratio(f)[1]} /></>, note: '' })),
       { math: <>{eName} = <Fx n={en} d={ed} /></>, note: en * ed > 0 ? 'positive' : 'negative' },
     ],
@@ -362,7 +364,7 @@ function reciprocalEq(rng: Rng): Problem {
   const base = R.base
   const ref = Math.round(deg(base === 'tan' ? Math.atan(Math.abs(bv)) : base === 'sin' ? Math.asin(Math.abs(bv)) : Math.acos(Math.abs(bv))))
   const sols = [ref, 180 - ref, 180 + ref, 360 - ref].filter((x) => close(T[base](rad(x)), bv, 1e-9)).sort((a, b) => a - b)
-  const list = (xs: number[]) => `x = ${xs.map((x) => `${x}°`).join(', ')}`
+  const list = (xs: number[]) => `x = ${xs.map((x) => dg(x)).join(', ')}`
   const wrongs: [number[], string][] = [
     [[ref, 180 - ref, 180 + ref, 360 - ref].filter((x) => !sols.includes(x)).sort((a, b) => a - b), `CAST: ${base} is ${bv > 0 ? 'positive' : 'negative'} in the quadrants you want.`],
     [[ref], 'There are two answers between 0° and 360°.'],
@@ -388,16 +390,16 @@ function reciprocalEq(rng: Rng): Problem {
       choices: choose(rng, { key: list(sols), content: list(sols) }, wrongs.filter(([w]) => w.length && list(w) !== list(sols)).map(([w, h]) => ({ key: list(w), content: list(w), hint: h }))),
     },
   ]
-  return prob(
+  return { method: `${R.fn}: flip to ${base}`, hint: 'CAST diagram', visual: (done) => <CastSketch lines={[{ fn: base, v: bv }]} sols={sols} x="x" done={done} />, ...prob(
     <>Solve for 0° ≤ x ≤ 360°: <Big>{R.fn} x = <Ex v={rv} /></Big></>,
     steps,
     [
-      { math: <>{base} x = <Frac n="1" d={<Ex v={rv} />} /> = <Ex v={bv} /></>, note: `${R.fn} is the reciprocal of ${base}` },
+      { math: <>{base} x = <Frac n="1" d={<Ex v={rv} />} />{rv !== Math.SQRT2 && rv !== Math.sqrt(3) && rv !== 2 && <> = <Ex v={bv} /></>}</>, note: `${R.fn} is the reciprocal of ${base}` },
       { math: <>related angle {ref}°</>, note: 'special triangle' },
       { math: list(sols), note: `CAST: ${base} is ${bv > 0 ? 'positive' : 'negative'} in quadrants ${quadsFor(base, bv > 0).map((x) => QN[x]).join(' and ')}` },
     ],
     () => (sols.length === 2 && sols.every((x) => close(1 / T[base](rad(x)), rv, 1e-9)) ? null : 'reciprocal sols wrong'),
-  )
+  ) }
 }
 
 /* =================== Shifted angle: sin(x + 45°) = 1 over √2 =================== */
@@ -412,7 +414,7 @@ function shiftedEq(rng: Rng): Problem {
   }
   const thetas = solve(b, 360 + b), xs = thetas.map((t) => t - b)
   const inner = <>x {b > 0 ? '+' : '−'} {Math.abs(b)}°</>
-  const list = (n: string, ys: number[]) => `${n} = ${ys.map((y) => `${y}°`).join(', ')}`
+  const list = (n: string, ys: number[]) => `${n} = ${ys.map((y) => dg(y)).join(', ')}`
   const plain = solve(0, 360)
   const cands: [number[], string][] = [
     [plain.map((t) => t - b).filter((x) => x >= 0 && x <= 360), `Shift the range first: x + ${b}° runs from ${b}° to ${360 + b}°, so solutions outside 0°–360° can come in.`],
@@ -425,12 +427,12 @@ function shiftedEq(rng: Rng): Problem {
   const steps: PStep[] = [
     {
       ask: <>Step 1: let θ = {inner}. Its range is</>,
-      choices: choose(rng, { key: 'ok', content: `${b}° ≤ θ ≤ ${360 + b}°` }, [
+      choices: choose(rng, { key: 'ok', content: `${nm(b)}° ≤ θ ≤ ${360 + b}°` }, [
         { key: 'a', content: '0° ≤ θ ≤ 360°', hint: `Add ${b}° to both ends of 0° ≤ x ≤ 360°.` },
-        { key: 'b', content: `${-b}° ≤ θ ≤ ${360 - b}°`, hint: `θ = ${inner}: ${b > 0 ? 'add' : 'subtract'} ${Math.abs(b)}°.` },
-        { key: 'c', content: `${b}° ≤ θ ≤ 360°`, hint: 'Shift both ends.' },
+        { key: 'b', content: `${nm(-b)}° ≤ θ ≤ ${360 - b}°`, hint: `θ = ${inner}: ${b > 0 ? 'add' : 'subtract'} ${Math.abs(b)}°.` },
+        { key: 'c', content: `${nm(b)}° ≤ θ ≤ 360°`, hint: 'Shift both ends.' },
       ]),
-      show: showLine(`${b}° ≤ θ ≤ ${360 + b}°`),
+      show: showLine(`${nm(b)}° ≤ θ ≤ ${360 + b}°`),
     },
     {
       ask: <>Step 2: solve {fn} θ = <Ex v={v} /> in that range</>,
@@ -453,7 +455,7 @@ function shiftedEq(rng: Rng): Problem {
     <>Solve for 0° ≤ x ≤ 360°: <Big>{fn}({inner}) = <Ex v={v} /></Big></>,
     steps,
     [
-      { math: <>θ = {inner}, {b}° ≤ θ ≤ {360 + b}°</>, note: 'shift the range along with the angle' },
+      { math: <>θ = {inner}, {nm(b)}° ≤ θ ≤ {360 + b}°</>, note: 'shift the range along with the angle' },
       { math: list('θ', thetas), note: 'special triangles and CAST, then add or subtract 360° to stay in the range' },
       { math: list('x', xs), note: `x = θ ${b > 0 ? '−' : '+'} ${Math.abs(b)}°` },
     ],
@@ -464,9 +466,9 @@ function shiftedEq(rng: Rng): Problem {
       return null
     },
   )
-  p.graph = () => (
-    <Wave f={(x) => T[fn](rad(x + b))} P={360} from={0} to={360} lo={-1} hi={1} level={v} dots={xs.map((x) => [x, v] as [number, number])} />
-  )
+  // the sketch is of θ, the whole bracket; x comes from it by undoing the shift
+  p.visual = (done) => <CastSketch lines={[{ fn, v }]} sols={thetas} done={done} />
+  p.hint = 'CAST diagram'
   return p
 }
 
@@ -653,6 +655,6 @@ export const trigExtraKinds11: Kind[] = [
   { id: 'castterm', test: 'all', label: 'Terminal arm and CAST', group: 'Ratios', make: castTerminal },
   { id: 'castneg', test: 'all', label: 'Related angle, quadrants, negative angle', group: 'Ratios', make: castNegative },
   { id: 'castangle', test: 'all', label: 'Exact values with CAST', group: 'Ratios', make: castAngle },
-  { id: 'receq', test: 'all', label: 'Reciprocal equations: sec x = √2', group: 'Equations', make: reciprocalEq },
-  { id: 'shifteq', test: 'all', label: 'Shifted angle: sin(x + 45°)', group: 'Equations', make: shiftedEq },
+  { id: 'receq', test: 'all', label: 'Reciprocal equations: sec x = √2', group: 'Equations', printLast: true, methods: ['csc: flip to sin', 'sec: flip to cos', 'cot: flip to tan'], make: reciprocalEq },
+  { id: 'shifteq', test: 'all', label: 'Shifted angle: sin(x + 45°)', group: 'Equations', printLast: true, make: shiftedEq },
 ]

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Frac } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
+import { CastSketch, type ValueLine } from '../CastSketch'
 import { Big, close, nm, numChoices } from '../fmt'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from '../types'
 import { Ex, Fx, PAIRS, QN, pairTxt, quadOf, quadsFor, surd } from './trigextra'
@@ -13,6 +14,10 @@ import { Ex, Fx, PAIRS, QN, pairTxt, quadOf, quadsFor, surd } from './trigextra'
 
 const prob = (prompt: ReactNode, steps: PStep[], solution: Line[], extra?: () => string | null): Problem => ({
   prompt, steps, solution, check: () => checkChoices(steps) ?? extra?.() ?? null,
+})
+/** the CAST sketch beside an equation, hidden until the student has drawn their own */
+const withCast = (c: { lines: ValueLine[]; sols: number[] }, p: Problem): Problem => ({
+  ...p, visual: (done) => <CastSketch {...c} done={done} />, hint: 'CAST diagram',
 })
 const showLine = (x: ReactNode) => <div className="math text-lg text-muted">{x}</div>
 const rad = (d: number) => (d * Math.PI) / 180
@@ -337,7 +342,7 @@ function solveCast(rng: Rng): Problem {
       ask: `Step ${steps.length + 1}: the negative angle closest to 0° that also works`,
       choices: numChoices(rng, negClose, [[-Math.min(...princ), 'Subtract 360° from each principal angle, then pick the one closest to 0°.'], [Math.min(...princ.map((t) => t - 360)), 'There is one closer to 0°.'], [-beta, `−β only works in quadrant IV.`]], ang),
     })
-  return prob(
+  return withCast({ lines: [{ fn: b, v: pv }], sols }, prob(
     <>Solve for {ang(lo)} ≤ θ ≤ {ang(hi)}{iv === '0-360' ? ', then find the negative angle closest to 0° that also works' : ''}: <Big>{f} θ = {shown}</Big></>,
     steps,
     [
@@ -351,7 +356,7 @@ function solveCast(rng: Rng): Problem {
       if (iv === '-360-360' && sols.length !== 4) return 'expected 4'
       return sols.length ? null : 'no solutions'
     },
-  )
+  ))
 }
 
 /* =================== 5. Signs without a calculator =================== */
@@ -398,7 +403,7 @@ function signs(rng: Rng): Problem {
       choices: choose(rng, { key: okQ.join(), content: okQ.map((q) => `quadrant ${QN[q]}`).join(' and ') }, [1, 2, 3, 4].filter((q) => !okQ.includes(q)).map((q) => ({ key: `${q}`, content: `quadrant ${QN[q]}`, hint: `A reciprocal has the same sign as its ratio. Check both conditions in quadrant ${QN[q]}.` }))),
     },
     {
-      ask: <>Step 2: is {g1} {argA(A)} {op} {g2} {argA(A)} positive or negative?</>,
+      ask: <>Step 2: is {op === '×' ? <>{g1} {argA(A)} × {g2} {argA(A)}</> : <Frac n={<>{g1} {argA(A)}</>} d={<>{g2} {argA(A)}</>} />} positive or negative?</>,
       choices: choose(rng, { key: `${QA}${prodPos}`, content: `quadrant ${QN[QA]}: ${prodPos ? 'positive' : 'negative'}` }, [
         { key: `${QA}${!prodPos}`, content: `quadrant ${QN[QA]}: ${prodPos ? 'negative' : 'positive'}`, hint: `In quadrant ${QN[QA]}, ${g1} is ${s1 > 0 ? '+' : '−'} and ${g2} is ${s2 > 0 ? '+' : '−'}.` },
         { key: `${(QA % 4) + 1}x`, content: `quadrant ${QN[(QA % 4) + 1]}: ${prodPos ? 'positive' : 'negative'}`, hint: A < 0 ? 'A negative angle turns clockwise.' : 'Sketch the angle.' },
@@ -554,7 +559,7 @@ function isolateSolve(rng: Rng): Problem {
       ] as [number[], string][]).filter(([w]) => w.length && angList('θ', w) !== angList('θ', sols)).map(([w, h]) => ({ key: angList('θ', w), content: angList('θ', w), hint: h }))),
     },
   ]
-  return prob(
+  return withCast({ lines: pvs.map((v) => ({ fn: b, v })), sols }, prob(
     <>Solve for 0° ≤ θ ≤ 360°: <Big>{e.text}</Big></>,
     steps,
     [
@@ -567,7 +572,7 @@ function isolateSolve(rng: Rng): Problem {
       for (const t of sols) if (!pvs.some((pv) => close({ sin: Math.sin, cos: Math.cos, tan: Math.tan }[b](rad(t)), pv, 1e-7))) return 'bad solution'
       return sols.length ? null : 'none'
     },
-  )
+  ))
 }
 
 export const castKinds11: Kind[] = [
@@ -576,7 +581,7 @@ export const castKinds11: Kind[] = [
   { id: 'ratiosign', test: 'all', label: 'One ratio and a sign', group: 'Ratios', make: ratioSign },
   { id: 'signs11', test: 'all', label: 'Signs without a calculator', group: 'Ratios', make: signs },
   { id: 'exactexpr', test: 'all', label: 'Exact expressions', group: 'Ratios', make: exactExpr },
-  { id: 'solvecast', test: 'all', label: 'Solve with CAST', group: 'Equations', make: solveCast },
-  { id: 'isolate', test: 'all', label: 'Isolate, then solve', group: 'Equations', make: isolateSolve },
+  { id: 'solvecast', printLast: true, test: 'all', label: 'Solve with CAST', group: 'Equations', make: solveCast },
+  { id: 'isolate', printLast: true, test: 'all', label: 'Isolate, then solve', group: 'Equations', make: isolateSolve },
 ]
 

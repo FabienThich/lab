@@ -1,7 +1,8 @@
 /* oxlint-disable react/only-export-components -- a lookup of toolbox sections */
 import { useState, type ReactNode } from 'react'
 import { Plane } from '../components/Plane'
-import { Derivation, Frac, Slider, Par } from '../components/ui'
+import { Derivation, Frac, Slider, Par, Sqrt } from '../components/ui'
+import { MORE_PROOFS } from './moreProofs'
 import { BohrDiagram, ELEMENTS } from './snc1w/chemistry'
 
 /* ---------- Grade 11 identities: everything comes from the unit circle ---------- */
@@ -10,7 +11,7 @@ type Ex = 'z' | 'one' | 'half' | 'r2' | 'r3'
 const EXACT_REF: Record<number, [Ex, Ex]> = { 0: ['one', 'z'], 30: ['r3', 'half'], 45: ['r2', 'r2'], 60: ['half', 'r3'], 90: ['z', 'one'] }
 const exNode = (e: Ex): ReactNode =>
   ({ z: '0', one: '1', half: <Frac n="1" d="2" />, r2: <Frac n="√2" d="2" />, r3: <Frac n="√3" d="2" /> })[e]
-/** the square of each exact value, for cos² θ + sin² θ */
+/** the square of each exact value, for sin² θ + cos² θ */
 const exSquare = (e: Ex): ReactNode => ({ z: '0', one: '1', half: <Frac n="1" d="4" />, r2: <Frac n="1" d="2" />, r3: <Frac n="3" d="4" /> })[e]
 
 /** every multiple of 30° and 45° from 0° to 330° */
@@ -110,8 +111,8 @@ function UnitCircleProof() {
           {ex && !(ex[0] === 'z' || ex[0] === 'one') && <span className="text-muted"> ≈ ({fmt(c)}, {fmt(s)})</span>}
         </div>
         <div className="math">
-          <span className="text-side-a">cos² θ</span> + <span className="text-side-b">sin² θ</span> ={' '}
-          {ex ? <>{exSquare(ex[0])} + {exSquare(ex[1])}</> : <>{(c * c).toFixed(3)} + {(s * s).toFixed(3)}</>} = <span className="text-side-c">1</span>
+          <span className="text-side-b">sin² θ</span> + <span className="text-side-a">cos² θ</span> ={' '}
+          {ex ? <>{exSquare(ex[1])} + {exSquare(ex[0])}</> : <>{(s * s).toFixed(3)} + {(c * c).toFixed(3)}</>} = <span className="text-side-c">1</span>
         </div>
         <p className="text-base text-muted">
           Drag θ anywhere, or tap a dot on the circle to jump to a special angle: the total never moves. The point on the unit circle is (cos θ, sin θ), and Pythagoras in the triangle says the two legs squared add to the
@@ -123,7 +124,7 @@ function UnitCircleProof() {
 }
 
 const identityLines = [
-  { math: <><span className="text-side-a">cos² θ</span> + <span className="text-side-b">sin² θ</span> = 1</>, note: 'Pythagoras on the unit circle (the picture above)' },
+  { math: <><span className="text-side-b">sin² θ</span> + <span className="text-side-a">cos² θ</span> = 1</>, note: 'Pythagoras on the unit circle (the picture above)' },
   { math: <>tan θ = <Frac n="y" d="x" /> = <Frac n="sin θ" d="cos θ" /></>, note: 'slope of the radius: rise over run' },
   { math: <>csc θ = <Frac n="1" d="sin θ" />, sec θ = <Frac n="1" d="cos θ" />, cot θ = <Frac n="cos θ" d="sin θ" /></>, note: 'the reciprocals are definitions' },
   { math: <><Frac n="sin² θ" d="cos² θ" /> + <Frac n="cos² θ" d="cos² θ" /> = <Frac n="1" d="cos² θ" /></>, note: 'divide sin² + cos² = 1 by cos²' },
@@ -163,7 +164,7 @@ const equationLines = (rad: boolean) => [
   { math: <>Reference angle α: ignore the sign, use special triangles</>, note: <>α is always between 0 and {rad ? <Frac n="π" d="2" /> : '90°'}</> },
   { math: <>Use CAST to pick the two quadrants with the right sign</>, note: 'the picture: each letter says which ratio is positive there' },
   { math: <>Turn α into an angle in each quadrant</>, note: rad ? 'π − α, π + α or 2π − α' : '180° − α, 180° + α or 360° − α' },
-  { math: <>Check: is each angle inside the interval? Did you list them all?</>, note: 'the spinning circle in each solution shows every one' },
+  { math: <>Check: is each angle inside the interval? Did you list them all?</>, note: 'the CAST diagram in each question shows every one' },
 ]
 
 /* ---------- quadratic sequences: why the second difference is 2a ---------- */
@@ -357,7 +358,7 @@ const electricityLines = [
   { math: <>contact gives the same charge · induction gives the opposite charge on the near side</>, note: 'grounding lets extra charge flow away into Earth' },
   { math: <>V = IR</>, note: 'proved on the Ohm’s law page: the slope of the V–I graph is R' },
   { math: <>series: R<sub>T</sub> = R₁ + R₂ + … &nbsp;&nbsp; parallel: <Frac n="1" d={<>R<sub>T</sub></>} /> = <Frac n="1" d="R₁" /> + <Frac n="1" d="R₂" /> + …</>, note: 'series: same current, voltages add · parallel: same voltage, currents add' },
-  { math: <>P = VI &nbsp;&nbsp; E = P × t &nbsp;&nbsp; cost = E × price per kWh</>, note: 'change watts to kilowatts (÷ 1000) before finding kWh' },
+  { math: <>P = VI &nbsp;&nbsp; E = P × t &nbsp;&nbsp; cost = E × price per kWh</>, note: 'change watts to kilowatts (divide by 1000) before finding kWh' },
   { math: <>efficiency = <Frac n="useful energy out" d="total energy in" /> × 100%</>, note: 'never more than 100%: the rest is wasted, mostly as heat' },
 ]
 
@@ -366,7 +367,8 @@ const polyLines = [
   { math: <>P(x) = (x − a)Q(x) + R → P(a) = 0 × Q(a) + R = R</>, note: 'the remainder theorem: put x = a into the division statement' },
   { math: <>R = 0 ⟺ (x − a) is a factor ⟺ P(a) = 0</>, note: 'the factor theorem is the remainder theorem with no remainder' },
   { math: <>sign chart: the sign flips at each zero of odd order, and the right end has the sign of a</>, note: 'how to solve a polynomial inequality' },
-  { math: <>f(x) = <Frac n="ax + b" d="cx + d" /> = <Frac n="a + b ÷ x" d="c + d ÷ x" /> → <Frac n="a" d="c" /> as x grows</>, note: 'divide top and bottom by x: the horizontal asymptote' },
+  { math: <>f(x) = <Frac n="ax + b" d="cx + d" /> = <Frac n={<>a + <Frac n="b" d="x" /></>} d={<>c + <Frac n="d" d="x" /></>} /> → <Frac n="a" d="c" /> as x grows</>, note: 'divide top and bottom by x: the horizontal asymptote' },
+  ...MORE_PROOFS.polynomials12,
 ]
 const logLines = [
   { math: <>log<sub>b</sub> y = x ⟺ b<sup>x</sup> = y</>, note: 'the log is the inverse of the exponential: it returns the exponent' },
@@ -375,6 +377,7 @@ const logLines = [
   { math: <>b<sup>x</sup> = c → x log b = log c → x = <Frac n="log c" d="log b" /></>, note: 'take log of both sides, then divide' },
   { math: <>M = log <Par><Frac n="I" d="I₀" /></Par>, β = 10 log <Par><Frac n="I" d="I₀" /></Par>, pH = −log [H⁺]</>, note: 'log scales record the exponent of 10, so equal steps mean equal multiplying (proved on the Log scales page)' },
   { math: <>check every answer: log of zero or a negative number is undefined</>, note: 'why log equations can have extraneous roots' },
+  ...MORE_PROOFS.logs12,
 ]
 const rateLines = [
   { math: <>AROC = <Frac n="f(b) − f(a)" d="b − a" /></>, note: 'the slope of the secant through two points on the graph' },
@@ -382,13 +385,15 @@ const rateLines = [
   { math: <>(f ∘ g)(x) = f(g(x))</>, note: 'inside function first, then the outer one; the order matters' },
   { math: <>domain of f(g(x)): x is allowed in g, and g(x) is allowed in f</>, note: 'x has to make it through both functions; find this before you simplify' },
   { math: <>even: f(−x) = f(x) &nbsp;&nbsp; odd: f(−x) = −f(x)</>, note: 'a polynomial with only even powers is even; only odd powers is odd' },
+  ...MORE_PROOFS.rates12,
 ]
 
 const quad10Lines = [
   { math: <>(px + q)(rx + s) = prx² + (ps + qr)x + qs</>, note: 'four products (the algebra tiles page draws them as four rectangles)' },
   { math: <>x² + bx + c = (x + m)(x + n) when mn = c and m + n = b</>, note: 'factoring runs the expansion backwards' },
-  { math: <>x² + bx = (x + <Frac n="b" d="2" />)² − <Par><Frac n="b" d="2" /></Par>²</>, note: 'completing the square: the missing corner of the square' },
+  { math: <>x² + bx = <Par>x + <Frac n="b" d="2" /></Par>² − <Par><Frac n="b" d="2" /></Par>²</>, note: 'completing the square: the missing corner of the square' },
   { math: <>ax² + bx + c = 0 → x = <Frac n={<>−b ± √(b² − 4ac)</>} d="2a" /></>, note: 'complete the square on the general equation; b² − 4ac decides how many roots' },
+  ...MORE_PROOFS.quadratics10,
 ]
 const geo10Lines = [
   { math: <>d = √(Δx² + Δy²)</>, note: 'the segment is the hypotenuse of a right triangle with legs Δx and Δy' },
@@ -396,19 +401,21 @@ const geo10Lines = [
   { math: <>m₁ × m₂ = −1</>, note: 'turn a line 90° and its rise and run swap, with one sign flipped' },
   { math: <>x² + y² = r²</>, note: 'Pythagoras for every point a distance r from the origin' },
   { math: <>add or subtract the equations to eliminate a variable</>, note: 'the solution is the point that lies on both lines' },
+  ...MORE_PROOFS.lines10,
 ]
 const trig10Lines = [
   { math: <>similar triangles → equal ratios of matching sides</>, note: 'so in every right triangle with angle θ, opposite over hypotenuse is the same number: sin θ' },
-  { math: <>SOH CAH TOA</>, note: 'sin = opposite ÷ hypotenuse, cos = adjacent ÷ hypotenuse, tan = opposite ÷ adjacent' },
+  { math: <>SOH CAH TOA</>, note: <>sin = <Frac n="opposite" d="hypotenuse" />, cos = <Frac n="adjacent" d="hypotenuse" />, tan = <Frac n="opposite" d="adjacent" /></> },
   { math: <><Frac n="a" d="sin A" /> = <Frac n="b" d="sin B" /></>, note: 'drop an altitude h: h = b sin A = a sin B' },
   { math: <>c² = a² + b² − 2ab cos C</>, note: 'Pythagoras with a correction term; when C = 90°, cos C = 0' },
+  ...MORE_PROOFS.trig10,
 ]
 
 const number9Lines = [
   { math: <>a<sup>m</sup> × a<sup>n</sup> = a<sup>m + n</sup></>, note: 'count the factors: m of them, then n more' },
-  { math: <>a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m − n</sup>, so a⁰ = a<sup>n</sup> ÷ a<sup>n</sup> = 1</>, note: 'n factors cancel; a number divided by itself is 1' },
+  { math: <><Frac n={<>a<sup>m</sup></>} d={<>a<sup>n</sup></>} /> = a<sup>m − n</sup>, so a⁰ = <Frac n={<>a<sup>n</sup></>} d={<>a<sup>n</sup></>} /> = 1</>, note: 'n factors cancel; a number divided by itself is 1' },
   { math: <>(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup></>, note: 'n groups of m factors' },
-  { math: <>p% = <Frac n="p" d="100" /></>, note: 'percent means “out of 100”; a p% increase multiplies by 1 + p ÷ 100' },
+  { math: <>p% = <Frac n="p" d="100" /></>, note: <>percent means “out of 100”; a p% increase multiplies by 1 + <Frac n="p" d="100" /></> },
   { math: <>I = Prt</>, note: 'simple interest: the same P × r every year, for t years' },
 ]
 const algebra9Lines = [
@@ -440,6 +447,7 @@ const appLines = [
   { math: <>f″ &gt; 0 concave up, f″ &lt; 0 concave down</>, note: 'the slope itself is increasing or decreasing' },
   { math: <>v = s′, a = v′ = s″</>, note: 'velocity is the rate of change of position; acceleration of velocity' },
   { math: <>related rates: differentiate the equation with respect to t</>, note: 'chain rule on every variable that changes with time' },
+  ...MORE_PROOFS.applications12,
 ]
 const countLines = [
   { math: <>n! = n × (n − 1) × … × 1</>, note: 'fill n slots: n choices, then one fewer each time' },
@@ -450,6 +458,7 @@ const countLines = [
   { math: <>P(A) = <Frac n="favourable outcomes" d="all outcomes" />, P(not A) = 1 − P(A)</>, note: '“at least one” is easiest as 1 − P(none)' },
   { math: <>P(A or B) = P(A) + P(B) − P(A and B)</>, note: 'the overlap is counted twice otherwise' },
   { math: <>P(B | A) = <Frac n="P(A and B)" d="P(A)" />, P(A and B) = P(A) × P(B | A)</>, note: 'given A, only the outcomes in A count' },
+  ...MORE_PROOFS.counting12,
 ]
 const distLines = [
   { math: <>E(X) = Σ x · P(x)</>, note: 'the long-run average: play many times and the average settles here' },
@@ -457,13 +466,15 @@ const distLines = [
   { math: <>P(X = k) = <Frac n={<><sub>r</sub>C<sub>k</sub> × <sub>N − r</sub>C<sub>n − k</sub></>} d={<><sub>N</sub>C<sub>n</sub></>} />, E(X) = <Frac n="nr" d="N" /></>, note: 'hypergeometric: choosing without replacement' },
   { math: <>68% within 1σ, 95% within 2σ, 99.7% within 3σ</>, note: 'areas under the normal curve (the Galton board builds it)' },
   { math: <>z = <Frac n="x − μ" d="σ" /></>, note: 'how many standard deviations from the mean; the z-table gives the area to the left' },
+  ...MORE_PROOFS.distributions12,
 ]
 const statLines = [
   { math: <>μ = <Frac n="Σx" d="n" />, Σ(x − μ) = 0</>, note: 'the distances from the mean always cancel' },
-  { math: <>σ = √<span className="inline-flex items-center">(<Frac n="Σ(x − μ)²" d="n" />)</span></>, note: 'square the distances, average them, square-root back to the data’s units; a sample divides by n − 1' },
+  { math: <>σ = <Sqrt><Frac n="Σ(x − μ)²" d="n" /></Sqrt></>, note: 'square the distances, average them, square-root back to the data’s units; a sample divides by n − 1' },
   { math: <>r = <Frac n="Σ(x − x̄)(y − ȳ)" d="√(Σ(x − x̄)² Σ(y − ȳ)²)" /></>, note: 'add the rectangles from the mean point: positive ones up-right and down-left' },
   { math: <>m = <Frac n="Σ(x − x̄)(y − ȳ)" d="Σ(x − x̄)²" />, b = ȳ − mx̄</>, note: 'the vertex of the parabola of squared residuals; the line passes through (x̄, ȳ)' },
   { math: <>residual = actual − predicted</>, note: 'interpolate inside the data; extrapolating outside it is unreliable' },
+  ...MORE_PROOFS.statistics12,
 ]
 const vecLines = [
   { math: <>|u| = √(x² + y² + z²)</>, note: 'Pythagoras twice: across the floor, then up' },
@@ -471,11 +482,13 @@ const vecLines = [
   { math: <>|u × v| = |u||v| sin θ</>, note: 'base × height of the parallelogram' },
   { math: <>r = r₀ + tm</>, note: 'start at a point, travel any multiple of the direction' },
   { math: <>n · (r − r₀) = 0 → Ax + By + Cz + D = 0</>, note: 'every vector lying in the plane is perpendicular to the normal' },
+  ...MORE_PROOFS.vectors12,
 ]
 
 export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
-  'exponential-11': { title: 'Why equal bases mean equal exponents', body: <><OneToOne /><Derivation lines={expEqLines} /></> },
-  'discrete-11': { title: 'Why tₙ = a + (n − 1)d and tₙ = arⁿ⁻¹, and why constant second differences mean a quadratic', body: <><Jumps /><Derivation lines={sequenceLines} /><Derivation lines={quadSeqLines} /></> },
+  'functions-11': { title: 'Why the function rules work', body: <Derivation lines={MORE_PROOFS.functions11} /> },
+  'exponential-11': { title: 'Why equal bases mean equal exponents', body: <><OneToOne /><Derivation lines={expEqLines} /><Derivation lines={MORE_PROOFS.exponential11} /></> },
+  'discrete-11': { title: 'Why tₙ = a + (n − 1)d and tₙ = arⁿ⁻¹, and why constant second differences mean a quadratic', body: <><Jumps /><Derivation lines={sequenceLines} /><Derivation lines={quadSeqLines} /><Derivation lines={MORE_PROOFS.finance11} /></> },
   'trig-11': { title: 'Where the identities come from, and how to find every angle', body: <><UnitCircleProof /><Derivation lines={identityLines} /><Cast rad={false} /><Derivation lines={equationLines(false)} /></> },
   'chemistry-9': { title: 'The rules these questions use', body: <><div className="grid gap-2 sm:grid-cols-2"><div><BohrDiagram el={ELEMENTS[10]} e={11} /><p className="text-center text-sm text-muted">sodium: 2, 8, 1</p></div><div><BohrDiagram el={ELEMENTS[16]} e={18} /><p className="text-center text-sm text-muted">the chloride ion Cl⁻: 2, 8, 8</p></div></div><Derivation lines={chemistryLines} /></> },
   'biology-9': { title: 'The rules these questions use', body: <Derivation lines={biologyLines} /> },
@@ -491,7 +504,7 @@ export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'polynomials-12': { title: 'Why these rules work', body: <Derivation lines={polyLines} /> },
   'logs-12': { title: 'Where the log laws come from', body: <Derivation lines={logLines} /> },
   'rates-12': { title: 'Secants, tangents and compositions', body: <Derivation lines={rateLines} /> },
-  'exam-12-mhf4u': { title: 'The rules for the whole course', body: <><Derivation lines={polyLines} /><Derivation lines={logLines} /><Derivation lines={compoundLines} /><Derivation lines={rateLines} /></> },
+  'exam-12-mhf4u': { title: 'The rules for the whole course', body: <><Derivation lines={polyLines} /><Derivation lines={logLines} /><Derivation lines={MORE_PROOFS.trig12} /><Derivation lines={compoundLines} /><Derivation lines={rateLines} /></> },
   'quadratics-10': { title: 'Where the quadratic tools come from', body: <Derivation lines={quad10Lines} /> },
   'geometry-10': { title: 'Distance, midpoint, slopes and circles', body: <Derivation lines={geo10Lines} /> },
   'trig-10': { title: 'Why the trig ratios and laws work', body: <Derivation lines={trig10Lines} /> },
@@ -508,5 +521,5 @@ export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'exam-12-mdm4u': { title: 'The rules for the whole course', body: <><Derivation lines={countLines} /><Derivation lines={distLines} /><Derivation lines={statLines} /></> },
   'vectors-12': { title: 'Why the vector formulas work', body: <Derivation lines={vecLines} /> },
   'exam-12-mcv4u': { title: 'The rules for the whole course', body: <><Derivation lines={derivLines} /><Derivation lines={appLines} /><Derivation lines={vecLines} /></> },
-  'trig-12': { title: 'Proving the compound angle formula', body: <><UnitCircleProof /><Derivation lines={compoundLines} /><Cast rad /><Derivation lines={equationLines(true)} /></> },
+  'trig-12': { title: 'Radians, and proving the compound angle formula', body: <><Derivation lines={MORE_PROOFS.trig12} /><UnitCircleProof /><Derivation lines={compoundLines} /><Cast rad /><Derivation lines={equationLines(true)} /></> },
 }

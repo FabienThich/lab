@@ -277,7 +277,7 @@ function heat(rng: Rng): Problem {
   const c = toK ? rng.pick([-196, -80, -40, -18, -10, 0, 15, 22, 25, 37, 60, 100, 150, 250]) : rng.pick([4, 77, 150, 200, 250, 263, 288, 300, 310, 373, 450, 500, 1000]) - 273
   const k = c + 273
   const right = toK ? `${k} K` : `${c} °C`.replace('-', '−')
-  const steps: PStep[] = [{ ask: 'Choose one:', choices: textChoices(rng, right, toK ? [[`${c - 273} K`.replace('-', '−'), 'Add 273 to go to kelvin.'], [`${-c + 273} K`, 'T_K = T_C + 273.'], [`${c + 100} K`, 'Add 273.']] : [[`${k + 273} °C`, 'Subtract 273 to go to Celsius.'], [`${273 - k} °C`.replace('-', '−'), 'T_C = T_K − 273.'], [`${k - 100} °C`.replace('-', '−'), 'Subtract 273.']]) }]
+  const steps: PStep[] = [{ ask: 'Choose one:', choices: textChoices(rng, right, toK ? [[`${c - 273} K`.replace('-', '−'), 'Add 273 to go to kelvin.'], [`${-c + 273} K`.replace('-', '−'), 'T_K = T_C + 273.'], [`${c + 100} K`.replace('-', '−'), 'Add 273.']] : [[`${k + 273} °C`, 'Subtract 273 to go to Celsius.'], [`${273 - k} °C`.replace('-', '−'), 'T_C = T_K − 273.'], [`${k - 100} °C`.replace('-', '−'), 'Subtract 273.']]) }]
   return prob(toK ? <>Convert {`${c}`.replace('-', '−')} °C to kelvin.</> : <>Convert {k} K to degrees Celsius.</>, steps, [
     { math: <>T<sub>K</sub> = T<sub>C</sub> + 273</>, note: '0 K is absolute zero, −273 °C' },
     { math: <>{toK ? `${c} + 273 = ${k} K`.replace('-', '−') : `${k} − 273 = ${c} °C`.replace(/= -/, '= −')}</>, note: '' },

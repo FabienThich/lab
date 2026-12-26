@@ -12,17 +12,19 @@ export function Frac({ n, d }: { n: ReactNode; d: ReactNode }) {
 }
 
 /* A typed "√3" can't stretch: its bar stops short and a tall glyph pokes through a fraction line. rootify turns
-   √3, √x and √(…) in text into the drawn <Sqrt>, whose bar covers the whole number. */
-const ROOT_RE = /√(\(([^()]*)\)|\d+(?:\.\d+)?|[A-Za-z](?![A-Za-z]))/g
+   √3, √x and √(…) in text into the drawn <Sqrt>, whose bar covers the whole number (brackets inside the root are fine: "√((x + 1)² + 4)").
+   It also sets vectors like u⃗ in the math font: the plain text font has no arrow and shows a box. */
+const ROOT_RE = /√(\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|\d+(?:\.\d+)?|[A-Za-z](?![A-Za-z]))|[A-Za-zτ]+\u20D7/g
 const NO_ROOT = new Set(['svg', 'text', 'tspan', 'title', 'option', 'textarea', 'input', 'code'])
 // oxlint-disable-next-line react/only-export-components -- Frac and Sqrt need it, and it needs them
-export function rootify(node: ReactNode): ReactNode {
+export function rootify(node: ReactNode, deep = false): ReactNode {
   if (typeof node === 'string') {
-    if (!node.includes('√')) return node
+    if (!node.includes('√') && !node.includes('\u20D7')) return node
     const out: ReactNode[] = []
     let last = 0, i = 0
     for (const m of node.matchAll(ROOT_RE)) {
-      out.push(node.slice(last, m.index), <Sqrt key={`r${i++}`}>{m[2] ?? m[1]}</Sqrt>)
+      const key = `r${i++}`
+      out.push(node.slice(last, m.index), m[1] ? <Sqrt key={key}>{rootify(m[2] ?? m[1], deep)}</Sqrt> : <span key={key} className="math">{m[0]}</span>)
       last = m.index + m[0].length
     }
     if (!i) return node
@@ -30,12 +32,74 @@ export function rootify(node: ReactNode): ReactNode {
     return out
   }
   // spread into a fragment: a returned array would make React ask for keys on children that never needed them
-  if (Array.isArray(node)) return createElement(Fragment, null, ...node.map(rootify))
+  if (Array.isArray(node)) return createElement(Fragment, null, ...joinRoots(node).map((k) => rootify(k, deep)))
   if (!isValidElement(node)) return node
   const el = node as ReactElement<{ children?: ReactNode }>
   const kids = el.props.children
+  if (deep && typeof el.type === 'function' && el.type !== Sqrt && typeof kids !== 'function') {
+    const type = el.type as Fn
+    return isStandIn.has(type) ? node : createElement(standIn(type), { ...el.props, key: el.key })
+  }
   if (kids === undefined || typeof kids === 'function' || el.type === Sqrt || (typeof el.type === 'string' && NO_ROOT.has(el.type))) return node
-  return Array.isArray(kids) ? cloneElement(el, undefined, ...kids.map(rootify)) : cloneElement(el, undefined, rootify(kids))
+  return Array.isArray(kids) ? cloneElement(el, undefined, ...joinRoots(kids).map((k) => rootify(k, deep))) : cloneElement(el, undefined, rootify(kids, deep))
+}
+
+/** JSX splits "√{n}" and "√({a} + {b})" into pieces: put each root back together so its bar covers all of it. */
+function joinRoots(kids: ReactNode[]): ReactNode[] {
+  const isText = (k: ReactNode) => typeof k === 'string' || typeof k === 'number'
+  if (!kids.some((k) => typeof k === 'string' && k.includes('√'))) return kids
+  const list: ReactNode[] = []
+  for (const k of kids) {
+    if (k === null || k === undefined || typeof k === 'boolean') continue
+    if (isText(k) && typeof list[list.length - 1] === 'string') list[list.length - 1] = `${list[list.length - 1] as string}${k as string}`
+    else list.push(typeof k === 'number' ? String(k) : k)
+  }
+  const out: ReactNode[] = []
+  for (let i = 0; i < list.length; i++) {
+    const t = list[i]
+    if (typeof t !== 'string') { out.push(t); continue }
+    // a root sign right before an element, like √ and then a fraction
+    if (t.endsWith('√') && i + 1 < list.length) {
+      out.push(t.slice(0, -1), <Sqrt key={`j${i}`}>{list[++i]}</Sqrt>)
+      continue
+    }
+    // √( … ) with elements inside: find the bracket that closes it, which may be in a later piece
+    const from = t.lastIndexOf('√(')
+    let depth = 0, end = -1, j = i, k = from + 1
+    if (from >= 0) {
+      for (; j < list.length && end < 0; j++, k = 0) {
+        const u = list[j]
+        if (typeof u !== 'string') continue
+        for (; k < u.length; k++) {
+          if (u[k] === '(') depth++
+          if (u[k] === ')' && --depth === 0) { end = k; break }
+        }
+      }
+      j--
+    }
+    if (from >= 0 && end >= 0 && j > i) {
+      const last = list[j] as string
+      out.push(t.slice(0, from), <Sqrt key={`j${i}`}>{createElement(Fragment, null, t.slice(from + 2), ...list.slice(i + 1, j), last.slice(0, end))}</Sqrt>)
+      list[j] = last.slice(end + 1)
+      i = j - 1
+    } else out.push(t)
+  }
+  return out
+}
+
+/* deep: roots drawn inside small components (<Terms>, <VR> …) can't be seen from outside, so each component is swapped for
+   one that draws the same thing and then fixes its roots. One stand-in per component, so hooks inside it still work. */
+type Fn = (props: object) => ReactNode
+const standIns = new WeakMap<Fn, Fn>()
+const isStandIn = new WeakSet<Fn>()
+function standIn(type: Fn): Fn {
+  let f = standIns.get(type)
+  if (!f) {
+    f = (props) => rootify(type(props), true)
+    standIns.set(type, f)
+    isStandIn.add(f)
+  }
+  return f
 }
 
 /** Round brackets that stretch to the height of what's inside, so they cover a whole stacked fraction. */

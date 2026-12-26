@@ -56,7 +56,7 @@ function similar2(rng: Rng): Problem {
   const ans = big[j]
   const names = ['AB', 'BC', 'CA'], names2 = ['DE', 'EF', 'FD']
   const steps: PStep[] = [
-    { ask: 'Step 1: scale factor (big ÷ small)', choices: numChoices(rng, k, [[1 / k, 'Divide the new triangle’s side by the matching side of the original.'], [big[i] - base[i], 'A scale factor multiplies; it isn’t a difference.'], [k + 1, `Check: ${nm(big[i])} ÷ ${base[i]}.`]], (x) => nm(x, 2)), show: showLine(<>k = <Frac n={nm(big[i])} d={base[i]} /> = {nm(k)}</>) },
+    { ask: 'Step 1: scale factor (new side over matching side)', choices: numChoices(rng, k, [[1 / k, 'Divide the new triangle’s side by the matching side of the original.'], [big[i] - base[i], 'A scale factor multiplies; it isn’t a difference.'], [k + 1, `Check: ${nm(big[i])} ÷ ${base[i]}.`]], (x) => nm(x, 2)), show: showLine(<>k = <Frac n={nm(big[i])} d={base[i]} /> = {nm(k)}</>) },
     { ask: `Step 2: ${names2[j]}`, choices: numChoices(rng, ans, [[base[j] / k, 'Multiply by the scale factor, don’t divide.'], [base[j] + (big[i] - base[i]), 'Similar triangles scale by multiplying, not by adding the same amount.'], [base[j] * k * k, 'Multiply once by k.']], (x) => nm(x, 2)) },
   ]
   return prob(<>△ABC ~ △DEF. In △ABC, AB = {base[0]}, BC = {base[1]}, CA = {base[2]}. In △DEF, {names2[i]} = {nm(big[i])}. Find {names2[j]}.</>, steps, [

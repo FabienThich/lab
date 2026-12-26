@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac } from '../../components/ui'
+import { Frac, Sqrt } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { close } from '../fmt'
 import { checkChoices, type Kind, type Line, type PStep, type Problem } from '../types'
@@ -162,7 +162,7 @@ function convert(rng: Rng): Problem {
     sol.push(
       { math: toKmh(ms.toFixed(1), kmhv), note: 'each fraction equals 1; the units on top and bottom cancel' },
       { math: <>Δd = <Conv start={[dkm.toFixed(1), 'km', '']} factors={[[['1000', 'm'], ['1', 'km']]]} result={`${dkm * 1000} m`} /></>, note: 'm/s needs metres' },
-      { math: <>{T} = <Frac n="Δd" d="v" /> = <Frac n={`${dkm * 1000} m`} d={`${ms.toFixed(1)} m/s`} /> = {sq(t, 's')}</>, note: 'rearrange v = Δd ÷ Δt' },
+      { math: <>{T} = <Frac n="Δd" d="v" /> = <Frac n={`${dkm * 1000} m`} d={`${ms.toFixed(1)} m/s`} /> = {sq(t, 's')}</>, note: <>rearrange v = <Frac n="Δd" d="Δt" /></> },
     )
   }
   return prob(prompt, steps, sol)
@@ -251,7 +251,7 @@ function dtGraph(rng: Rng): Problem {
     [
       { math: <>v = slope = <Frac n="Δd" d="Δt" /> = {vTxt(vSeg)}</>, note: `from ${ts[seg]} s to ${ts[seg + 1]} s the car is ${dtWords(vSeg)}` },
       { math: <>d = {ys.slice(1).map((y, i) => sf(Math.abs(y - ys[i]), 2)).join(' + ')} = {sq(dist, 'm')}</>, note: 'add how far it moves in each interval' },
-      { math: <>{D} = {ss(ys[n])} m − {ss(ys[0])} m = {gv(disp)} m, so v = <Frac n={`${gv(disp)} m`} d={`${ts[n]} s`} /> = {vTxt(vAv)}</>, note: 'average velocity = displacement ÷ total time' },
+      { math: <>{D} = {ss(ys[n])} m − {ss(ys[0])} m = {gv(disp)} m, so v = <Frac n={`${gv(disp)} m`} d={`${ts[n]} s`} /> = {vTxt(vAv)}</>, note: <>average velocity = <Frac n="displacement" d="total time" /></> },
     ],
     () => (ys.every((y) => Number.isInteger(y)) ? null : 'bad data'),
     () => <MotionGraph ts={ts} ys={ys} yStep={2} yName={`position d (m [${ax.pos}])`} hi={[seg, seg + 1]} />,
@@ -447,7 +447,7 @@ function freeFall(rng: Rng): Problem {
       steps,
       [
         { math: <>v<sub>1</sub> = 0, a = +9.8 m/s², Δd = +{h.toFixed(1)} m</>, note: '“dropped” means v₁ = 0; let down be positive' },
-        { math: <>Δd = {half}aΔt² ⇒ Δt = √(<Frac n={`2(${h.toFixed(1)})`} d="9.8" />) = {sq(t, 's')}</>, note: 'equation 3 with v₁ = 0' },
+        { math: <>Δd = {half}aΔt² ⇒ Δt = <Sqrt><Frac n={`2(${h.toFixed(1)})`} d="9.8" /></Sqrt> = {sq(t, 's')}</>, note: 'equation 3 with v₁ = 0' },
         { math: <>{v2} = √(2(9.8)({h.toFixed(1)})) = {vq(v, 'm/s', UD)}</>, note: 'equation 5' },
       ],
     )

@@ -139,7 +139,7 @@ function rr12(rng: Rng): Problem {
   if (mode === 'ripple') {
     const dr = rng.pick([2, 3, 4, 5]), r = rng.pick([4, 5, 6, 8, 10, 12])
     const dA = 2 * PI * r * dr
-    const steps: PStep[] = [{ ask: 'dA/dt ≈', choices: numChoices(rng, dA, [[PI * r * r, 'That’s the area; you need how fast it changes.'], [2 * PI * dr, 'Multiply by r too: dA/dt = 2πr dr/dt.'], [PI * r * dr, 'The derivative of πr² is 2πr.']], (v) => `${nm(v, 1)} cm²/s`) }]
+    const steps: PStep[] = [{ ask: <><Frac n="dA" d="dt" /> ≈</>, choices: numChoices(rng, dA, [[PI * r * r, 'That’s the area; you need how fast it changes.'], [2 * PI * dr, 'Multiply by r too: dA/dt = 2πr dr/dt.'], [PI * r * dr, 'The derivative of πr² is 2πr.']], (v) => `${nm(v, 1)} cm²/s`) }]
     return prob(<>A ripple spreads out in a circle. Its radius grows at {dr} cm/s. How fast is the area growing when the radius is {r} cm?</>, steps, [
       { math: <>A = πr² → <Frac n="dA" d="dt" /> = 2πr <Frac n="dr" d="dt" /></>, note: 'differentiate both sides with respect to time (chain rule)' },
       { math: <><Frac n="dA" d="dt" /> = 2π({r})({dr}) ≈ {nm(dA, 1)} cm²/s</>, note: 'substitute only after differentiating' },
@@ -148,7 +148,7 @@ function rr12(rng: Rng): Problem {
   if (mode === 'balloon') {
     const dV = rng.pick([50, 100, 120, 200]), r = rng.pick([3, 4, 5, 6, 10])
     const dr = dV / (4 * PI * r * r)
-    const steps: PStep[] = [{ ask: 'dr/dt ≈', choices: numChoices(rng, dr, [[dV / ((4 / 3) * PI * r ** 3), 'Differentiate V first: dV/dt = 4πr² dr/dt.'], [dV * 4 * PI * r * r, 'Divide by 4πr², don’t multiply.'], [dV / (4 * PI * r), 'Square the radius.']], (v) => `${nm(v, 3)} cm/s`) }]
+    const steps: PStep[] = [{ ask: <><Frac n="dr" d="dt" /> ≈</>, choices: numChoices(rng, dr, [[dV / ((4 / 3) * PI * r ** 3), 'Differentiate V first: dV/dt = 4πr² dr/dt.'], [dV * 4 * PI * r * r, 'Divide by 4πr², don’t multiply.'], [dV / (4 * PI * r), 'Square the radius.']], (v) => `${nm(v, 3)} cm/s`) }]
     return prob(<>A spherical balloon is inflated at {dV} cm³/s. How fast is the radius increasing when r = {r} cm?</>, steps, [
       { math: <>V = <Frac n="4" d="3" />πr³ → <Frac n="dV" d="dt" /> = 4πr² <Frac n="dr" d="dt" /></>, note: 'chain rule with respect to t' },
       { math: <>{dV} = 4π({r})² <Frac n="dr" d="dt" /> → <Frac n="dr" d="dt" /> ≈ {nm(dr, 3)} cm/s</>, note: '' },
@@ -157,7 +157,7 @@ function rr12(rng: Rng): Problem {
   const [x, y, L] = rng.pick([[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [3, 4, 5]])
   const dx = rng.pick([0.5, 1, 1.5, 2])
   const dy = -(x * dx) / y
-  const steps: PStep[] = [{ ask: 'dy/dt =', choices: numChoices(rng, dy, [[-dx, 'The top and bottom don’t move at the same speed: use x dx/dt + y dy/dt = 0.'], [(x * dx) / y, 'The top slides DOWN: dy/dt is negative.'], [-(y * dx) / x, 'Solve x dx/dt + y dy/dt = 0 for dy/dt: −(x ÷ y) dx/dt.']], (v) => `${nm(v, 2)} m/s`) }]
+  const steps: PStep[] = [{ ask: <><Frac n="dy" d="dt" /> =</>, choices: numChoices(rng, dy, [[-dx, 'The top and bottom don’t move at the same speed: use x dx/dt + y dy/dt = 0.'], [(x * dx) / y, 'The top slides DOWN: dy/dt is negative.'], [-(y * dx) / x, 'Solve x dx/dt + y dy/dt = 0 for dy/dt: −(x ÷ y) dx/dt.']], (v) => `${nm(v, 2)} m/s`) }]
   return prob(<>A {L} m ladder leans against a wall. The bottom slides away at {nm(dx)} m/s. How fast is the top sliding down when the bottom is {x} m from the wall?</>, steps, [
     { math: <>x² + y² = {L}² → 2x <Frac n="dx" d="dt" /> + 2y <Frac n="dy" d="dt" /> = 0</>, note: 'differentiate with respect to time' },
     { math: <>y = √({L}² − {x}²) = {y}</>, note: 'Pythagoras at that moment' },

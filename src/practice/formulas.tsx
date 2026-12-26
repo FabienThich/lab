@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components -- a lookup of formula cards */
 import type { ReactNode } from 'react'
 import { Frac, Par } from '../components/ui'
+import { MORE_FORMULAS } from './moreFormulas'
 
 /**
  * The "Formula" card on formula-based practice questions: each formula, what every letter means, and a link to the
@@ -11,9 +12,11 @@ export type FormulaCard = {
   vars: [ReactNode, ReactNode][]
   /** the topic page that proves it (Grade 9 science has none: its practice stands alone) */
   learn?: { slug: string; title: string }
+  /** the proof is in the toolbox on the practice page, not (or not only) on that topic page */
+  inToolbox?: boolean
 }
 
-const per = 'per compounding period: the yearly rate ÷ the number of periods in a year (as a decimal)'
+const per = 'per compounding period: the yearly rate divided by the number of periods in a year (as a decimal)'
 const periods = 'the number of compounding periods: years × periods in a year'
 
 const arithmetic: FormulaCard = {
@@ -70,6 +73,7 @@ const triangles: FormulaCard = {
 }
 
 export const FORMULAS: Record<string, FormulaCard> = {
+  ...MORE_FORMULAS,
   arules: arithmetic,
   aterm: arithmetic,
   which: arithmetic,
@@ -116,6 +120,8 @@ export const FORMULAS: Record<string, FormulaCard> = {
   },
   laws: triangles,
   ambig: triangles,
+  trapobt: triangles,
+  traplaw: triangles,
   heli: triangles,
   cliff3d: triangles,
   pole3d: triangles,
@@ -383,7 +389,7 @@ export const FORMULAS: Record<string, FormulaCard> = {
   },
   cost: {
     formulas: [<>E = P × t</>, <>cost = E × price per kWh</>],
-    vars: [[<>E</>, 'energy, in kilowatt-hours (kWh)'], [<>P</>, 'power, in kilowatts (kW): watts ÷ 1000'], [<>t</>, 'time, in hours (h)']],
+    vars: [[<>E</>, 'energy, in kilowatt-hours (kWh)'], [<>P</>, 'power, in kilowatts (kW): watts divided by 1000'], [<>t</>, 'time, in hours (h)']],
     learn: { slug: 'electrical-power', title: 'Electrical power' },
   },
   efficiency: {
@@ -391,7 +397,7 @@ export const FORMULAS: Record<string, FormulaCard> = {
     vars: [[<>useful energy out</>, 'the energy in the form you want (light from a bulb, motion from a motor)'], [<>total energy in</>, 'all the electrical energy used']],
   },
   remthm: {
-    formulas: [<>remainder of P(x) ÷ (x − a) = P(a)</>],
+    formulas: [<>when P(x) is divided by (x − a), remainder = P(a)</>],
     vars: [[<>P(x)</>, 'the polynomial being divided'], [<>a</>, 'the value that makes the divisor zero']],
     learn: { slug: 'factor-theorem', title: 'Factor theorem' },
   },
@@ -570,7 +576,7 @@ export const FORMULAS: Record<string, FormulaCard> = {
   },
   pow12: {
     formulas: [<><Frac n="d" d="dx" />xⁿ = nxⁿ⁻¹</>, <><Frac n="d" d="dx" />c = 0</>],
-    vars: [[<>n</>, 'any real exponent: write √x as x to the one half and c ÷ xⁿ as cx⁻ⁿ first'], [<>c</>, 'a constant']],
+    vars: [[<>n</>, <>any real exponent: write √x as x to the one half and <Frac n="c" d="xⁿ" /> as cx⁻ⁿ first</>], [<>c</>, 'a constant']],
     learn: { slug: 'power-rule', title: 'Power rule' },
   },
   prodquot12: {

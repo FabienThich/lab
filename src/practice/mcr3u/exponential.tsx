@@ -53,7 +53,7 @@ function expLaws(rng: Rng): Problem {
         ask: 'Step 1: write it with a root',
         choices: choose(rng, { key: 'ok', content: right }, [
           { key: 'neg', content: <>−{powR(root(P, Q, n), Math.abs(m))}</>, hint: 'A negative exponent means take the reciprocal. It doesn’t make the answer negative.' },
-          { key: 'swap', content: Math.abs(m) === 1 ? <>{P}{Q > 1 ? <>÷{Q}</> : ''}{sup(n)}</> : powR(root(P, Q, Math.abs(m) as 2), n), hint: 'The bottom of the exponent is the root; the top is the power.' },
+          { key: 'swap', content: Math.abs(m) === 1 ? <>{Q > 1 ? <Par><Frac n={P} d={Q} /></Par> : P}{sup(n)}</> : powR(root(P, Q, Math.abs(m) as 2), n), hint: 'The bottom of the exponent is the root; the top is the power.' },
           { key: 'mul', content: <>{nm((P / Q) * (m / n), 3)}</>, hint: 'An exponent is not multiplication.' },
         ]),
         show: showLine(right),
@@ -117,7 +117,7 @@ function expLaws(rng: Rng): Problem {
     steps,
     [
       { math: <Frac n={<>{nm(cn)}{xR(p * n)}{yR(q * n)}</>} d={<>{d === 1 ? '' : d}{xR(r)}{yR(s)}</>} />, note: `power of a product: raise each part to the power ${n} (multiply exponents)` },
-      { math: <>{nm(cn / d)}{xR(res.X)}{yR(res.Y)}</>, note: `divide: ${nm(cn)} ÷ ${d}; subtract exponents (${p * n} − (${nm(r)}) and ${q * n} − (${nm(s)}))` },
+      { math: <>{nm(cn / d)}{xR(res.X)}{yR(res.Y)}</>, note: `divide ${nm(cn)} by ${d}; subtract exponents (${nm(p * n)} − ${r < 0 ? `(${nm(r)})` : r} and ${nm(q * n)} − ${s < 0 ? `(${nm(s)})` : s})` },
       { math: <Mono {...res} />, note: 'a negative exponent moves the factor to the bottom' },
     ],
   )
@@ -184,7 +184,7 @@ function growth(rng: Rng): Problem {
       steps,
       [
         { math: eq, note: `${half ? 'half-life' : 'doubling time'}: the exponent counts periods` },
-        { math: <>A({t}) = {A0}{baseR}{sup(j)}</>, note: `${t} ÷ ${per} = ${j}` },
+        { math: <>A({t}) = {A0}{baseR}{sup(j)}</>, note: <><Frac n={t} d={per} /> = {j}</> },
         { math: <>= {nm(A)}{half ? ' mg' : ''}</>, note: '' },
       ],
     )

@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
-import { Frac } from '../components/ui'
+import { Frac, Par } from '../components/ui'
 
 /**
  * A tiny expression builder. Every expression can
  *  - draw itself as textbook math (r), given the variable's symbol,
  *  - evaluate numerically (f), so the automatic test can confirm that each proof step really is equal,
  *  - give a plain-text key (s), used to drop duplicate answer choices.
+ *  - `tall` says it contains a stacked fraction, so brackets around it are drawn tall
  */
-export type Ex = { r: (v: ReactNode) => ReactNode; f: (t: number) => number; s: string; k: 'atom' | 'sum' | 'prod' | 'frac' }
+export type Ex = { r: (v: ReactNode) => ReactNode; f: (t: number) => number; s: string; k: 'atom' | 'sum' | 'prod' | 'frac'; tall?: boolean }
 
 export type Fn = 'sin' | 'cos' | 'tan' | 'csc' | 'sec' | 'cot'
 const FN: Record<Fn, (t: number) => number> = {
@@ -59,7 +60,10 @@ export const trig = (fn: Fn, p = 1, arg: Arg = ax): Ex => ({
   k: 'atom',
 })
 
-const wrapSum = (e: Ex, v: ReactNode) => (e.k === 'sum' ? <>({e.r(v)})</> : e.r(v))
+const anyTall = (xs: Ex[]) => xs.some((e) => e.tall)
+/** brackets, tall enough for a stacked fraction inside */
+export const brackets = (e: Ex, v: ReactNode) => (e.tall ? <Par><span>{e.r(v)}</span></Par> : <>({e.r(v)})</>)
+const wrapSum = (e: Ex, v: ReactNode) => (e.k === 'sum' ? brackets(e, v) : e.r(v))
 
 /** Sum of signed terms: sum([1, a], [-1, b]) is a − b. */
 export function sum(...terms: [1 | -1, Ex][]): Ex {
@@ -77,6 +81,7 @@ export function sum(...terms: [1 | -1, Ex][]): Ex {
     f: (t) => terms.reduce((acc, [sg, e]) => acc + sg * e.f(t), 0),
     s: terms.map(([sg, e]) => `${sg < 0 ? '-' : '+'}${e.k === 'sum' ? `(${e.s})` : e.s}`).join(''),
     k: 'sum',
+    tall: anyTall(terms.map(([, e]) => e)),
   }
 }
 export const add = (...xs: Ex[]) => sum(...xs.map((e) => [1, e] as [1, Ex]))
@@ -97,6 +102,7 @@ export function mul(...xs: Ex[]): Ex {
     f: (t) => xs.reduce((acc, e) => acc * e.f(t), 1),
     s: xs.map((e) => `(${e.s})`).join('*'),
     k: 'prod',
+    tall: anyTall(xs),
   }
 }
 
@@ -120,17 +126,19 @@ export const frac = (a: Ex, b: Ex): Ex => ({
   f: (t) => a.f(t) / b.f(t),
   s: `[${a.s}]/[${b.s}]`,
   k: 'frac',
+  tall: true,
 })
 
 export const pw = (e: Ex, p: number): Ex => ({
   r: (v) => (
     <>
-      ({e.r(v)}){SUP[p]}
+      {brackets(e, v)}{SUP[p]}
     </>
   ),
   f: (t) => e.f(t) ** p,
   s: `(${e.s})^${p}`,
   k: 'atom',
+  tall: e.tall,
 })
 
 export const neg = (e: Ex): Ex => ({ r: (v) => <>−{wrapSum(e, v)}</>, f: (t) => -e.f(t), s: `-(${e.s})`, k: 'prod' })

@@ -61,6 +61,7 @@ function proof(rng: Rng, T: ProofT, v: ReactNode): Problem {
       ...T.steps.map((st, i) => ({ math: <>= {st.e.r(v)}{i === T.steps.length - 1 ? ' = R.S.' : ''}</>, note: st.why })),
       { math: <>∴ {T.lhs.r(v)} = {T.rhs.r(v)}</>, note: 'the left side was turned into the right side' },
     ],
+    proof: { L: T.lhs, R: T.rhs, lines: T.steps.map((st) => ({ side: 'L', e: st.e, method: '', facts: [], wrong: st.wrong.map(([w]) => w).filter((w) => differs(st.e, w)) })) },
     check: () => {
       const c = checkChoices(steps)
       if (c) return c
@@ -256,7 +257,7 @@ const commonDen: ProofT[] = [
       steps: [
         { e: frac(add(pw(hi, 2), sin2), den), why: 'common denominator sin(1 + cos)', wrong: [[frac(add(hi, sin1), add(sin1, hi)), 'Don’t add the denominators.'], [frac(add(pw(hi, 2), sin2), sin1), 'The common denominator is sin(1 + cos).']] },
         { e: frac(add(one, mul(two, cos1), cos2, sin2), den), why: 'expand (1 + cos)²', wrong: [[frac(add(one, cos2, sin2), den), '(1 + cos)² has a middle term, 2cos.'], [frac(add(one, cos1, cos2, sin2), den), 'The middle term of (1 + cos)² is 2cos.']] },
-        { e: frac(add(two, mul(two, cos1)), den), why: 'cos² + sin² = 1', wrong: [[frac(add(one, mul(two, cos1)), den), 'cos² + sin² = 1, and there was already a 1: 1 + 1 = 2.'], [frac(mul(two, cos1), den), 'cos² + sin² = 1, not 0.']] },
+        { e: frac(add(two, mul(two, cos1)), den), why: 'sin² + cos² = 1', wrong: [[frac(add(one, mul(two, cos1)), den), 'sin² + cos² = 1, and there was already a 1: 1 + 1 = 2.'], [frac(mul(two, cos1), den), 'sin² + cos² = 1, not 0.']] },
         { e: frac(mul(two, hi), den), why: 'factor out 2', wrong: [[frac(mul(two, add(one, mul(two, cos1))), den), '2 + 2cos = 2(1 + cos).'], [frac(mul(two, hi), sin1), 'Keep the whole bottom for now.']] },
         { e: frac(two, sin1), why: 'cancel (1 + cos)', wrong: [[frac(two, den), '(1 + cos) is on the top and the bottom, so it cancels.'], [mul(two, sin1), 'It is 2 over sin, not 2 × sin.']] },
         { e: mul(two, csc1), why: '1 over sin = csc', wrong: [[mul(two, sec1), 'csc goes with sin.'], [mul(two, sin1), '1 over sin is csc, not sin.']] },
@@ -350,7 +351,7 @@ function spot(rng: Rng, trues: Stmt[], falses: Stmt[], vars: string[], radians: 
       if (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) < 1e6 && Math.abs(b) < 1e6 && Math.abs(a - b) > 1e-6)
         return (
           <>
-            Try {v} = {radians ? piR(d / gcd(d, 180), 180 / gcd(d, 180)) : `${d}°`}: the left side ≈ {a.toFixed(3)}, the right side ≈ {b.toFixed(3)}.
+            Try {v} = {radians ? piR(d / gcd(d, 180), 180 / gcd(d, 180)) : `${d}°`}: the left side ≈ {a.toFixed(3).replace('-', '−')}, the right side ≈ {b.toFixed(3).replace('-', '−')}.
           </>
         )
     }
@@ -426,7 +427,7 @@ function compoundProof(rng: Rng): Problem {
     lhs, rhs: result,
     steps: [
       { e: expanded, why: formula, wrong: [[naive, `${F}(A ± B) is not ${F} A ± ${F} B. Use the compound angle formula.`], [wrongSign, `Check the sign: ${formula}.`], [otherFormula, `That’s the ${F === 'sin' ? 'cos' : 'sin'} formula.`]] },
-      { e: subbed, why: <>exact values: sin({piR(cn, cd)}) = {sc}, cos({piR(cn, cd)}) = {cc}</>, wrong: [[swapped, <>On the unit circle, angle {piR(cn, cd)} is the point (cos, sin) = ({cc}, {sc}).</>], [negated, <>Check the signs: angle {piR(cn, cd)} is the point ({cc}, {sc}) on the unit circle.</>]] },
+      { e: subbed, why: <>exact values: sin({piR(cn, cd)}) = {sc < 0 ? '−1' : sc}, cos({piR(cn, cd)}) = {cc < 0 ? '−1' : cc}</>, wrong: [[swapped, <>On the unit circle, angle {piR(cn, cd)} is the point (cos, sin) = ({cc < 0 ? '−1' : cc}, {sc < 0 ? '−1' : sc}).</>], [negated, <>Check the signs: angle {piR(cn, cd)} is the point ({cc < 0 ? '−1' : cc}, {sc < 0 ? '−1' : sc}) on the unit circle.</>]] },
       { e: result, why: 'multiply out; the zero term disappears', wrong: [[flipped, 'Check the sign.'], [other, 'Which term survives? The one multiplied by 0 disappears.']] },
     ],
   }
@@ -465,7 +466,7 @@ const doubleProofs: ProofT[] = [
     lhs: sub(cos4, sin4), rhs: C2x,
     steps: [
       { e: mul(sub(cos2, sin2), add(cos2, sin2)), why: 'difference of squares', wrong: [[pw(sub(cos2, sin2), 2), 'a² − b² = (a − b)(a + b).'], [mul(add(cos2, sin2), add(cos2, sin2)), 'One bracket has a minus.']] },
-      { e: mulB(sub(cos2, sin2), one), why: 'cos² + sin² = 1', wrong: [[mulB(sub(cos2, sin2), zero), 'cos² + sin² = 1, not 0.'], [mulB(sub(cos2, sin2), two), 'cos² + sin² is 1.']] },
+      { e: mulB(sub(cos2, sin2), one), why: 'sin² + cos² = 1', wrong: [[mulB(sub(cos2, sin2), zero), 'sin² + cos² = 1, not 0.'], [mulB(sub(cos2, sin2), two), 'sin² + cos² is 1.']] },
       { e: sub(cos2, sin2), why: 'multiplying by 1 changes nothing', wrong: [[sub(sin2, cos2), 'Keep the order: cos² − sin².'], [one, 'This bracket has a minus; it isn’t 1.']] },
       { e: C2x, why: 'cos² x − sin² x = cos 2x', wrong: [[S2x, 'cos² x − sin² x is cos 2x.'], [neg(C2x), 'Check the order: cos² − sin².']] },
     ],

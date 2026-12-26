@@ -267,7 +267,7 @@ function transform(rng: Rng): Problem {
       { math: eq, note: <>a = {nm(a)}, k = {nm(k)}, d = {nm(d)}, c = {nm(c)}</> },
       { math: join(part(a, k, d, c)), note: 'a and c act on y (vertical); k and d act on x (horizontal, and backwards)' },
       { math: rule(xR(k, d), yR(a, c)), note: 'x: divide by k, then add d. y: multiply by a, then add c.' },
-      { math: <>({nm(p)}, {nm(q)}) → {ptR(right)}</>, note: `x: ${nm(p)} ÷ ${nm(k)}${plus(d)} = ${nm(right[0])}; y: ${nm(a)} × ${nm(q)}${plus(c)} = ${nm(right[1])}` },
+      { math: <>({nm(p)}, {nm(q)}) → {ptR(right)}</>, note: `x: ${nm(p)} divided by ${nm(k)}${plus(d)} = ${nm(right[0])}; y: ${nm(a)} × ${nm(q)}${plus(c)} = ${nm(right[1])}` },
     ],
   )
 }
@@ -324,7 +324,7 @@ function quadMax(rng: Rng): Problem {
   if (ctx === 'ball') {
     const v = rng.pick([10, 20, 30, 40]), h0 = rng.pick([0, 5, 10, 15, 20, 25]), ts = v / 10
     const hmax = h0 + 5 * ts * ts
-    const form = (tt: number, hh: number, sg: string) => <>ℎ(t) = −5(t {sg} {tt})² + {nm(hh)}</>
+    const form = (tt: number, hh: number, sg: string) => <>ℎ(t) = −5(t {sg} {tt})²{plus(hh)}</>
     const steps: PStep[] = [
       {
         ask: 'Step 1: complete the square',
@@ -595,7 +595,7 @@ function rational(rng: Rng): Problem {
     },
   ]
   return prob(
-    <>Simplify and state the restrictions: <Big><Frac n={nm(p)} d={<Terms t={[[1, 'x'], [a, '']]} />} /> + <Frac n={nm(q)} d={<Terms t={[[1, 'x'], [b, '']]} />} /></Big></>,
+    <>Simplify and state the restrictions: <Big><Frac n={nm(p)} d={<Terms t={[[1, 'x'], [a, '']]} />} /> {q < 0 ? '−' : '+'} <Frac n={Math.abs(q)} d={<Terms t={[[1, 'x'], [b, '']]} />} /></Big></>,
     steps,
     [
       { math: <Frac n={<>{nm(p)}({shift('x', -b)}) + {q < 0 ? `(${nm(q)})` : nm(q)}({shift('x', -a)})</>} d={<F2 r={[-a, -b]} />} />, note: 'common denominator: multiply each top by the other bottom' },

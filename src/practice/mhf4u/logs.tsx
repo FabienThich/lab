@@ -230,7 +230,7 @@ function halflife(rng: Rng): Problem {
   const unit = h >= 1000 ? 'years' : rng.pick(['days', 'hours', 'years'])
   const steps: PStep[] = [{ ask: 'Time:', choices: numChoices(rng, t, [[h * left * 2, 'Decay isn’t linear: solve with logs.'], [Math.log(left) / Math.log(0.5), `That’s the number of half-lives; multiply by ${h}.`], [(h * Math.log(0.5)) / Math.log(left), 'Flip it: log of the fraction left goes on top.']], (x) => `${nm(x, 1)} ${unit}`, () => t * rng.pick([0.6, 1.4, 1.7])) }]
   return prob(<>A substance has a half-life of {h} {unit}. How long until a {N0} mg sample decays to {nm(N)} mg?</>, steps, [
-    { math: <>{nm(N)} = {N0}<Par><Frac n="1" d="2" /></Par><sup><Frac n="t" d={h} /></sup></>, note: <>A = A₀(<Frac n="1" d="2" />)<sup>t ÷ h</sup>: one half for every half-life</> },
+    { math: <>{nm(N)} = {N0}<Par><Frac n="1" d="2" /></Par><sup><Frac n="t" d={h} /></sup></>, note: <>A = A₀(<Frac n="1" d="2" />)<sup><Frac n="t" d="h" /></sup>: one half for every half-life</> },
     { math: <><Par><Frac n="1" d="2" /></Par><sup><Frac n="t" d={h} /></sup> = {nm(left)} → <Frac n="t" d={h} /> = <Frac n={`log ${nm(left)}`} d="log 0.5" /></>, note: 'divide by the start amount, then take logs' },
     { math: <>t = {h} × <Frac n={`log ${nm(left)}`} d="log 0.5" /> ≈ {nm(t, 1)} {unit}</>, note: '' },
   ])
@@ -474,7 +474,7 @@ function growthvars(rng: Rng): Problem {
   ])
   if (find === 'A0') {
     const x = P / g ** t
-    return prob(<>A {place} has grown by {nm(pct)}% per year for {t} years and now has a population of {spaced(P)}. What was the population at the start?</>, [{ ask: 'Starting population, A₀:', choices: numChoices(rng, Math.round(x), [[Math.round(P * (1 - pct / 100) ** t), 'Undo growth by dividing by 1 + r, not by multiplying by 1 − r.'], [Math.round(P * (1 - (pct * t) / 100)), 'Growth compounds: divide by the power.'], [Math.round(P / g), 'That goes back only one year.']], (v) => spaced(v)) }], [
+    return prob(<>A {place} has grown by {nm(pct)}% per year for {t} years and now has a population of {spaced(P)}. What was the population at the start?</>, [{ ask: 'Starting population, A₀:', choices: numChoices(rng, Math.round(x), [[Math.round(P * (1 - pct / 100) ** t), 'Undo growth by dividing by 1 + r, not by multiplying by 1 − r.'], [Math.round(P / (1 + (pct * t) / 100)), 'Growth compounds: divide by the power.'], [Math.round(P / g), 'That goes back only one year.']], (v) => spaced(v)) }], [
       start, { math: <>{spaced(P)} = A₀({nm(g, 3)})<sup>{t}</sup></>, note: 'put in the values' },
       { math: <>A₀ = <Frac n={spaced(P)} d={<>{nm(g, 3)}<sup>{t}</sup></>} /> ≈ {spaced(x)}</>, note: 'divide both sides by the power' },
     ], () => (Math.abs(x / P0 - 1) < 0.001 ? null : 'start wrong'))

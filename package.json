@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:practice": "node scripts/check-practice.mjs"
+    "test:practice": "node scripts/check-practice.mjs",
+    "test:identities": "node scripts/check-identities.mjs",
+    "test:worksheets": "node scripts/check-worksheets.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

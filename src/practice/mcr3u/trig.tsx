@@ -476,7 +476,7 @@ function fourWays(rng: Rng): Problem {
     <>The graph has a maximum at ({nm(xmax)}°, {c + amp}) and the next minimum at ({nm(xmax + P / 2)}°, {nm(c - amp)}). Write its equation four ways, each with the <strong>least phase shift</strong>.</>,
     steps,
     [
-      { math: <>amplitude = <Frac n={`${c + amp} − (${nm(c - amp)})`} d="2" /> = {amp}, axis y = {c}</>, note: 'half the distance from max to min; the axis is halfway' },
+      { math: <>amplitude = <Frac n={`${c + amp} − (${nm(c - amp)})`} d="2" /> = {amp}, axis y = {nm(c)}</>, note: 'half the distance from max to min; the axis is halfway' },
       { math: <>period = 2 × ({nm(xmax + P / 2)}° − ({nm(xmax)}°)) = {P}°, k = <Frac n="360°" d={`${P}°`} /> = {kR(k) || 1}</>, note: 'max to min is half a period' },
       ...forms.map((fm) => ({ math: <SinEq a={fm.a} fn={fm.fn} k={k} d={fm.d} c={c} />, note: `${fm.why}; then shift by whole periods to get as close to 0 as possible` })),
     ],

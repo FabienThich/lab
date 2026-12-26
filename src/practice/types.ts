@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Rng } from '../lib/rng'
+import type { Ex } from './expr'
 
 /** One answer button. `key` is a canonical string used to drop duplicate answers. */
 export type Choice = { key: string; content: ReactNode; correct?: boolean; hint?: ReactNode }
@@ -14,6 +15,9 @@ export type PStep = {
 
 export type Line = { math: ReactNode; note?: ReactNode }
 
+/** One line of an identity proof, kept as expressions so `npm run test:identities` can evaluate it at random angles. */
+export type ProofLine = { side: 'L' | 'R'; e: Ex; method: string; facts: [Ex, Ex][]; wrong: Ex[] }
+
 export type Problem = {
   prompt: ReactNode
   steps: PStep[]
@@ -21,11 +25,17 @@ export type Problem = {
   /** a picture next to the question; `done` is true once solved or the solution is open */
   visual?: (done: boolean) => ReactNode
   /** hide `visual` behind a 'Show …' button (named by this word) until the question is done: the student sketches it first */
-  hint?: 'diagram' | 'graph' | 'unit circle'
+  hint?: 'diagram' | 'graph' | 'CAST diagram'
   /** a graph the student can open with the Show graph button (for questions that give only an equation) */
   graph?: () => ReactNode
   /** used by the automatic test: returns an error message, or null when the question is right */
   check?: () => string | null
+  /** identity proofs: both sides and every line, for the numeric check (never shown) */
+  proof?: { L: Ex; R: Ex; lines: ProofLine[] }
+  /** which of the kind's `methods` this question uses (left out when it isn't one of them) */
+  method?: string
+  /** "Test traps" questions: what the trap is, printed on the last page of a worksheet */
+  trap?: ReactNode
 }
 
 export type Kind = {
@@ -39,6 +49,14 @@ export type Kind = {
    * The other steps are setup work: they stay in the worked solution.
    */
   test?: 'all' | number[]
+  /** printed worksheets: every method a student should know for this type. A worksheet asks each one at least once. */
+  methods?: string[]
+  /** printed worksheets: this type's questions also belong to that type (its id), so picking it brings these along */
+  partOf?: string
+  /** printed worksheets: ask only for the final answer, even when practice also asks for the steps on the way */
+  printLast?: boolean
+  /** a "Test traps" type: added at the end of a worksheet when any of these types (ids) is on it */
+  trapFor?: string[]
 }
 
 /** Correct answer + wrong answers, duplicates removed, topped up with fillers, shuffled. */

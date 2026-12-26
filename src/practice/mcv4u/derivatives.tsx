@@ -77,10 +77,10 @@ function pow12(rng: Rng): Problem {
       [toF(parts.map((u) => (u === lead ? { t: 'pow', c: lead.c * lead.n, n: lead.n + 1 } as T : dT(u)))), 'Subtract 1 from the exponent; don’t add.'],
     ]),
   }]
-  const rewrite = mid.t === 'inv' ? <>{nm(mid.c)}x<sup>−{mid.n}</sup></> : mid.t === 'root' ? <>{nm(mid.c)}x<sup><Frac n="1" d="2" /></sup></> : null
+  const rewrite = mid.t === 'inv' ? <>{mid.c === 1 ? '' : mid.c === -1 ? '−' : nm(mid.c)}x<sup>−{mid.n}</sup></> : mid.t === 'root' ? <>{nm(mid.c)}x<sup><Frac n="1" d="2" /></sup></> : null
   return prob(<>Differentiate:<Big>f(x) = {fx.r}</Big></>, steps, [
     ...(rewrite ? [{ math: <>{tmag(mid)} = {rewrite}</>, note: 'write every term as a power of x first' }] : []),
-    { math: <>f′(x) = {right.r}</>, note: 'power rule: d/dx xⁿ = nxⁿ⁻¹ (bring the exponent down, lower it by 1); a constant’s derivative is 0' },
+    { math: <>f′(x) = {right.r}</>, note: 'power rule: (xⁿ)′ = nxⁿ⁻¹ (bring the exponent down, lower it by 1); a constant’s derivative is 0' },
   ], () => isDeriv(fx.f, right.f))
 }
 
@@ -93,7 +93,7 @@ function lim12(rng: Rng): Problem {
     const c = rng.int(-4, 4), p = [1, nz(rng, -5, 5), rng.int(-6, 6)]
     const v = c * c + p[1] * c + p[2]
     const steps: PStep[] = [{ ask: 'The limit:', choices: numChoices(rng, v, [[0, 'Substitute: nothing is undefined here.'], [v + 2 * c, `Square carefully: ${par(c)}² = ${c * c}.`], [-v || 3, 'Check the signs.']], (x) => nm(x)) }]
-    return prob(<>Evaluate<Big>lim<sub>x→{nm(c)}</sub> ({lin(1, 0)}² {p[1] < 0 ? '−' : '+'} {Math.abs(p[1])}x {p[2] < 0 ? '−' : '+'} {Math.abs(p[2])})</Big></>, steps, [
+    return prob(<>Evaluate<Big>lim<sub>x→{nm(c)}</sub> (x² {p[1] < 0 ? '−' : '+'} {Math.abs(p[1]) === 1 ? '' : Math.abs(p[1])}x{p[2] ? ` ${p[2] < 0 ? '−' : '+'} ${Math.abs(p[2])}` : ''})</Big></>, steps, [
       { math: <>= {par(c)}² + {par(p[1])}({nm(c)}) + {par(p[2])} = {nm(v)}</>, note: 'a polynomial is continuous: substitute directly' },
     ])
   }
@@ -101,8 +101,8 @@ function lim12(rng: Rng): Problem {
     const p = nz(rng, -5, 6), q = rng.pick([1, 2, 3, 4]), r = rng.int(-7, 7), s = rng.int(-7, 7)
     const v = p / q
     const steps: PStep[] = [{ ask: 'The limit:', choices: numChoices(rng, v, [[r / (s || 1), 'For huge x the constants hardly matter: compare the x² terms.'], [0, 'Same degree top and bottom: the limit is the ratio of the leading coefficients.'], [q / p, 'Top coefficient over bottom coefficient.']], (x) => nm(x, 2)) }]
-    return prob(<>Evaluate<Big>lim<sub>x→∞</sub> <Frac n={<>{nm(p)}x² {r < 0 ? '−' : '+'} {Math.abs(r)}</>} d={<>{q === 1 ? '' : q}x² {s < 0 ? '−' : '+'} {Math.abs(s)}x</>} /></Big></>, steps, [
-      { math: <>= lim <Frac n={<>{nm(p)} + {nm(r)} ÷ x²</>} d={<>{q} + {nm(s)} ÷ x</>} /> = <Frac n={nm(p)} d={q} /> = {nm(v, 2)}</>, note: 'divide every term by x²; the small terms go to 0' },
+    return prob(<>Evaluate<Big>lim<sub>x→∞</sub> <Frac n={<>{lin(p, 0)}²{r ? ` ${r < 0 ? '−' : '+'} ${Math.abs(r)}` : ''}</>} d={<>{q === 1 ? '' : q}x²{s ? ` ${s < 0 ? '−' : '+'} ${Math.abs(s) === 1 ? '' : Math.abs(s)}x` : ''}</>} /></Big></>, steps, [
+      { math: <>= lim <Frac n={<>{nm(p)}{r ? <> {r < 0 ? '−' : '+'} <Frac n={Math.abs(r)} d="x²" /></> : ''}</>} d={<>{q}{s ? <> {s < 0 ? '−' : '+'} <Frac n={Math.abs(s)} d="x" /></> : ''}</>} /> = <Frac n={nm(p)} d={q} /> = {nm(v, 2)}</>, note: 'divide every term by x²; the small terms go to 0' },
     ])
   }
   // (x − a)(x + b) / (x − a) → a + b
@@ -128,18 +128,18 @@ function fp12(rng: Rng): Problem {
   const a = nz(rng, -4, 5), b = rng.int(-7, 7), c = rng.int(-9, 9)
   const k = rng.int(-3, 4)
   const quad = <>{a === 1 ? '' : a === -1 ? '−' : nm(a)}x²{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''}{c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : ''}</>
-  const dq = <>{nm(2 * a)}x + {par(a)}h{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>
+  const dq = <>{nm(2 * a)}x {a < 0 ? '−' : '+'} {Math.abs(a) === 1 ? '' : Math.abs(a)}h{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>
   const ans = 2 * a * k + b
   const steps: PStep[] = [
     { ask: <>Step 1: <Frac n="f(x + h) − f(x)" d="h" /> simplifies to</>, choices: choose(rng, { key: 'ok', content: dq }, [
       { key: 'nh', content: <>{nm(2 * a)}x{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>, hint: 'Don’t let h = 0 yet: simplify first, there is still an h term.' },
-      { key: 'one', content: <>{nm(a)}x + {par(a)}h{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>, hint: '(x + h)² = x² + 2xh + h²: the middle term gives 2ax.' },
-      { key: 'c', content: <>{nm(2 * a)}x + {par(a)}h{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''} + {par(c)}</>, hint: 'The constants cancel in f(x + h) − f(x).' },
+      { key: 'one', content: <>{a === 1 ? '' : a === -1 ? '−' : nm(a)}x {a < 0 ? '−' : '+'} {Math.abs(a) === 1 ? '' : Math.abs(a)}h{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>, hint: '(x + h)² = x² + 2xh + h²: the middle term gives 2ax.' },
+      { key: 'c', content: <>{nm(2 * a)}x {a < 0 ? '−' : '+'} {Math.abs(a) === 1 ? '' : Math.abs(a)}h{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''} {c < 0 ? '−' : '+'} {Math.abs(c || 1)}</>, hint: 'The constants cancel in f(x + h) − f(x).' },
     ]), show: showLine(dq) },
     { ask: <>Step 2: f′({nm(k)})</>, choices: numChoices(rng, ans, [[a * k * k + b * k + c, 'That’s f(' + nm(k) + '), the height, not the slope.'], [a * k + b, 'The x-coefficient of the derivative is 2a.'], [2 * a * k + b + a, 'Let h → 0 before substituting.']], (x) => nm(x)) },
   ]
   return prob(<>Use first principles for f(x) = {quad}, then find the slope of the tangent at x = {nm(k)}.</>, steps, [
-    { math: <>f(x + h) − f(x) = {nm(a)}(2xh + h²){b ? ` + ${par(b)}h` : ''}</>, note: 'expand f(x + h); everything without h cancels' },
+    { math: <>f(x + h) − f(x) = {a === 1 ? '' : a === -1 ? '−' : nm(a)}(2xh + h²){b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}h` : ''}</>, note: 'expand f(x + h); everything without h cancels' },
     { math: <><Frac n="f(x + h) − f(x)" d="h" /> = {dq}</>, note: 'divide every term by h' },
     { math: <>f′(x) = lim<sub>h→0</sub> ({dq}) = {nm(2 * a)}x{b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''}</>, note: 'the secant becomes the tangent' },
     { math: <>f′({nm(k)}) = {nm(ans)}</>, note: '' },
@@ -156,7 +156,7 @@ function prodquot12(rng: Rng): Problem {
     const ans = du * v + u * dv
     const steps: PStep[] = [{ ask: `f′(${nm(k)}) =`, choices: numChoices(rng, ans, [[du * dv, 'The derivative of a product isn’t the product of the derivatives: f′ = u′v + uv′.'], [du * v, 'Add the second term uv′.'], [u * dv - du * v || ans + 5, 'Product rule ADDS: u′v + uv′.']], (x) => nm(x)) }]
     return prob(<>Use the product rule to find f′({nm(k)}) for<Big>f(x) = ({lin(a, b)})({c === 1 ? '' : c === -1 ? '−' : nm(c)}x²{d ? ` ${d < 0 ? '−' : '+'} ${Math.abs(d)}` : ''})</Big></>, steps, [
-      { math: <>f′(x) = ({nm(a)})({c === 1 ? '' : nm(c)}x² {d < 0 ? '−' : '+'} {Math.abs(d)}) + ({lin(a, b)})({nm(2 * c)}x)</>, note: 'u′v + uv′' },
+      { math: <>f′(x) = ({nm(a)})({c === 1 ? '' : c === -1 ? '−' : nm(c)}x²{d ? ` ${d < 0 ? '−' : '+'} ${Math.abs(d)}` : ''}) + ({lin(a, b)})({nm(2 * c)}x)</>, note: 'u′v + uv′' },
       { math: <>f′({nm(k)}) = ({nm(du)})({nm(v)}) + ({nm(u)})({nm(dv)}) = {nm(ans)}</>, note: '' },
     ], () => isDeriv((x) => (a * x + b) * (c * x * x + d), (x) => a * (c * x * x + d) + (a * x + b) * 2 * c * x))
   }
@@ -172,10 +172,10 @@ function prodquot12(rng: Rng): Problem {
 }
 
 /* =================== Chain rule, exponentials, logs and trig =================== */
-type Tmpl = { f: F; d: F; wrong: [F, string][]; note: string }
+type Tmpl = { f: F; d: F; wrong: [F, string][]; note: ReactNode }
 function chainTmpl(rng: Rng, family: 'chain' | 'transc'): Tmpl {
   const k = rng.pick([2, 3, 4, 5, -2, -3]), a = rng.pick([2, 3, 4, 5]), b = rng.int(1, 7), n = rng.int(3, 6)
-  const kx = `${k === -1 ? '−' : k}x`
+  const kx = `${nm(k)}x`
   if (family === 'chain') {
     const which = rng.pick(['pow', 'root', 'expsq', 'polypow'] as const)
     if (which === 'pow') return {
@@ -186,7 +186,7 @@ function chainTmpl(rng: Rng, family: 'chain' | 'transc'): Tmpl {
     }
     if (which === 'root') return {
       f: { r: <>√({lin(a, b)})</>, f: (x) => Math.sqrt(a * x + b) },
-      d: { r: <Frac n={a} d={<>2√({lin(a, b)})</>} />, f: (x) => a / (2 * Math.sqrt(a * x + b)) },
+      d: { r: a % 2 ? <Frac n={a} d={<>2√({lin(a, b)})</>} /> : <Frac n={a / 2} d={<>√({lin(a, b)})</>} />, f: (x) => a / (2 * Math.sqrt(a * x + b)) },
       wrong: [[{ r: <Frac n="1" d={<>2√({lin(a, b)})</>} />, f: (x) => 1 / (2 * Math.sqrt(a * x + b)) }, `Multiply by the inside’s derivative, ${a}.`], [{ r: <Frac n={a} d={<>√({lin(a, b)})</>} />, f: (x) => a / Math.sqrt(a * x + b) }, 'd/du √u = 1 over 2√u: keep the 2.'], [{ r: <>{a}√({lin(a, b)})</>, f: (x) => a * Math.sqrt(a * x + b) }, 'Write √u as u to the power one half, then use the power rule.']],
       note: '√u = u to the power one half, so its derivative is one over 2√u, times u′',
     }
@@ -194,7 +194,7 @@ function chainTmpl(rng: Rng, family: 'chain' | 'transc'): Tmpl {
       f: { r: <>e<sup>{a === 1 ? '' : a}x²</sup></>, f: (x) => Math.exp(a * x * x) },
       d: { r: <>{2 * a}xe<sup>{a === 1 ? '' : a}x²</sup></>, f: (x) => 2 * a * x * Math.exp(a * x * x) },
       wrong: [[{ r: <>e<sup>{a}x²</sup></>, f: (x) => Math.exp(a * x * x) }, `eᵘ’s derivative is eᵘ times u′ = ${2 * a}x.`], [{ r: <>{a}x²e<sup>{a}x² − 1</sup></>, f: (x) => a * x * x * Math.exp(a * x * x - 1) }, 'The power rule is for xⁿ, not for eᵘ.'], [{ r: <>{2 * a}e<sup>{a}x²</sup></>, f: (x) => 2 * a * Math.exp(a * x * x) }, `The inside’s derivative is ${2 * a}x, not ${2 * a}.`]],
-      note: 'd/dx eᵘ = eᵘ × u′',
+      note: '(eᵘ)′ = eᵘ × u′',
     }
     const c = rng.int(1, 5)
     return {
@@ -209,37 +209,37 @@ function chainTmpl(rng: Rng, family: 'chain' | 'transc'): Tmpl {
     f: { r: <>e<sup>{kx}</sup></>, f: (x) => Math.exp(k * x) },
     d: { r: <>{nm(k)}e<sup>{kx}</sup></>, f: (x) => k * Math.exp(k * x) },
     wrong: [[{ r: <>e<sup>{kx}</sup></>, f: (x) => Math.exp(k * x) }, `Chain rule: multiply by ${nm(k)}.`], [{ r: <>{kx}e<sup>{kx} − 1</sup></>, f: (x) => k * x * Math.exp(k * x - 1) }, 'The power rule doesn’t apply: the variable is in the exponent.'], [{ r: <>{nm(k)}e<sup>x</sup></>, f: (x) => k * Math.exp(x) }, 'Keep the exponent the same.']],
-    note: 'd/dx eᵏˣ = keᵏˣ: e to a power is its own derivative, times the inside’s derivative',
+    note: '(eᵏˣ)′ = keᵏˣ: e to a power is its own derivative, times the inside’s derivative',
   }
   if (which === 'ax') return {
     f: { r: <>{a}<sup>x</sup></>, f: (x) => a ** x },
     d: { r: <>{a}<sup>x</sup> ln {a}</>, f: (x) => a ** x * Math.log(a) },
     wrong: [[{ r: <>x({a})<sup>x − 1</sup></>, f: (x) => x * a ** (x - 1) }, 'The power rule needs a variable base: here the variable is the exponent.'], [{ r: <>{a}<sup>x</sup></>, f: (x) => a ** x }, `Only eˣ is its own derivative; ${a}ˣ gets an extra ln ${a}.`], [{ r: <Frac n={<>{a}<sup>x</sup></>} d={`ln ${a}`} />, f: (x) => a ** x / Math.log(a) }, 'Multiply by ln a, don’t divide.']],
-    note: `${a}ˣ = e^(x ln ${a}), so its derivative is ${a}ˣ ln ${a}`,
+    note: <>{a}ˣ = e<sup>x ln {a}</sup>, so its derivative is {a}ˣ ln {a}</>,
   }
   if (which === 'ln') return {
     f: { r: <>ln({a}x)</>, f: (x) => Math.log(a * x) },
     d: { r: <Frac n="1" d="x" />, f: (x) => 1 / x },
     wrong: [[{ r: <Frac n={a} d="x" />, f: (x) => a / x }, `d/dx ln u = u′ over u = ${a} over ${a}x: the ${a}s cancel.`], [{ r: <Frac n="1" d={`${a}x`} />, f: (x) => 1 / (a * x) }, `Multiply by the inside’s derivative, ${a}.`], [{ r: <>ln {a}</>, f: () => Math.log(a) }, 'd/dx ln u = u′ ÷ u.']],
-    note: `d/dx ln u = u′ over u; also ln(${a}x) = ln ${a} + ln x, and ln ${a} is a constant`,
+    note: `(ln u)′ = u′ over u; also ln(${a}x) = ln ${a} + ln x, and ln ${a} is a constant`,
   }
   if (which === 'sin') return {
     f: { r: <>sin({kx})</>, f: (x) => Math.sin(k * x) },
     d: { r: <>{nm(k)} cos({kx})</>, f: (x) => k * Math.cos(k * x) },
     wrong: [[{ r: <>cos({kx})</>, f: (x) => Math.cos(k * x) }, `Multiply by the inside’s derivative, ${nm(k)}.`], [{ r: <>{nm(-k)} cos({kx})</>, f: (x) => -k * Math.cos(k * x) }, 'sin differentiates to +cos.'], [{ r: <>{nm(k)} sin({kx})</>, f: (x) => k * Math.sin(k * x) }, 'The derivative of sin is cos.']],
-    note: 'd/dx sin u = cos u × u′',
+    note: '(sin u)′ = cos u × u′',
   }
   return {
     f: { r: <>cos({kx})</>, f: (x) => Math.cos(k * x) },
     d: { r: <>{nm(-k)} sin({kx})</>, f: (x) => -k * Math.sin(k * x) },
     wrong: [[{ r: <>{nm(k)} sin({kx})</>, f: (x) => k * Math.sin(k * x) }, 'cos differentiates to −sin.'], [{ r: <>−sin({kx})</>, f: (x) => -Math.sin(k * x) }, `Multiply by the inside’s derivative, ${nm(k)}.`], [{ r: <>{nm(-k)} cos({kx})</>, f: (x) => -k * Math.cos(k * x) }, 'The derivative of cos is −sin.']],
-    note: 'd/dx cos u = −sin u × u′',
+    note: '(cos u)′ = −sin u × u′',
   }
 }
 const tmplKind = (family: 'chain' | 'transc') => (rng: Rng): Problem => {
   const t = chainTmpl(rng, family)
-  const steps: PStep[] = [{ ask: <>dy/dx =</>, choices: fnChoices(rng, t.d, t.wrong) }]
-  return prob(<>Differentiate:<Big>y = {t.f.r}</Big></>, steps, [{ math: <>dy/dx = {t.d.r}</>, note: t.note }], () => isDeriv(t.f.f, t.d.f))
+  const steps: PStep[] = [{ ask: <><Frac n="dy" d="dx" /> =</>, choices: fnChoices(rng, t.d, t.wrong) }]
+  return prob(<>Differentiate:<Big>y = {t.f.r}</Big></>, steps, [{ math: <><Frac n="dy" d="dx" /> = {t.d.r}</>, note: t.note }], () => isDeriv(t.f.f, t.d.f))
 }
 
 /* =================== Tangent lines =================== */

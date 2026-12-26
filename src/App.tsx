@@ -1,9 +1,10 @@
-import { lazy, type ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { HashRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
 const PracticeHub = lazy(() => import('./pages/PracticeHub').then((m) => ({ default: m.PracticeHub })))
 const PracticePage = lazy(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })))
+const WorksheetPage = lazy(() => import('./pages/WorksheetPage').then((m) => ({ default: m.WorksheetPage })))
 // Grade 9
 const AngleSum = lazy(() => import('./topics/AngleSum').then((m) => ({ default: m.AngleSum })))
 const AreaVolume = lazy(() => import('./topics/AreaVolume').then((m) => ({ default: m.AreaVolume })))
@@ -137,6 +138,8 @@ export default function App() {
   return (
     <HashRouter>
       <Routes>
+        {/* a printable page: no site header or footer around it */}
+        <Route path="worksheet/:set" element={<Suspense fallback={null}><WorksheetPage /></Suspense>} />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           {Object.entries(PAGES).map(([slug, page]) => (

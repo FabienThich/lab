@@ -75,49 +75,8 @@ function ExpR({ e }: { e: Exp }) {
   )
 }
 
-/* ---------- the animated bar picture ---------- */
-function Bars({ vals, op, done }: { vals: number[]; op: string | string[]; done: boolean }) {
-  const max = Math.max(...vals.map(Math.abs), 1)
-  const anyNeg = vals.some((v) => v < 0)
-  const base = anyNeg ? 105 : 175
-  const H = anyNeg ? 70 : 140
-  const W = 300 / vals.length
-  return (
-    <svg viewBox="0 0 300 230">
-      <line x1={0} y1={base} x2={300} y2={base} stroke="var(--color-line)" />
-      {vals.map((v, i) => {
-        const h = Math.max(2, (Math.abs(v) / max) * H)
-        const x = i * W + W * 0.2
-        const y = v >= 0 ? base - h : base
-        const label = Number.isInteger(v) ? num(v) : v.toFixed(2)
-        return (
-          <g key={i}>
-            <rect
-              x={x} y={y} width={W * 0.6} height={h} rx={4}
-              fill={v >= 0 ? 'var(--color-side-a)' : 'var(--color-hi)'}
-              className={v >= 0 ? 'anim-grow' : 'anim-grow-down'}
-              style={{ animationDelay: `${i * 0.18}s` }}
-            />
-            <text x={x + W * 0.3} y={v >= 0 ? y - 6 : y + h + 15} textAnchor="middle" fontSize={label.length > 5 ? 11 : 14} fontWeight={700} fill="var(--color-ink)" className="anim-rise" style={{ animationDelay: `${i * 0.18 + 0.3}s` }}>
-              {label}
-            </text>
-            <text x={x + W * 0.3} y={225} textAnchor="middle" fontSize={13} fill="var(--color-muted)">
-              t{subN(i + 1)}
-            </text>
-            {done && i > 0 && (
-              <text x={i * W} y={anyNeg ? 16 : 22} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--color-side-b)" className="anim-pop" style={{ animationDelay: `${i * 0.25}s` }}>
-                {Array.isArray(op) ? op[i - 1] : op}
-              </text>
-            )}
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
-const opLabel = (s: Seq) =>
-  s.fam === 'a' ? (s.d < 0 ? `−${-s.d}` : `+${s.d}`) : s.r.n === 1 ? `÷${s.r.d}` : s.r.n < 0 ? `×(−${-s.r.n})` : `×${s.r.n}`
-const barsFor = (s: Seq, k = 5) => (done: boolean) => <Bars vals={first(s, k)} op={opLabel(s)} done={done} />
+/* ---------- the terms, listed beside a formula question ---------- */
+const listFor = (s: Seq) => () => <div className="seq-list math flex min-h-24 items-center justify-center text-center text-2xl tracking-wide">{termsR(first(s, 5))}</div>
 
 /* ---------- random sequences ---------- */
 function randArith(rng: Rng): Seq {
@@ -241,7 +200,6 @@ function rules(rng: Rng, s: Seq): Problem {
     prompt: <>Here is a sequence: {showSeq(s)} Find its pattern rule, its recursive formula and its explicit formula.</>,
     steps,
     solution: [{ math: <>{words(recOf(s))}</>, note: 'pattern rule' }, ...recLines(s), ...explicitLines(s)],
-    visual: barsFor(s),
     check: () => checkChoices(steps) ?? sameAll(s)(),
   }
 }
@@ -267,7 +225,7 @@ function recToExp(rng: Rng, s: Seq): Problem {
     prompt: <>A sequence has the recursive formula<span className="math my-3 block text-2xl"><RecR r={recOf(s)} /></span>Find its explicit formula.</>,
     steps,
     solution: [{ math: <RecR r={recOf(s)} />, note: 'start at t₁, then apply the rule again and again' }, ...explicitLines(s)],
-    visual: barsFor(s),
+    visual: listFor(s),
     check: () => checkChoices(steps) ?? sameAll(s)(),
   }
 }
@@ -279,10 +237,10 @@ function expToRec(rng: Rng, s: Seq): Problem {
     steps,
     solution: [
       { math: <>{t(1)} = {num(v[0])}, {t(2)} = {num(v[1])}, {t(3)} = {num(v[2])}, {t(4)} = {num(v[3])}</>, note: 'substitute n = 1, 2, 3, 4' },
-      { math: s.fam === 'a' ? <>{num(v[1])} − {num(v[0])} = {num(s.d)}</> : <>{num(v[1])} ÷ {num(v[0])} = <RatR r={s.r} /></>, note: s.fam === 'a' ? 'the same difference every time (it’s the number in front of n)' : 'the same ratio every time (it’s the number being raised to the power)' },
+      { math: s.fam === 'a' ? <>{num(v[1])} − {v[0] < 0 ? <>({num(v[0])})</> : num(v[0])} = {num(s.d)}</> : <><Frac n={num(v[1])} d={num(v[0])} /> = <RatR r={s.r} /></>, note: s.fam === 'a' ? 'the same difference every time (it’s the number in front of n)' : 'the same ratio every time (it’s the number being raised to the power)' },
       ...recLines(s),
     ],
-    visual: barsFor(s),
+    visual: listFor(s),
     check: () => checkChoices(steps) ?? sameAll(s)(),
   }
 }
@@ -317,7 +275,6 @@ function farTerm(rng: Rng, s: Seq): Problem {
         note: `substitute n = ${N}`,
       },
     ],
-    visual: barsFor(s),
     check: () => checkChoices(steps) ?? sameAll(s)() ?? (Math.abs(expVal(e, N) - val) < 1e-9 ? null : 'far term wrong'),
   }
 }
@@ -349,7 +306,6 @@ function whichTerm(rng: Rng): Problem {
       { math: <>n = <Frac n={num(x - c)} d={num(s.d)} /> = {N}</>, note: `divide by ${num(s.d)}` },
       { math: <>{num(x)} is {t(N)}</>, note: 'a whole number, so it really is in the sequence' },
     ],
-    visual: barsFor(s),
     check: () => checkChoices(steps) ?? (s.d * N + c === x ? null : 'wrong n'),
   }
 }
@@ -393,7 +349,6 @@ function classify(rng: Rng): Problem {
       { math: <>ratios: {ratios}</>, note: type === 'g' ? 'all the same: geometric' : 'not all the same' },
       ...(type === 'n' ? [{ math: <>neither</>, note: 'no common difference and no common ratio' }] : []),
     ],
-    visual: seq ? barsFor(seq) : (done: boolean) => <Bars vals={vals} op="?" done={done} />,
     check: () => {
       const c = checkChoices(steps)
       if (c) return c
@@ -429,7 +384,6 @@ const numChoice = (v: number, hint: ReactNode) => ({ key: `n:${v}`, content: num
 const nearList = (rng: Rng, v: number[]) => () =>
   listChoice([...v.slice(0, -1), v[v.length - 1] + rng.pick([-3, -2, -1, 1, 2, 3])], 'Work out each term one at a time, and check the last one again.')
 const nearNum = (rng: Rng, v: number) => () => numChoice(v + rng.pick([-4, -2, -1, 1, 2, 4]), 'Substitute carefully: square n first, then multiply.')
-const quadBars = (vals: number[]) => (done: boolean) => <Bars vals={vals} op={diffsOf(vals).map((d) => (d < 0 ? `−${-d}` : `+${d}`))} done={done} />
 
 /** terms from a quadratic explicit formula */
 function quadTerms(rng: Rng): Problem {
@@ -468,7 +422,6 @@ function quadTerms(rng: Rng): Problem {
       ...[1, 2, 3, 4].map((n) => ({ math: <>{t(n)} = {polyT(a, b, c).replace(/n/g, `(${n})`)} = {num(f(n))}</>, note: n === 1 ? 'substitute n = 1: square first, then multiply' : undefined })),
       { math: <>{t(k)} = {polyT(a, b, c).replace(/n/g, `(${k})`)} = {num(f(k))}</>, note: `substitute n = ${k}` },
     ],
-    visual: quadBars(real),
     check: () => checkChoices(steps) ?? (real.every(Number.isFinite) ? null : 'NaN'),
   }
 }
@@ -548,7 +501,6 @@ function recTerms(rng: Rng): Problem {
       ...[r.k === 'fib' ? 3 : 2, 3, 4, 5].filter((n, i, arr) => arr.indexOf(n) === i).map((n) => ({ math: <>{rec2Line(r, real, n)}</>, note: n === (r.k === 'fib' ? 3 : 2) ? 'each term comes from the one(s) before it' : undefined })),
       { math: <>{termsR(real)}</>, note: 'neither arithmetic nor geometric: the differences and the ratios both change' },
     ],
-    visual: quadBars(real),
     check: () => {
       const c = checkChoices(steps)
       if (c) return c
@@ -635,7 +587,6 @@ function quadForm(rng: Rng): Problem {
       { math: <>tₙ − tₙ₋₁ = a·n² − a(n − 1)² + b·n − b(n − 1) = a(2n − 1) + b</>, note: 'how much each term adds' },
       { math: <>t₁ = {num(vals[0])}, &nbsp; tₙ = tₙ₋₁ + ({polyT(0, p, q)})</>, note: <>check: t₂ = {num(vals[0])} + ({num(p)} × 2 {signed(q)}) = {num(vals[1])} ✓</> },
     ],
-    visual: quadBars(vals),
     check: () => {
       const e = checkChoices(steps)
       if (e) return e

@@ -70,7 +70,7 @@ function zdm(rng: Rng): Problem {
   }
   const better = z1 > z2 ? 'History' : 'Chemistry'
   const steps: PStep[] = [{ ask: 'Better compared with the class:', choices: textChoices(rng, better, [[better === 'History' ? 'Chemistry' : 'History', 'Compare z-scores, not raw marks.'], ['They are equally good', 'The z-scores are different.']]) }]
-  return prob(<>A student got {nm(x1, 2)} in History (class mean {m1}, σ = {s1}) and {nm(x2, 2)} in Chemistry (class mean {m2}, σ = {s2}). In which course did she do better compared with her class?</>, steps, [
+  return prob(<>A student got {nm(x1, 2)} in History (class mean {m1}, σ = {s1}) and {nm(x2, 2)} in Chemistry (class mean {m2}, σ = {s2}). In which course did the student do better compared with the class?</>, steps, [
     { math: <>History: z = <Frac n={`${nm(x1, 2)} − ${m1}`} d={s1} /> = {nm(z1, 2)}</>, note: '' },
     { math: <>Chemistry: z = <Frac n={`${nm(x2, 2)} − ${m2}`} d={s2} /> = {nm(z2, 2)}</>, note: '' },
     { math: <>{better}: the higher z-score</>, note: 'z-scores put different tests on the same scale' },

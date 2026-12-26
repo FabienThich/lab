@@ -18,7 +18,7 @@ const scale = (k: number, a: V) => a.map((x) => k * x)
 const dot = (a: V, b: V) => a.reduce((s, x, i) => s + x * b[i], 0)
 const mag = (a: V) => Math.sqrt(dot(a, a))
 const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const U = ({ n }: { n: string }) => <>{n}&#8407;</>
+const U = ({ n }: { n: string }) => <span className="math">{n}&#8407;</span>
 const par = (x: number) => (x < 0 ? `(${nm(x)})` : nm(x))
 const vChoices = (rng: Rng, right: V, wrong: [V, string][]) =>
   choose(rng, { key: show(right), content: show(right) }, wrong.map(([w, h]) => ({ key: show(w), content: show(w), hint: h })))
@@ -36,7 +36,7 @@ function vecops12(rng: Rng): Problem {
       [add(scale(k, u), scale(-1, v)), `Multiply v by ${m} before subtracting.`],
       [w.map((x, i) => (i === 0 ? x + 1 : x)), 'Check the first component.'],
     ]) }]
-    const expr = <>{k === 1 ? '' : nm(k)}<U n="u" /> − {m === 1 ? '' : m === -1 ? '(−1)' : m}<U n="v" /></>
+    const expr = <>{k === 1 ? '' : nm(k)}<U n="u" /> {m < 0 ? '+' : '−'} {Math.abs(m) === 1 ? '' : Math.abs(m)}<U n="v" /></>
     return prob(<>Given <U n="u" /> = {show(u)} and <U n="v" /> = {show(v)}, find {expr}.</>, steps, [
       { math: <>{show(scale(k, u))} − {show(scale(m, v))}</>, note: 'scalar multiplication: multiply each component' },
       { math: <>= {show(w)}</>, note: 'subtract component by component' },
@@ -120,14 +120,14 @@ function line12(rng: Rng): Problem {
   const off = add(on, e)
   const isOn = rng.chance(0.5)
   const R = isOn ? on : off
-  const steps: PStep[] = [{ ask: 'Is the point on the line?', choices: choose(rng, { key: isOn ? 'yes' : 'no', content: isOn ? `yes, at t = ${t}` : 'no' }, [
-    { key: isOn ? 'no' : 'yes', content: isOn ? 'no' : `yes, at t = ${t}`, hint: 'Solve for t in EACH component; the point is on the line only if all three t-values agree.' },
+  const steps: PStep[] = [{ ask: 'Is the point on the line?', choices: choose(rng, { key: isOn ? 'yes' : 'no', content: isOn ? `yes, at t = ${nm(t)}` : 'no' }, [
+    { key: isOn ? 'no' : 'yes', content: isOn ? 'no' : `yes, at t = ${nm(t)}`, hint: 'Solve for t in EACH component; the point is on the line only if all three t-values agree.' },
     { key: 'two', content: 'only if two components match', hint: 'All three components must give the same t.' },
     { key: 'never', content: 'a point can’t be tested without a graph', hint: 'Set the parametric equations equal to the point.' },
   ]) }]
   return prob(<>Is the point ({R.map(nm).join(', ')}) on the line <U n="r" /> = {show(P)} + t{show(d)}?</>, steps, [
     { math: <>x = {nm(P[0])} + {par(d[0])}t, y = {nm(P[1])} + {par(d[1])}t, z = {nm(P[2])} + {par(d[2])}t</>, note: 'parametric equations' },
-    { math: <>{isOn ? `every component gives t = ${t}` : 'the components don’t all give the same t'}</>, note: isOn ? 'one t works for all three: on the line' : 'no single t works: not on the line' },
+    { math: <>{isOn ? `every component gives t = ${nm(t)}` : 'the components don’t all give the same t'}</>, note: isOn ? 'one t works for all three: on the line' : 'no single t works: not on the line' },
   ], () => ((mag(cross(add(R, scale(-1, P)), d)) === 0) === isOn ? null : 'on-line check wrong'))
 }
 
@@ -148,7 +148,7 @@ function plane12(rng: Rng): Problem {
       { key: eq(N, D + 1), content: eq(N, D + 1), hint: 'Substitute the point carefully.' },
     ].filter((c) => c.key !== eq(N, D))) }]
     return prob(<>Find the scalar equation of the plane through ({P.map(nm).join(', ')}) with normal <U n="n" /> = {show(N)}.</>, steps, [
-      { math: <>{N[0]}x + {par(N[1])}y + {par(N[2])}z + D = 0</>, note: 'the normal’s components are A, B, C' },
+      { math: <>{eq(N, 0).replace(' = 0', '')} + D = 0</>, note: 'the normal’s components are A, B, C' },
       { math: <>{P.map((x, i) => `${par(N[i])}(${nm(x)})`).join(' + ')} + D = 0 → D = {nm(D)}</>, note: 'the point satisfies the equation' },
       { math: <>{eq(N, D)}</>, note: 'every vector in the plane is perpendicular to the normal' },
     ], () => (dot(N, P) + D === 0 ? null : 'point not on plane'))
