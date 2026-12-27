@@ -443,7 +443,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'discrete-11', grade: 'Grade 11', course: 'MCR3U Functions', title: 'Discrete functions',
     blurb: 'Sequences (including quadratic and recursive ones), series, Pascal’s triangle, compound interest and annuities.',
     kinds: topics(discrete11),
-    learn: [{ slug: 'arithmetic-series', title: 'Arithmetic series' }, { slug: 'geometric-series', title: 'Geometric series' }, { slug: 'pascals-triangle', title: 'Pascal’s triangle' }, { slug: 'annuities', title: 'Annuities' }],
+    learn: [{ slug: 'sequences', title: 'Sequences' }, { slug: 'arithmetic-series', title: 'Arithmetic series' }, { slug: 'geometric-series', title: 'Geometric series' }, { slug: 'pascals-triangle', title: 'Pascal’s triangle' }, { slug: 'annuities', title: 'Annuities' }],
   },
   {
     slug: 'trig-11', grade: 'Grade 11', course: 'MCR3U Functions', title: 'Trigonometry',

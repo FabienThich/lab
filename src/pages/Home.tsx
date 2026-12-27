@@ -222,6 +222,18 @@ const THUMBS: Record<string, ReactNode> = {
       ))}
     </svg>
   ),
+  sequences: (
+    <svg viewBox="0 0 120 90" fontSize="15" fontWeight="700">
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <text x="14" y={20 + i * 20} fill={A}>4</text>
+          {Array.from({ length: i }, (_, j) => (
+            <text key={j} x={28 + j * 28} y={20 + i * 20} fill={B}>+ 3</text>
+          ))}
+        </g>
+      ))}
+    </svg>
+  ),
   'arithmetic-series': (
     <svg viewBox="0 0 120 90">
       <text x="60" y="17" textAnchor="middle" fontSize="12" fontWeight="700" fill={A}>1 + 2 + 3 + 4 + 5</text>

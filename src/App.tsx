@@ -18,6 +18,7 @@ const LinearSystems = lazy(() => import('./topics/LinearSystems').then((m) => ({
 const TrigRatios = lazy(() => import('./topics/TrigRatios').then((m) => ({ default: m.TrigRatios })))
 // Grade 11
 const Annuities = lazy(() => import('./topics/Annuities').then((m) => ({ default: m.Annuities })))
+const Sequences = lazy(() => import('./topics/Sequences').then((m) => ({ default: m.Sequences })))
 const ArithmeticSeries = lazy(() => import('./topics/ArithmeticSeries').then((m) => ({ default: m.ArithmeticSeries })))
 const CompoundInterest = lazy(() => import('./topics/CompoundInterest').then((m) => ({ default: m.CompoundInterest })))
 const DigitStaircase = lazy(() => import('./topics/DigitStaircase').then((m) => ({ default: m.DigitStaircase })))
@@ -86,6 +87,7 @@ const PAGES: Record<string, ReactNode> = {
   transformations: <Transformations />,
   'inverse-functions': <InverseFunctions />,
   exponential: <Exponential />,
+  sequences: <Sequences />,
   'arithmetic-series': <ArithmeticSeries />,
   'digit-staircase': <DigitStaircase />,
   'geometric-series': <GeometricSeries />,

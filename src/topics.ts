@@ -148,6 +148,15 @@ export const TOPICS: Topic[] = [
   },
   {
     level: '11',
+    slug: 'sequences',
+    title: "Arithmetic & Geometric Sequences",
+    short: "Sequences",
+    grade: 'Grade 11',
+    tag: 'Discrete functions',
+    blurb: 'Where n − 1 comes from: watch both formulas build themselves.',
+  },
+  {
+    level: '11',
     slug: 'arithmetic-series',
     title: "Arithmetic Series",
     short: "Arithmetic",
