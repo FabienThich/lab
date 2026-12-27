@@ -16,23 +16,31 @@ export function Frac({ n, d }: { n: ReactNode; d: ReactNode }) {
    It also sets vectors like u⃗ in the math font: the plain text font has no arrow and shows a box. */
 const ROOT_RE = /√(\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)|\d+(?:\.\d+)?|[A-Za-z](?![A-Za-z]))|[A-Za-zτ]+\u20D7/g
 const NO_ROOT = new Set(['svg', 'text', 'tspan', 'title', 'option', 'textarea', 'input', 'code'])
+/** "tan θ" is one thing: a no-break space keeps the function and its angle on the same line */
+const FN = '(?:sin|cos|tan|csc|sec|cot|log|ln)[²³⁻¹₀-₉]*'
+const FN_SPACE = new RegExp(`(?<![A-Za-z])(${FN}) (?=[−(|∣√]?[\\dA-Zxtθαβπ√](?![a-z]{2})|$)`, 'g')
+const FN_END = new RegExp(`(?<![A-Za-z])${FN}$`)
+/** the same when JSX has split it into pieces: "{f} θ" */
+const keepFns = (kids: ReactNode[]) =>
+  kids.map((k, i) => (typeof k === 'string' && k.startsWith(' ') && typeof kids[i - 1] === 'string' && FN_END.test(kids[i - 1] as string) ? `\u00a0${k.slice(1)}` : k))
 // oxlint-disable-next-line react/only-export-components -- Frac and Sqrt need it, and it needs them
 export function rootify(node: ReactNode, deep = false): ReactNode {
   if (typeof node === 'string') {
-    if (!node.includes('√') && !node.includes('\u20D7')) return node
+    const text = node.replace(FN_SPACE, '$1\u00a0')
+    if (!text.includes('√') && !text.includes('\u20D7')) return text
     const out: ReactNode[] = []
     let last = 0, i = 0
-    for (const m of node.matchAll(ROOT_RE)) {
+    for (const m of text.matchAll(ROOT_RE)) {
       const key = `r${i++}`
-      out.push(node.slice(last, m.index), m[1] ? <Sqrt key={key}>{rootify(m[2] ?? m[1], deep)}</Sqrt> : <span key={key} className="math">{m[0]}</span>)
+      out.push(text.slice(last, m.index), m[1] ? <Sqrt key={key}>{rootify(m[2] ?? m[1], deep)}</Sqrt> : <span key={key} className="math">{m[0]}</span>)
       last = m.index + m[0].length
     }
-    if (!i) return node
-    out.push(node.slice(last))
+    if (!i) return text
+    out.push(text.slice(last))
     return out
   }
   // spread into a fragment: a returned array would make React ask for keys on children that never needed them
-  if (Array.isArray(node)) return createElement(Fragment, null, ...joinRoots(node).map((k) => rootify(k, deep)))
+  if (Array.isArray(node)) return createElement(Fragment, null, ...joinRoots(keepFns(node)).map((k) => rootify(k, deep)))
   if (!isValidElement(node)) return node
   const el = node as ReactElement<{ children?: ReactNode }>
   const kids = el.props.children
@@ -41,7 +49,7 @@ export function rootify(node: ReactNode, deep = false): ReactNode {
     return isStandIn.has(type) ? node : createElement(standIn(type), el.key === null ? el.props : { ...el.props, key: el.key })
   }
   if (kids === undefined || typeof kids === 'function' || el.type === Sqrt || (typeof el.type === 'string' && NO_ROOT.has(el.type))) return node
-  return Array.isArray(kids) ? cloneElement(el, undefined, ...joinRoots(kids).map((k) => rootify(k, deep))) : cloneElement(el, undefined, rootify(kids, deep))
+  return Array.isArray(kids) ? cloneElement(el, undefined, ...joinRoots(keepFns(kids)).map((k) => rootify(k, deep))) : cloneElement(el, undefined, rootify(kids, deep))
 }
 
 /** JSX splits "√{n}" and "√({a} + {b})" into pieces: put each root back together so its bar covers all of it. */

@@ -263,7 +263,10 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
     setTyped('')
   }
 
-  const groups = [...new Set(kinds.map((k) => k.group))]
+  // exam reviews name groups "Unit · topic": keep each unit's topics together, wherever they are in the set's list
+  const names = [...new Set(kinds.map((k) => k.group))]
+  const units = [...new Set(names.map((g) => g.split(' · ')[0]))]
+  const groups = [...names].sort((a, b) => (a.includes(' · ') && b.includes(' · ') ? units.indexOf(a.split(' · ')[0]) - units.indexOf(b.split(' · ')[0]) : 0))
   const summary = useMemo(() => {
     const rows = Object.entries(session.res).filter(([k]) => kinds.some((x) => x.id === k))
     return {

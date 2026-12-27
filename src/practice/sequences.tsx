@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data files: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac, FracNum } from '../components/ui'
+import { Frac, FracNum, Par } from '../components/ui'
 import type { Rng } from '../lib/rng'
 import { M } from './fmt'
 import { checkChoices, choose, type Choice, type Kind, type Line, type PStep, type Problem } from './types'
@@ -14,6 +14,8 @@ const supN = (n: number) => String(n).split('').map((c) => '⁰¹²³⁴⁵⁶�
 const t = (n: number | string) => <>t{typeof n === 'number' ? subN(n) : n}</>
 const num = (x: number) => (x < 0 ? `−${-x}` : `${x}`)
 const RatR = ({ r }: { r: Rat }) => (r.d === 1 ? <>{num(r.n)}</> : <FracNum n={r.n} d={r.d} />)
+/** a ratio in brackets: tall ones around a fraction */
+const BaseR = ({ r }: { r: Rat }) => (r.d === 1 ? <>({num(r.n)})</> : <Par><RatR r={r} /></Par>)
 const termsR = (vals: number[]) => vals.map(num).join(', ') + ', …'
 const vkey = (vals: number[]) => vals.map((x) => x.toFixed(4)).join(',')
 
@@ -35,7 +37,7 @@ function RecR({ r }: { r: Rec }) {
     r.op === 'add' ? (
       <>{t('ₙ₋₁')} {rv(r.k) < 0 ? '−' : '+'} {Math.abs(rv(r.k))}</>
     ) : (
-      <>{r.k.d === 1 && r.k.n > 0 ? r.k.n : <>(<RatR r={r.k} />)</>}{t('ₙ₋₁')}</>
+      <>{r.k.d === 1 && r.k.n > 0 ? r.k.n : <BaseR r={r.k} />}{t('ₙ₋₁')}</>
     )
   return (
     <>
@@ -65,12 +67,12 @@ function ExpR({ e }: { e: Exp }) {
     return <>{t('ₙ')} = {m}{c}</>
   }
   const simple = e.r.d === 1 && e.r.n > 0
-  const base = simple && e.a === 1 ? <>{e.r.n}</> : <>(<RatR r={e.r} />)</>
+  const base = simple && e.a === 1 ? <>{e.r.n}</> : <BaseR r={e.r} />
   return (
     <>
       {t('ₙ')} = {e.a === 1 ? '' : e.a === -1 ? '−' : num(e.a)}
       {base}
-      {SUP[e.sh]}
+      {e.r.d === 1 ? SUP[e.sh] : <sup>n{e.sh ? ` − ${e.sh}` : ''}</sup>}
     </>
   )
 }

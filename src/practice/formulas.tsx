@@ -135,6 +135,29 @@ export const FORMULAS: Record<string, FormulaCard> = {
   farval: sinusoid,
   sincos: sinusoid,
   factork: sinusoid,
+  vigraph: {
+    formulas: [<>R = slope = <Frac n="V" d="I" /></>, <>V = IR</>],
+    vars: [[<>V</>, 'voltage, up the side of the graph, in volts (V)'], [<>I</>, 'current, along the bottom, in amperes (A)'], [<>R</>, 'resistance, in ohms (Ω): the steeper the line, the greater the resistance']],
+    learn: { slug: 'ohms-law', title: 'Ohm’s law' },
+  },
+  circsolve: {
+    formulas: [<>series: R<sub>T</sub> = R₁ + R₂ + …, and I is the same everywhere</>, <>parallel: V is the same in every branch, and I<sub>T</sub> = I₁ + I₂ + …</>, <>V = IR</>],
+    vars: [[<>R<sub>T</sub></>, 'total resistance, in ohms (Ω)'], [<>I<sub>T</sub></>, 'total current from the battery, in amperes (A)'], [<>V</>, 'voltage, in volts (V)']],
+    learn: { slug: 'series-parallel', title: 'Series & parallel' },
+  },
+  savepower: {
+    formulas: [<>E = P × t</>],
+    vars: [[<>E</>, 'energy saved, in kilowatt-hours (kWh)'], [<>P</>, 'power saved (old − new), in kilowatts (kW): watts divided by 1000'], [<>t</>, 'time, in hours (h)']],
+    learn: { slug: 'electrical-power', title: 'Electrical power' },
+  },
+  datasrc: {
+    formulas: [<>mean = <Frac n="sum of the values" d="number of values" /></>],
+    vars: [[<>outlier</>, 'a value far from the others; leave it out only if you know it was a mistake, and say so']],
+  },
+  spacesize: {
+    formulas: [<>times wider = <Frac n="bigger width" d="smaller width" /></>],
+    vars: [[<>AU</>, 'astronomical unit: the distance from Earth to the Sun, about 1.5 × 10⁸ km'], [<>ly</>, 'light-year: the distance light travels in one year, about 9.46 × 10¹² km']],
+  },
   density: {
     formulas: [<>D = <Frac n="m" d="V" /></>, <>m = D × V</>, <>V = <Frac n="m" d="D" /></>],
     vars: [

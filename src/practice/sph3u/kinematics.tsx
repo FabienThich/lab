@@ -5,7 +5,7 @@ import type { Rng } from '../../lib/rng'
 import { prob, rad, showLine } from '../common'
 import { close } from '../fmt'
 import type { Kind, Line, PStep, Problem } from '../types'
-import { Conv, EW, FB, NS, UD, nearby, sf, sq, textChoices, vq } from './pfmt'
+import { Conv, DU, EW, FB, NS, UD, nearby, sf, sq, textChoices, vq } from './pfmt'
 
 /* Grade 11 physics (SPH3U), Unit 1: Kinematics, in the order of the teacher's lessons: distance and displacement, speed
    and velocity (with km/h ↔ m/s), position–time graphs, acceleration and velocity–time graphs, the five kinematic
@@ -437,7 +437,7 @@ function freeFall(rng: Rng): Problem {
     const t = Math.sqrt((2 * h) / g), v = Math.sqrt(2 * g * h)
     const steps: PStep[] = [
       { ask: 'Step 1: the time to reach the ground', choices: textChoices(rng, sq(t, 's'), [[sq((2 * h) / g, 's'), 'Take the square root at the end.'], [sq(Math.sqrt(h / g), 's'), <>Δd = {half}aΔt², so Δt = √(<Frac n="2Δd" d="a" />).</>], [sq(h / g, 's'), <>Use Δd = v₁Δt + {half}aΔt² with v₁ = 0.</>]]), show: showLine(`Δt = √(2(${h.toFixed(1)}) ÷ 9.8) = ${sf(t, 2)} s`) },
-      { ask: 'Step 2: the velocity just before impact', choices: textChoices(rng, vq(v, 'm/s', UD), [[vq(-v, 'm/s', UD), 'It is falling: the velocity points down.'], [vq(g * h, 'm/s', UD), 'Use v₂² = v₁² + 2aΔd, then take the square root.'], [vq(2 * g * h, 'm/s', UD), 'Take the square root of v₂².']]) },
+      { ask: 'Step 2: the velocity just before impact', choices: textChoices(rng, vq(v, 'm/s', DU), [[vq(-v, 'm/s', DU), 'It is falling: the velocity points down.'], [vq(g * h, 'm/s', DU), 'Use v₂² = v₁² + 2aΔd, then take the square root.'], [vq(2 * g * h, 'm/s', DU), 'Take the square root of v₂².']]) },
     ]
     return prob(
       <>A rock is dropped from a {h.toFixed(1)} m cliff. Ignore air resistance. Find the time to reach the ground and its velocity just before impact.</>,
@@ -445,7 +445,7 @@ function freeFall(rng: Rng): Problem {
       [
         { math: <>v<sub>1</sub> = 0, a = +9.8 m/s², Δd = +{h.toFixed(1)} m</>, note: '“dropped” means v₁ = 0; let down be positive' },
         { math: <>Δd = {half}aΔt² ⇒ Δt = <Sqrt><Frac n={`2(${h.toFixed(1)})`} d="9.8" /></Sqrt> = {sq(t, 's')}</>, note: 'equation 3 with v₁ = 0' },
-        { math: <>{v2} = √(2(9.8)({h.toFixed(1)})) = {vq(v, 'm/s', UD)}</>, note: 'equation 5' },
+        { math: <>{v2} = √(2(9.8)({h.toFixed(1)})) = {vq(v, 'm/s', DU)}</>, note: 'equation 5' },
       ],
     )
   }
@@ -471,7 +471,7 @@ function freeFall(rng: Rng): Problem {
   const v = rng.pick([2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10]), h = rng.pick([12, 15, 18, 20, 25, 30, 35, 40, 50])
   const vf = Math.sqrt(v * v + 2 * g * h), t = (vf - v) / g
   const steps: PStep[] = [
-    { ask: 'Step 1: the velocity when it hits the water', choices: textChoices(rng, vq(vf, 'm/s', UD), [[vq(Math.sqrt(2 * g * h), 'm/s', UD), 'It was thrown down, so v₁ isn’t 0.'], [vq(v + Math.sqrt(2 * g * h), 'm/s', UD), 'Square v₁ before adding: v₂² = v₁² + 2aΔd.'], [vq(-vf, 'm/s', UD), 'It is moving down.']]), show: showLine(`v₂ = √(${v}² + 2(9.8)(${h})) = ${sf(vf, 2)} m/s`) },
+    { ask: 'Step 1: the velocity when it hits the water', choices: textChoices(rng, vq(vf, 'm/s', DU), [[vq(Math.sqrt(2 * g * h), 'm/s', DU), 'It was thrown down, so v₁ isn’t 0.'], [vq(v + Math.sqrt(2 * g * h), 'm/s', DU), 'Square v₁ before adding: v₂² = v₁² + 2aΔd.'], [vq(-vf, 'm/s', DU), 'It is moving down.']]), show: showLine(`v₂ = √(${v}² + 2(9.8)(${h})) = ${sf(vf, 2)} m/s`) },
     { ask: 'Step 2: the time it takes', choices: textChoices(rng, sq(t, 's'), [[sq(vf / g, 's'), 'Subtract v₁ first: Δt = (v₂ − v₁) ÷ a.'], [sq(Math.sqrt((2 * h) / g), 's'), 'That would be dropped from rest; this ball was thrown.'], [sq((vf + v) / g, 's'), 'Δt = (v₂ − v₁) ÷ a.']]) },
   ]
   return prob(
@@ -479,7 +479,7 @@ function freeFall(rng: Rng): Problem {
     steps,
     [
       { math: <>v<sub>1</sub> = +{gv(v)} m/s, a = +9.8 m/s², Δd = +{h} m</>, note: 'it only moves down: let down be positive' },
-      { math: <>{v2} = √({v1}² + 2aΔd) = √({gv(v)}² + 2(9.8)({h})) = {vq(vf, 'm/s', UD)}</>, note: 'equation 5' },
+      { math: <>{v2} = √({v1}² + 2aΔd) = √({gv(v)}² + 2(9.8)({h})) = {vq(vf, 'm/s', DU)}</>, note: 'equation 5' },
       { math: <>Δt = <Frac n={<>{v2} − {v1}</>} d="a" /> = <Frac n={`${sf(vf, 3)} − ${gv(v)}`} d="9.8" /> = {sq(t, 's')}</>, note: 'equation 1, with the unrounded v₂' },
     ],
   )

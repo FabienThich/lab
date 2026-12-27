@@ -23,10 +23,16 @@ import { polyKinds2 } from './mhf4u/polymore'
 import { polynomialKinds } from './mhf4u/polynomials'
 import { rateKinds } from './mhf4u/rates'
 import { biologyKinds } from './snc1w/biology'
+import { chemistryKinds2 } from './snc1w/chemmore'
 import { chemistryKinds } from './snc1w/chemistry'
+import { electricityKinds2 } from './snc1w/circuits'
+import { biologyKinds2, spaceKinds2 } from './snc1w/earthmore'
 import { electricityKinds } from './snc1w/electricity'
+import { moonKinds } from './snc1w/moon'
 import { skillsKinds } from './snc1w/skills'
+import { skillsKinds2 } from './snc1w/skillsmore'
 import { spaceKinds } from './snc1w/space'
+import { biologyKinds3, satelliteKinds, skillsKinds3 } from './snc1w/world'
 import { fma8Kinds } from './sph3u/fma8'
 import { energyKinds } from './sph3u/energy'
 import { forcesKinds } from './sph3u/forces'
@@ -125,18 +131,20 @@ const TOPIC: Record<string, string> = {
   family: 'Periodic table', ptable: 'Periodic table',
   ions: 'Ions & compounds', ionic: 'Ions & compounds', ionname: 'Ions & compounds', formcount: 'Molecules & formulas',
   atomhist: 'Atomic theory', lewis: 'Atoms', molecules: 'Molecules & formulas', uses: 'Uses & impacts',
+  particles9: 'Atoms', trends9: 'Periodic table', household: 'Physical & chemical', molpic: 'Molecules & formulas', lifecycle: 'Uses & impacts',
   // Grade 9 science: biology
   biotic: 'Ecosystems & food chains', roles: 'Ecosystems & food chains',
   energy10: 'Energy flow', cycles: 'Photosynthesis & cycles',
   symbiosis: 'Populations & relationships', popchange: 'Populations & relationships',
   biomag: 'Human impact', terms: 'Human impact', sustain: 'Human impact',
-  spheres: 'Ecosystems & food chains', ecohealth: 'Ecosystem health', climate: 'Climate change',
+  spheres: 'Ecosystems & food chains', ecohealth: 'Ecosystem health', climate: 'Climate change', farming: 'Farming & soil', climcomm: 'Climate change',
   // Grade 9 science: space
   objects: 'Solar system', planets: 'Solar system',
   stars: 'Stars & the Sun', motions: 'Earth, Moon & Sun', lightyear: 'Distances in space', explore: 'Space exploration',
   lighttime: 'Distances in space', sky: 'Earth, Moon & Sun', origin: 'Origin of the universe', canada: 'Space exploration',
+  sunpower: 'Stars & the Sun', spacesize: 'Distances in space', moonphase: 'Earth, Moon & Sun', satellites: 'Space exploration',
   // Grade 9 science: STEM skills (Strand A)
-  scinote: 'Measurement', metric: 'Measurement', inquiry: 'Investigation & safety', safety: 'Investigation & safety',
+  scinote: 'Measurement', metric: 'Measurement', inquiry: 'Investigation & safety', safety: 'Investigation & safety', datasrc: 'Investigation & safety', code9: 'Coding', scipeople: 'People & careers',
   // MHF4U: polynomial and rational functions
   endbeh: 'Polynomial graphs', polya: 'Polynomial graphs',
   remthm: 'Remainder & factor theorems', factthm: 'Remainder & factor theorems',
@@ -230,6 +238,7 @@ const TOPIC: Record<string, string> = {
   circuit: 'Circuits', ohmconv: 'Ohm’s law', etransform: 'Energy & sources', sources: 'Energy & sources',
   ohm: 'Ohm’s law', rtotal: 'Series & parallel', rules: 'Series & parallel',
   power: 'Power & energy cost', cost: 'Power & energy cost', efficiency: 'Power & energy cost',
+  eunits: 'Circuits', vigraph: 'Ohm’s law', circsolve: 'Series & parallel', eenergy: 'Energy & sources', savepower: 'Energy & sources',
   // Grade 11 physics (SPH3U): kinematics, in the order of the lessons
   kdist: 'Distance & displacement', kspeed: 'Speed & velocity', kconv: 'Speed & velocity',
   kdt: 'Position–time graphs', kaccel: 'Acceleration & v–t graphs', kvt: 'Acceleration & v–t graphs',
@@ -247,6 +256,9 @@ const TOPIC: Record<string, string> = {
 
 /** Grade 9 science exam review: every strand in the teacher's order, topics labelled "Strand · topic" */
 const SCIENCE9: [string, Kind[]][] = [['Skills', skillsKinds], ['Chemistry', chemistryKinds], ['Biology', biologyKinds], ['Space', spaceKinds], ['Physics', electricityKinds]]
+/** types added later: listed after all the others in the exam review, so its old worksheet codes still open the same sheets */
+const SCIENCE9B: [string, Kind[]][] = [['Skills', skillsKinds2], ['Chemistry', chemistryKinds2], ['Biology', biologyKinds2], ['Space', spaceKinds2], ['Physics', electricityKinds2],
+  ['Skills', skillsKinds3], ['Biology', biologyKinds3], ['Space', [...moonKinds, ...satelliteKinds]]]
 const topics = (kinds: Kind[]): Kind[] => kinds.map((k) => ({ ...k, group: TOPIC[k.id] ?? k.group }))
 
 const functions11 = [...functionKinds, ...functionKinds2, ...functionTraps11]
@@ -480,31 +492,31 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   {
     slug: 'exam-9-science', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Final exam review: everything', featured: true,
     blurb: 'Every SNC1W question type mixed together: Skills, Chemistry, Biology, Space and Physics. Use Focus to narrow it to the units you need.',
-    kinds: SCIENCE9.flatMap(([strand, kinds]) => topics(kinds).map((k) => ({ ...k, group: `${strand} · ${k.group}` }))),
+    kinds: [...SCIENCE9, ...SCIENCE9B].flatMap(([strand, kinds]) => topics(kinds).map((k) => ({ ...k, group: `${strand} · ${k.group}` }))),
     learn: [],
   },
   {
     slug: 'skills-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'STEM skills',
-    blurb: 'Used in every unit: scientific notation, metric conversions, variables and hypotheses, observations, and lab safety and WHMIS.',
-    kinds: topics(skillsKinds),
+    blurb: 'Used in every unit: scientific notation, metric conversions, variables and hypotheses, observations, averages, graphs and sources, lab safety and WHMIS, reading a simple program, and people and careers in science.',
+    kinds: topics([...skillsKinds, ...skillsKinds2, ...skillsKinds3]),
     learn: [],
   },
   {
     slug: 'chemistry-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Chemistry',
-    blurb: 'Particle theory, mixtures, physical and chemical changes, density, the history of the atom, Bohr–Rutherford and Lewis diagrams, the periodic table, ions, molecules and formulas, and uses of elements.',
-    kinds: topics(chemistryKinds),
+    blurb: 'Particle theory, mixtures, physical and chemical changes, density, the history of the atom, Bohr–Rutherford and Lewis diagrams, the periodic table, ions, molecules and formulas, household compounds, and product life cycles.',
+    kinds: topics([...chemistryKinds, ...chemistryKinds2]),
     learn: [],
   },
   {
     slug: 'biology-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Biology',
-    blurb: 'Sustainable ecosystems and climate change: the four spheres, food chains and the 10% rule, photosynthesis and cycles, populations, biodiversity and succession, climate change, human impact and sustainable practices.',
-    kinds: topics(biologyKinds),
+    blurb: 'Sustainable ecosystems and climate change: the four spheres, food chains and the 10% rule, photosynthesis and cycles, populations, biodiversity and succession, climate change, human impact, and sustainable farming.',
+    kinds: topics([...biologyKinds, ...biologyKinds2, ...biologyKinds3]),
     learn: [],
   },
   {
     slug: 'space-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Space',
-    blurb: 'Objects in space and the planets, stars and the Sun, seasons, phases, eclipses and constellations, AU, light-years and light travel time, the Big Bang, and Canada in space.',
-    kinds: topics(spaceKinds),
+    blurb: 'Objects in space and the planets, stars and the Sun, seasons, phases, eclipses and constellations, the Sun’s energy on Earth, relative sizes, AU, light-years and light travel time, the Big Bang, and Canada in space.',
+    kinds: topics([...spaceKinds, ...spaceKinds2, ...moonKinds, ...satelliteKinds]),
     learn: [],
   },
   {
@@ -533,8 +545,8 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   },
   {
     slug: 'physics-9', grade: 'Grade 9 Science', course: 'SNC1W Science', title: 'Physics: electricity',
-    blurb: 'Static electricity and induction, circuits and meters, Ohm’s law (with mA and kΩ), series and parallel, power and cost, efficiency, energy transformations, and producing electricity.',
-    kinds: topics(electricityKinds),
+    blurb: 'Static electricity and induction, circuits, units and symbols, Ohm’s law and voltage–current graphs, series and parallel circuits, power and cost, saving energy, efficiency, energy transformations, and producing electricity.',
+    kinds: topics([...electricityKinds, ...electricityKinds2]),
     learn: [{ slug: 'static-electricity', title: 'Static electricity' }, { slug: 'ohms-law', title: 'Ohm’s law' }, { slug: 'series-parallel', title: 'Series & parallel' }, { slug: 'electrical-power', title: 'Electrical power' }],
   },
 ]

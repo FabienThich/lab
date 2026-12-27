@@ -22,6 +22,7 @@ try {
   const { sheetCode, readSheetCode } = await vite.ssrLoadModule('/src/practice/sheetCode.ts')
 
   const kinds = new Map(PRACTICE_SETS.flatMap((s) => s.kinds.map((k) => [k.id, k])))
+  for (const id of Object.keys({ ...W.NO_WORK, ...W.SAYS_PARTS })) if (!kinds.has(id)) fail(`NO_WORK or SAYS_PARTS names a missing type: ${id}`)
   for (const k of kinds.values()) {
     for (const id of [k.partOf, ...(k.trapFor ?? [])]) if (id && !kinds.has(id)) fail(`${k.id} points to a missing type: ${id}`)
     if (!k.methods) continue

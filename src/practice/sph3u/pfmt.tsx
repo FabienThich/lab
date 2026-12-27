@@ -34,6 +34,8 @@ export type Axis = { pos: string; neg: string }
 export const EW: Axis = { pos: 'E', neg: 'W' }
 export const NS: Axis = { pos: 'N', neg: 'S' }
 export const UD: Axis = { pos: 'up', neg: 'down' }
+/** falling objects: down is positive */
+export const DU: Axis = { pos: 'down', neg: 'up' }
 export const FB: Axis = { pos: 'forward', neg: 'backward' }
 
 /** a signed vector quantity in words: −25 m → "25 m [W]" (0 has no direction) */

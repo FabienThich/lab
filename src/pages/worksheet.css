@@ -35,16 +35,23 @@
 .ws-text { padding-top: 8pt; }
 .ws-line { display: flex; gap: 7pt; }
 .ws-line > b { min-width: 26pt; }
-.ws-line > code { color: #666; font: 7.5pt ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+.ws-line code { color: #666; font: 7.5pt ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
 .ws-prompt { flex: 1; min-width: 0; }
-.ws-prompt [class*="text-"]:not(.math) { font-size: 1em; }
+.ws-prompt [class*="text-"]:not(.math, sup, sub, sup *, sub *, [class*="text-["]) { font-size: 1em; } /* fractions and exponents keep their own smaller size */
+.ws-tight { margin-left: -.3em; } /* no gap between an equation and the comma or colon after it */
 .ws-prompt .math { font-size: 1.05em; }
 /* a single equation sits on the same line as its instruction; two or more keep their own lines */
 .ws-prompt span.math.block { margin: 4pt 0; }
-.ws-prompt:not(:has(span.math.block ~ span.math.block)) > span.math.block { display: inline; margin: 0 .3em; }
+.ws-prompt:not(:has(span.math.block ~ span.math.block)) > span.math.block { display: inline-block; margin: 0 .3em; } /* moves to the next line whole */
 .ws-prompt ol { margin-top: 3pt; }
 .ws-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 14pt; margin-top: 4pt; }
 .ws-answer { padding: 3pt 0 0 1.5in; color: #444; font-size: 9.5pt; text-align: right; }
+/* the code, then the answer under it, at the right of the question's words */
+.ws-prompt > code { float: right; margin-left: 10pt; line-height: 15.4pt; }
+.ws-prompt > .ws-answer { float: right; clear: right; max-width: 4.2in; margin-left: 12pt; padding: 4pt 0 0; }
+/* it would squeeze the question: under it */
+.ws-prompt.ws-low { position: relative; padding-bottom: calc(var(--answer, 0px) + 1pt); }
+.ws-prompt.ws-low > .ws-answer { position: absolute; right: 0; bottom: 0; float: none; max-width: none; }
 .ws-one { display: inline-block; } /* an equation moves to the next line whole */
 .ws-one + .ws-one { margin-left: .9em; }
 .ws-pic { float: right; width: 3.7in; margin-top: 6pt; }
