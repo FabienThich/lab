@@ -386,8 +386,8 @@ function Question({ item, label, bare, solved = false, measure = false, low = 0,
   const { problem, code } = item
   // a picture that is part of the question; hidden sketches ("draw it yourself first") stay off the page
   const old = use(FirstVersion)
-  // (expgraph's picture is an empty grid until the question is solved on screen)
-  const pic = problem.visual && !problem.hint && (old || item.kind.id !== 'expgraph') ? problem.visual(solved) : null
+  // (expgraph's picture is an empty grid until the question is solved on screen, and bohr's is a note saying so)
+  const pic = problem.visual && !problem.hint && (old || (item.kind.id !== 'expgraph' && (solved || item.kind.id !== 'bohr'))) ? problem.visual(solved) : null
   // at the right, on the row under the question's first line (where a first equation goes)
   const answer = !bare && (old || !problem.proof) && (measure || !answerAtEnd(item)) && <div className="ws-answer">{problem.proof ? (solved ? '\u00a0' : 'Check your proof: enter the code online') : <>Answer: <Answer item={item} brief={!old} /></>}</div>
   return (
