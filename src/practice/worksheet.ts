@@ -83,6 +83,9 @@ export function planSheet(kinds: Kind[], picked: string[], sheet: number, extraC
 /** Blank space for the student's work, in inches: the longer the worked solution, the more room. */
 export const workSpace = (item: SheetItem) => (needsChoices(item) ? 0.25 : Math.min(6, Math.max(1.5, 0.38 * item.problem.solution.length + 0.35)))
 
+/** part letters: A … Z, then AA, AB … */
+export const letter = (i: number): string => (i < 26 ? '' : letter(Math.floor(i / 26) - 1)) + String.fromCharCode(65 + (i % 26))
+
 /** the steps a student has to answer (the same ones practice asks for) */
 export function askedSteps({ kind, problem }: SheetItem) {
   const n = problem.steps.length
@@ -135,15 +138,19 @@ export function paginate(items: SheetItem[], cost: (x: SheetItem, first: boolean
 
 /**
  * The questions that fit on `pages` pages. Everything in the plan (every method, then the traps) comes first; extra
- * questions fill what is left. `min` is how many pages it takes to cover everything.
+ * questions fill what is left. `min` is how many pages it takes to cover everything. The sheet is always the first `n`
+ * questions of the plan, so a code can name them with one number (`exact`). `old`: codes from before that skipped a
+ * question that didn't fit and tried the next ones.
  */
-export function fitSheet(plan: SheetPlan, cost: (x: SheetItem, first: boolean) => number, pages?: number) {
+export function fitSheet(plan: SheetPlan, cost: (x: SheetItem, first: boolean) => number, pages?: number, { exact, old }: { exact?: number; old?: boolean } = {}) {
   const full = [...plan.base, ...plan.traps]
   const min = paginate(full, cost).length
   const target = pages ?? min
+  if (exact) return { min, pages: paginate([...full, ...plan.extra].slice(0, exact), cost), complete: exact >= full.length }
   const keep: SheetItem[] = target >= min ? [...full] : []
   for (const x of target >= min ? plan.extra : full) {
     if (paginate([...keep, x], cost).length <= target) keep.push(x)
+    else if (!old) break
   }
   return { min, pages: paginate(keep, cost), complete: target >= min }
 }

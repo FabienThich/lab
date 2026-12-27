@@ -65,6 +65,34 @@
 .ws-key { box-sizing: border-box; display: flex; gap: 7pt; width: 3.3in; padding: 4pt 0; font-size: 10pt; line-height: 1.4; }
 .ws-key > b { min-width: 26pt; }
 
+/* filled in with solutions: the work is in pen blue, each step's note beside it (or under it when there is no room).
+   --fit and --cols are set for each question, so its solution fits the empty space on the page and nothing moves */
+.ws-filled { --ws-pen: #1f3f94; }
+.ws-work { padding: 3pt 0 0 33pt; columns: var(--cols); column-gap: 16pt; color: var(--ws-pen); font-size: calc(11pt * var(--fit)); }
+.ws-work li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.2em; padding: .2em 0; break-inside: avoid; }
+.ws-work li > * { min-width: 0; max-width: 100%; }
+.ws-work .math { font-size: 1.05em; }
+.ws-note { color: #555; font-size: .82em; line-height: 1.35; }
+.ws-sketch { width: calc(2.3in * var(--fit)); }
+.ws-filled [data-solved] .ws-answer { color: var(--ws-pen); font-weight: 700; }
+.ws-circled { color: var(--ws-pen); font-weight: 700; outline: 1.2pt solid var(--ws-pen); outline-offset: 1.5pt; border-radius: 50%; }
+/* on a phone the filled-in pages take the width of the screen instead of scrolling sideways */
+@media screen and (max-width: 840px) {
+  .ws-filled .ws-sheet { width: auto; height: auto; margin: 0 8px 14px; padding: 16px 14px; }
+  .ws-filled .ws-top, .ws-filled .ws-cont { flex-wrap: wrap; }
+  .ws-filled .ws-fill { display: none; }
+  .ws-filled .ws-foot { flex-wrap: wrap; gap: 2pt 12pt; }
+  .ws-filled .ws-sheet .ws-pic { float: none; width: 100%; max-width: 3.7in; }
+  .ws-filled .ws-slot { flex: none !important; min-height: 0 !important; }
+  .ws-filled .ws-sheet [data-solved] { --fit: 1 !important; --cols: 1 !important; }
+  .ws-filled .ws-sheet .ws-work { padding-left: 0; }
+  .ws-filled .ws-sheet .ws-work li { overflow-x: auto; }
+  .ws-filled .ws-sheet .ws-answer { padding-left: 0; }
+  .ws-filled .ws-check { height: auto; columns: 1; }
+  .ws-filled .ws-sheet .ws-keys { grid-template-columns: 1fr; gap: 0; }
+  .ws-filled .ws-sheet .ws-key { width: auto; }
+}
+
 @media print {
   .ws-bar, .ws-probe { display: none; }
   html, body { background: #fff !important; }

@@ -39,7 +39,7 @@ try {
     sheets++
     const name = `${set.slug} [${picked.length > 4 ? `${picked.length} topics` : picked}] sheet ${sheet}`
     // the printed code opens the same worksheet, and one wrong character almost never opens another one
-    const ref = { slug: set.slug, topics: set.kinds.map((k) => k.id).filter((id) => picked.includes(id)), pages: sheet % 7, sheet }
+    const ref = { slug: set.slug, topics: set.kinds.map((k) => k.id).filter((id) => picked.includes(id)), pages: sheet % 7, sheet, ...(sheet % 7 && sheet % 2 ? { count: 5 + (sheet % 40) } : {}) }
     const code = sheetCode(ref)
     if (JSON.stringify(readSheetCode(` ${code.toLowerCase()} `)) !== JSON.stringify(ref)) fail(`${name}: code ${code} doesn't open it`)
     for (let i = 0; i < code.length; i++) {
@@ -69,6 +69,12 @@ try {
     const full = W.fitSheet(plan, cost)
     if (full.pages.flat().length < plan.base.length + plan.traps.length) fail(`${name}: a question was lost`)
     for (const n of [1, full.min + 2]) if (W.fitSheet(plan, cost, n).pages.length > n) fail(`${name}: more than ${n} pages`)
+    // a chosen page count: another device measures different heights, but the code's question count opens the same questions
+    for (const n of [1, 2, 3]) {
+      const paper = W.fitSheet(plan, cost, n).pages.flat().map((x) => x.code)
+      const phone = W.fitSheet(plan, (x, first) => cost(x, first) * 1.3, n, { exact: paper.length }).pages.flat().map((x) => x.code)
+      if (paper.join() !== phone.join()) fail(`${name}: ${n} pages open different questions on another device`)
+    }
   }
   for (const set of PRACTICE_SETS) {
     const ids = set.kinds.map((k) => k.id), rng = makeRng(set.slug)
