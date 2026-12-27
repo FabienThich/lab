@@ -386,3 +386,8 @@ html[data-theme="cocoa"] {  /* Cozy Cocoa */
   .grid-paper { animation: none; }
 }
 
+/* a drawn square root (<Sqrt>): it stands on the same line as the text around it, and its point stops at that line
+   unless a stacked fraction inside needs a taller sign */
+.root-of { vertical-align: baseline; }
+.root-of > span:not(.sr-only) { align-self: baseline; }
+.root-of:not(:has([data-tall])) > svg { margin-bottom: 0.2em; }

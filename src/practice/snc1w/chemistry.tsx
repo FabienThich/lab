@@ -71,6 +71,36 @@ const Nuclide = ({ el, q = 0 }: { el: El; q?: number }) => (
   </span>
 )
 
+/** where a shell's electrons go, in degrees from the top: one at each of top, right, bottom, left, then they pair up (the first shell's two sit opposite) */
+const seats = (shell: number, count: number) =>
+  (shell === 0 ? [0, 180] : [0, 1, 2, 3].flatMap((d) => (d < count - 4 ? [d * 90 - 10, d * 90 + 10] : count > d ? [d * 90] : []))).slice(0, count)
+
+/**
+ * The same diagram on a worksheet: an empty nucleus and empty shells for the student to fill in (`done` fills them in, in the same spot).
+ * Drawn in hundredths of an inch at its real size: a nucleus big enough to write in, and never over 1.9 in tall, so it fits the question's writing space.
+ */
+function BohrPaper({ el, e, done }: { el: El; e: number; done: boolean }) {
+  const sh = shells(e)
+  const radius = (i: number) => 28 + 16 * (i + 1)
+  const half = radius(sh.length - 1) + 3
+  return (
+    <svg viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`} style={{ width: `${(2 * half) / 100}in` }} className="mx-auto block">
+      <circle r={28} fill="none" stroke="var(--color-ink)" strokeWidth={1.2} />
+      {done && <text y={-3} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--color-ink)">{el.z} p</text>}
+      {done && <text y={13} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--color-ink)">{el.a - el.z} n</text>}
+      {sh.map((count, i) => (
+        <g key={i}>
+          <circle r={radius(i)} fill="none" stroke="var(--color-muted)" strokeWidth={0.8} />
+          {done && seats(i, count).map((deg) => {
+            const t = ((deg - 90) * Math.PI) / 180
+            return <circle key={deg} cx={radius(i) * Math.cos(t)} cy={radius(i) * Math.sin(t)} r={3} fill="var(--color-side-a)" />
+          })}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 /** a Bohr–Rutherford diagram: protons and neutrons in the nucleus, electrons in rings (paired up from the top) */
 function BohrDiagram({ el, e }: { el: El; e: number }) {
   const sh = shells(e)
@@ -82,12 +112,10 @@ function BohrDiagram({ el, e }: { el: El; e: number }) {
       <text y={13} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--color-ink)">{el.a - el.z} n</text>
       {sh.map((count, i) => {
         const r = 40 + 30 * i
-        // as drawn in class: one electron at each of top, right, bottom, left, then they pair up (the first shell's two sit opposite)
-        const order = i === 0 ? [0, 180] : [0, 1, 2, 3].flatMap((d) => (d < count - 4 ? [d * 90 - 10, d * 90 + 10] : count > d ? [d * 90] : []))
         return (
           <g key={i}>
             <circle r={r} fill="none" stroke="var(--color-line)" strokeWidth={1.5} />
-            {order.slice(0, count).map((deg, k) => {
+            {seats(i, count).map((deg, k) => {
               const t = ((deg - 90) * Math.PI) / 180
               return <circle key={k} cx={r * Math.cos(t)} cy={r * Math.sin(t)} r={5} fill="var(--color-side-a)" />
             })}
@@ -156,7 +184,7 @@ function bohr(rng: Rng): Problem {
       return { key: k, content: k, hint: 'Shells fill 2, 8, 8 from the inside out. The total must equal the number of electrons.' }
     }),
   }]
-  return prob(
+  return { ...prob(
     <>Draw the Bohr–Rutherford diagram of {q ? <>this {el.name} ion</> : el.name}.<Big><Nuclide el={el} q={q} /></Big>How are its electrons arranged?</>,
     steps,
     [
@@ -166,7 +194,7 @@ function bohr(rng: Rng): Problem {
     ],
     () => (sh.reduce((s, x) => s + x, 0) === e ? null : 'shells don’t add up'),
     (done) => (done ? <BohrDiagram el={el} e={e} /> : <p className="text-center text-sm text-muted">the diagram appears when you finish</p>),
-  )
+  ), paper: (done) => <BohrPaper el={el} e={e} done={done} /> }
 }
 
 /* =================== The periodic table =================== */

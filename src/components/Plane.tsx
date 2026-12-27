@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type RefObject } from 'react'
+import { useId, useRef, type ReactNode, type RefObject } from 'react'
 
 /**
  * Graph paper for function pages: square boxes, numbered axes, and helpers to plot in graph units.
@@ -35,6 +35,7 @@ export function Plane({
   xLabel = (v: number) => (v < 0 ? `−${-v}` : `${v}`),
   yLabel = (v: number) => (v < 0 ? `−${-v}` : `${v}`),
   box = 28,
+  text = 1,
   svgRef: outerRef,
   children,
 }: {
@@ -51,21 +52,25 @@ export function Plane({
   yLabel?: (v: number) => string
   /** box size in viewBox pixels */
   box?: number
+  /** bigger scale numbers (1.4 = 40% bigger), for graphs that are also printed small */
+  text?: number
   /** pass your own ref when the page drags things on the plane (useSvgDrag needs it) */
   svgRef?: RefObject<SVGSVGElement | null>
   children: (p: PlaneApi) => ReactNode
 }) {
   const ownRef = useRef<SVGSVGElement>(null)
+  // its own name: a worksheet also holds a hidden copy of each graph, and a shared name would clip everything away
+  const clip = 'plane' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const svgRef = outerRef ?? ownRef
   const nx = Math.round((xMax - xMin) / xStep)
   const ny = Math.round((yMax - yMin) / yStep)
   // the left margin grows with the scale numbers below, so labels like "$150" are never cut off
-  const L = Math.max(30, 40 * ((nx * box + 42) / 560)), T = 10, R = 12, B = 26
+  const L = Math.max(30, 40 * ((nx * box + 42) / 560)) * text, T = 10, R = 12, B = 26 * text
   const W = L + nx * box + R, H = T + ny * box + B
   // scale numbers: about 13px on screen whatever the grid's size (the SVG is stretched to a ~560px-wide stage), so a
   // small grid doesn't get giant numbers
   const k = W / 560
-  const fs = 13 * k
+  const fs = 13 * k * text
   const X = (x: number) => L + ((x - xMin) / xStep) * box
   const Y = (y: number) => T + ((yMax - y) / yStep) * box
   const fromPx = (px: number, py: number) => ({ x: xMin + ((px - L) / box) * xStep, y: yMax - ((py - T) / box) * yStep })
@@ -98,7 +103,7 @@ export function Plane({
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="graph-svg touch-none select-none">
       <defs>
-        <clipPath id={`plane-${xMin}-${xMax}-${yMin}-${yMax}`}>
+        <clipPath id={clip}>
           <rect x={X(xMin)} y={Y(yMax)} width={nx * box} height={ny * box} />
         </clipPath>
       </defs>
@@ -124,7 +129,7 @@ export function Plane({
             {xLabel(round2(x))}
           </text>
         ))}
-      <g clipPath={`url(#plane-${xMin}-${xMax}-${yMin}-${yMax})`}>{children(api)}</g>
+      <g clipPath={`url(#${clip})`}>{children(api)}</g>
     </svg>
   )
 }

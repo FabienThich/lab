@@ -40,6 +40,19 @@
 .ws-prompt [class*="text-"]:not(.math, sup, sub, sup *, sub *, [class*="text-["]) { font-size: 1em; } /* fractions and exponents keep their own smaller size */
 .ws-tight { margin-left: -.3em; } /* no gap between an equation and the comma or colon after it */
 .ws-prompt .math { font-size: 1.05em; }
+/* drills: the instruction once, then the questions under it in two columns */
+.ws-say { padding-top: 7pt; font-weight: 700; }
+.ws-say .math { font-size: 1.05em; }
+.ws-pair { display: flex; align-items: baseline; gap: .3in; }
+.ws-half { width: 3.35in; }
+.ws-q[data-form] .ws-line .ws-prompt > span.math.block { margin-left: 0; }
+/* beside the equation, both inside its one line: the code, and the answer under it (below an equation too wide to share) */
+.ws-half .ws-line { align-items: baseline; }
+.ws-half .ws-prompt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8pt; }
+.ws-side { align-self: center; margin-left: auto; text-align: right; }
+.ws-side code { position: relative; top: -2pt; display: block; font-size: 6pt; line-height: 7pt; }
+.ws-side .ws-answer { padding: 0; font-size: 8.5pt; line-height: 10pt; }
+.ws-half .ws-sketch { width: calc(1.4in * var(--fit)); }
 /* a single equation sits on the same line as its instruction; two or more keep their own lines */
 .ws-prompt span.math.block { margin: 4pt 0; }
 .ws-prompt:not(:has(span.math.block ~ span.math.block)) > span.math.block { display: inline-block; margin: 0 .3em; } /* moves to the next line whole */
@@ -87,6 +100,8 @@
 @media screen and (max-width: 840px) {
   .ws-filled .ws-sheet { width: auto; height: auto; margin: 0 8px 14px; padding: 16px 14px; }
   .ws-filled .ws-top, .ws-filled .ws-cont { flex-wrap: wrap; }
+  .ws-filled .ws-sheet .ws-pair { display: block; }
+  .ws-filled .ws-sheet .ws-half { width: auto; }
   .ws-filled .ws-fill { display: none; }
   .ws-filled .ws-foot { flex-wrap: wrap; gap: 2pt 12pt; }
   .ws-filled .ws-sheet .ws-pic { float: none; width: 100%; max-width: 3.7in; }
@@ -99,6 +114,11 @@
   .ws-filled .ws-sheet .ws-keys { grid-template-columns: 1fr; gap: 0; }
   .ws-filled .ws-sheet .ws-key { width: auto; }
 }
+
+/* first-version worksheets chose their questions by height, so their roots keep the old size */
+.ws-old .root-of { vertical-align: middle; }
+.ws-old .root-of > span:not(.sr-only) { align-self: stretch; }
+.ws-old .root-of > svg { margin-bottom: 0 !important; }
 
 @media print {
   .ws-bar, .ws-probe { display: none; }

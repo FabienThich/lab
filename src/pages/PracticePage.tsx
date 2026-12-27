@@ -23,6 +23,7 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
   const assignment = topics.length ? { topics, goal: goal || 10 } : undefined
   // Full screen: the same practice (so no progress is lost) shown alone over the page, Reveal hidden.
   const [full, setFull] = useState(false)
+  const [empty, setEmpty] = useState(false) // no topics ticked: there is no question to show full screen
   const shell = useRef<HTMLDivElement>(null)
   const open = () => {
     setFull(true)
@@ -68,7 +69,7 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
       </header>
       <Step kind="play" title="Practice">
         <div className="-mt-12 mb-2 flex justify-end">
-          <Button variant="secondary" onClick={open}>
+          <Button variant="secondary" onClick={open} disabled={empty}>
             ⛶ Full screen
           </Button>
         </div>
@@ -89,7 +90,7 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
             </div>
           )}
           <div className={full ? 'mx-auto max-w-5xl text-lg' : ''}>
-            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} rounds={info.grade.includes('Science')} />
+            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} rounds={info.grade.includes('Science')} onEmpty={setEmpty} />
           </div>
         </div>
       </Step>

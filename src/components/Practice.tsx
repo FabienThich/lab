@@ -27,10 +27,13 @@ type Round = { key: string; done: string[]; complete: boolean }
  */
 export type Assignment = { topics: string[]; goal: number }
 
-export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds = false }: { slug: string; kinds: Kind[]; minimal?: boolean; assignment?: Assignment; rounds?: boolean }) {
+export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds = false, onEmpty }: { slug: string; kinds: Kind[]; minimal?: boolean; assignment?: Assignment; rounds?: boolean; onEmpty?: (empty: boolean) => void }) {
   // nothing is saved in the browser: every visit starts on the first category (or the tutor's assigned topics),
   // so students aren't hit with every type at once
   const [focus, setFocus] = useState<string[]>(() => assignment?.topics ?? kinds.filter((k) => k.group === kinds[0].group).map((k) => k.id))
+  /** no topics ticked: the question is hidden until one is picked */
+  const empty = focus.length === 0
+  useEffect(() => onEmpty?.(empty), [onEmpty, empty])
   /** assignment progress: questions solved, and the codes the student needed help with (wrong first try or opened the solution) */
   // Saved on this device only (localStorage): the ask-my-tutor list and assignment progress survive closing the page.
   // Nothing is ever sent anywhere.
@@ -146,26 +149,15 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
   }
   const flagged = askList.includes(thisCode)
 
-  // After Unselect all, the current type stays ticked only as a placeholder: it drops away once anything else is picked.
   // The question always matches the picker: unticking its type moves straight to a question from the chosen types.
-  const kept = useRef<string | null>(null)
-  const applyFocus = (raw: string[], curKind = code.kind) => {
-    let next = raw
-    const k = kept.current
-    if (k && next.length > 1 && next.includes(k)) next = next.filter((x) => x !== k)
-    if (k && (next.length > 1 || !next.includes(k))) kept.current = null
-    if (!next.length) return { next: raw, kind: curKind }
+  const applyFocus = (next: string[], curKind = code.kind) => {
     setFocus(next)
-    if (next.includes(curKind)) return { next, kind: curKind }
+    if (!next.length || next.includes(curKind)) return { next, kind: curKind }
     const kind = pickOne(next)
     reset({ kind, seed: randomSeed() })
     return { next, kind }
   }
-  const toggle = (k: string) => {
-    const next = focus.includes(k) ? focus.filter((x) => x !== k) : [...focus, k]
-    if (next.length === 0) return // keep at least one type on
-    applyFocus(next)
-  }
+  const toggle = (k: string) => applyFocus(focus.includes(k) ? focus.filter((x) => x !== k) : [...focus, k])
   /**
    * Press a topic and sweep across others to change many at once (mouse or touch). Every topic the sweep touches flips,
    * the one you pressed first included. A plain tap still toggles one topic.
@@ -185,7 +177,6 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
       if (!dragged) next = next.includes(first) ? next.filter((x) => x !== first) : [...next, first]
       next = next.includes(id) ? next.filter((x) => x !== id) : [...next, id]
       dragged = true
-      if (!next.length) return
       ;({ next: cur, kind: curKind } = applyFocus(next, curKind))
     }
     const end = (ev: globalThis.PointerEvent) => {
@@ -218,12 +209,8 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
         seed: randomSeed(),
       })
   }
-  /** Select all, or Unselect all: a question always needs a type, so the current question's type stays ticked */
-  const setAll = (on: boolean) => {
-    const next = on ? kinds.map((k) => k.id) : [code.kind]
-    kept.current = on ? null : code.kind
-    setFocus(next)
-  }
+  /** Select all, or Unselect all (which hides the question until a topic is picked) */
+  const setAll = (on: boolean) => setFocus(on ? kinds.map((k) => k.id) : [])
 
   /** a fixed-list question counts toward the round once it is solved or its solution is opened */
   const countRound = () => {
@@ -266,7 +253,8 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
   // exam reviews name groups "Unit · topic": keep each unit's topics together, wherever they are in the set's list
   const names = [...new Set(kinds.map((k) => k.group))]
   const units = [...new Set(names.map((g) => g.split(' · ')[0]))]
-  const groups = [...names].sort((a, b) => (a.includes(' · ') && b.includes(' · ') ? units.indexOf(a.split(' · ')[0]) - units.indexOf(b.split(' · ')[0]) : 0))
+  const isTraps = (g: string) => Number(g.endsWith('Test traps')) // always the last heading of its unit
+  const groups = [...names].sort((a, b) => (a.includes(' · ') && b.includes(' · ') ? units.indexOf(a.split(' · ')[0]) - units.indexOf(b.split(' · ')[0]) : 0) || isTraps(a) - isTraps(b))
   const summary = useMemo(() => {
     const rows = Object.entries(session.res).filter(([k]) => kinds.some((x) => x.id === k))
     return {
@@ -347,11 +335,15 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
             Unselect all
           </button>
           <span className="text-xs text-muted">· tap a category name to practice only that · press and drag across topics to change several at once</span>
-          <button onClick={() => setShowMaker(!showMaker)} className="ml-auto cursor-pointer rounded-full border border-accent/60 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/10">
-            {showMaker ? 'Close' : '🔗 Share'}
+          <button
+            onClick={() => setShowMaker(!showMaker)}
+            disabled={empty}
+            className="ml-auto cursor-pointer rounded-full border border-accent/60 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/10 disabled:cursor-default disabled:opacity-40"
+          >
+            {showMaker && !empty ? 'Close' : '🔗 Share'}
           </button>
         </div>
-        {showMaker && (
+        {showMaker && !empty && (
           <SharePanel
             slug={slug}
             topics={focus}
@@ -404,7 +396,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
                             }`}
                           >
                             {on ? '✓ ' : ''}
-                            {k.label}
+                            {k.short ?? k.label}
                           </button>
                         )
                       })}
@@ -416,8 +408,10 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
         </div>
       </div>
 
+      {empty && <p className="rounded-xl border-2 border-dashed border-line px-4 py-8 text-center text-muted">Pick a topic above to get a question.</p>}
+
       {/* the question */}
-      <div key={`${code.kind}.${code.seed}`} className="anim-rise rounded-xl border border-line bg-panel-2 p-4 sm:p-5">
+      <div key={`${code.kind}.${code.seed}`} hidden={empty} className="anim-rise rounded-xl border border-line bg-panel-2 p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
           <span className="rounded-full bg-accent/15 px-2.5 py-0.5 font-bold tracking-wider text-accent uppercase">{kind.label}</span>
           <span>
@@ -553,7 +547,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
         {showSol && <Solution key={thisCode} lines={problem.solution} />}
       </div>
 
-      {hasSummary && showSummary && summary.total > 0 && (
+      {hasSummary && showSummary && !empty && summary.total > 0 && (
         <SummaryPanel
           summary={summary}
           labelOf={labelOf}
@@ -567,7 +561,7 @@ export function PracticeSet({ slug, kinds, minimal = false, assignment, rounds =
           codes={askList}
           copied={copied === 'ask'}
           onCopy={() => copy(askList.join(', '), 'ask')}
-          onOpen={reset}
+          onOpen={(c) => { if (empty) setFocus([c.kind]); reset(c) }}
           onRemove={(c) => setAskList((l) => l.filter((x) => x !== c))}
           onClear={() => setAskList([])}
         />

@@ -424,6 +424,7 @@ const algebra9Lines = [
   { math: <>m = <Frac n="rise" d="run" /></>, note: 'the slope is the same between any two points on a line (similar triangles)' },
   { math: <>y = mx + b</>, note: 'start at b when x = 0, then add m for every step of 1 in x' },
   { math: <>equal first differences ⟺ linear</>, note: 'a constant rate of change is a straight line' },
+  ...MORE_PROOFS.algebra9,
 ]
 const geometry9Lines = [
   { math: <>a² + b² = c²</>, note: 'four copies of the triangle rearranged in a square (the Pythagoras page)' },
@@ -431,6 +432,7 @@ const geometry9Lines = [
   { math: <>A = πr²</>, note: 'cut the circle into thin slices and unroll them into a rectangle πr by r' },
   { math: <>V = (base area) × h; pyramids and cones get <Frac n="1" d="3" /></>, note: 'stack copies of the base; a point-topped shape holds one third' },
   { math: <>surface area = add the areas of the net</>, note: 'unfold the shape flat and add the pieces' },
+  ...MORE_PROOFS.geometry9,
 ]
 
 const derivLines = [
@@ -511,8 +513,9 @@ export const TOOLBOX: Record<string, { title: string; body: ReactNode }> = {
   'exam-10': { title: 'The rules for the whole course', body: <><Derivation lines={geo10Lines} /><Derivation lines={quad10Lines} /><Derivation lines={trig10Lines} /></> },
   'number-9': { title: 'Why the number rules work', body: <Derivation lines={number9Lines} /> },
   'algebra-9': { title: 'Why the algebra rules work', body: <Derivation lines={algebra9Lines} /> },
+  'data-9': { title: 'The ideas these questions use', body: <Derivation lines={MORE_PROOFS.data9} /> },
   'geometry-9': { title: 'Where the measurement formulas come from', body: <Derivation lines={geometry9Lines} /> },
-  'exam-9': { title: 'The rules for the whole course', body: <><Derivation lines={number9Lines} /><Derivation lines={algebra9Lines} /><Derivation lines={geometry9Lines} /></> },
+  'exam-9': { title: 'The rules for the whole course', body: <><Derivation lines={number9Lines} /><Derivation lines={algebra9Lines} /><Derivation lines={MORE_PROOFS.data9} /><Derivation lines={geometry9Lines} /></> },
   'derivatives-12': { title: 'Where the derivative rules come from', body: <Derivation lines={derivLines} /> },
   'applications-12': { title: 'What the derivative tells you', body: <Derivation lines={appLines} /> },
   'counting-12': { title: 'Why the counting rules work', body: <Derivation lines={countLines} /> },

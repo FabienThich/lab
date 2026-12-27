@@ -9,8 +9,14 @@ import { distributionKinds } from './mdm4u/distributions'
 import { distKinds2, probKinds2, statKinds2 } from './mdm4u/more'
 import { statisticsKinds } from './mdm4u/statistics'
 import { algebraKinds9 } from './mth1w/algebra'
+import { angleKinds9 } from './mth1w/angles'
+import { dataKinds9 } from './mth1w/data'
+import { expressionKinds9, powerKinds9 } from './mth1w/expressions'
 import { geometryKinds9 } from './mth1w/geometry'
+import { lineKinds9 } from './mth1w/lines'
+import { measureKinds9 } from './mth1w/measure'
 import { numberKinds9 } from './mth1w/number'
+import { relationKinds9 } from './mth1w/relations'
 import { geometryKinds10 } from './mpm2d/geometry'
 import { lineKinds10 } from './mpm2d/lines'
 import { parabolaKinds10 } from './mpm2d/parabolas'
@@ -44,6 +50,7 @@ import { trigKinds11 } from './mcr3u/trig'
 import { sinusoidKinds11 } from './mcr3u/sinusoids'
 import { trigExtraKinds11 } from './mcr3u/trigextra'
 import { castKinds11 } from './mcr3u/cast'
+import { bearingKinds11 } from './mcr3u/bearings'
 import { trapKinds11 } from './mcr3u/traps'
 import { algebraTraps9, geometryTraps9, numberTraps9 } from './mth1w/traps'
 import { geometryTraps10, quadraticTraps10, trigTraps10 } from './mpm2d/traps'
@@ -97,7 +104,7 @@ const TOPIC: Record<string, string> = {
   interest: 'Compound interest & annuities', annuity: 'Compound interest & annuities',
   // trigonometry (Grade 11)
   special: 'Special angles', terminal: 'Terminal arm',
-  laws: 'Sine & cosine law', ambig: 'Ambiguous case', 
+  laws: 'Sine & cosine law', bearing11: 'Sine & cosine law', ambig: 'Ambiguous case',
   cliff3d: '3-D: right triangles first', pole3d: '3-D: right triangles first',
   heli: '3-D: ground triangle first', tower3d: '3-D: ground triangle first',
   pyramid3d: '3-D: solids',
@@ -165,12 +172,24 @@ const TOPIC: Record<string, string> = {
   crit12: 'Curve sketching', incdec12: 'Curve sketching', concave12: 'Curve sketching',
   opt12: 'Optimization', rr12: 'Related rates', motion12: 'Motion',
   vecops12: 'Vectors', dot12: 'Dot & cross products', cross12: 'Dot & cross products', line12: 'Equations of lines', plane12: 'Equations of planes',
-  // Grade 9 (MTH1W)
-  order9: 'Integers & exponents', explaw9: 'Integers & exponents', ratio9: 'Fractions, ratios & percent', percent9: 'Fractions, ratios & percent',
+  // Grade 9 (MTH1W): broad headings, with the short names of SHORT inside
+  order9: 'Exponents', explaw9: 'Exponents', pow9: 'Exponents', lawvar9: 'Exponents',
+  ratio9: 'Fractions, ratios & percent', percent9: 'Fractions, ratios & percent',
   money9: 'Financial literacy',
-  simplify9: 'Expressions & equations', solve9: 'Expressions & equations', rearr9: 'Expressions & equations',
-  slope9: 'Slope & lines', eqline9: 'Slope & lines', variation9: 'Linear relations', firstdiff9: 'Linear relations',
-  pyth9: 'Triangles & angles', angles9: 'Triangles & angles', circle9: 'Circles', vol9: 'Volume & surface area', surf9: 'Volume & surface area',
+  simplify9: 'Polynomials', poly9: 'Polynomials', like9: 'Polynomials', addpoly9: 'Polynomials', dist9: 'Polynomials',
+  solve9: 'Solving equations', eqone9: 'Solving equations', eqmulti9: 'Solving equations', eqfrac9: 'Solving equations',
+  rearr9: 'Modelling', formula9: 'Modelling', words9: 'Modelling', wordp9: 'Modelling',
+  slope9: 'Slope', slopeg9: 'Slope', rate9: 'Slope',
+  eqline9: 'Equations of lines', mb9: 'Equations of lines', stdform9: 'Equations of lines', inter9: 'Equations of lines', parperp9: 'Equations of lines', ptslope9: 'Equations of lines', twopts9: 'Equations of lines', sys9: 'Equations of lines',
+  variation9: 'Variation', direct9: 'Variation', partial9: 'Variation', firstdiff9: 'Variation', fd9: 'Variation', connect9: 'Variation',
+  hyp9: 'Collecting data', samp9: 'Collecting data',
+  scat9: 'Scatter plots', fit9: 'Scatter plots',
+  dtg9: 'Distance–time graphs',
+  pyth9: 'Pythagorean theorem', pythw9: 'Pythagorean theorem',
+  angles9: 'Angles', class9: 'Angles', lines9: 'Angles', tri9: 'Angles', quad9: 'Angles', pgon9: 'Angles',
+  circle9: 'Area & perimeter', comp9: 'Area & perimeter',
+  vol9: 'Volume & surface area', surf9: 'Volume & surface area', prism9: 'Volume & surface area', cone9: 'Volume & surface area', sphere9: 'Volume & surface area',
+  optsq9: 'Optimization', optsolid9: 'Optimization', optcan9: 'Optimization',
   // Grade 10 (MPM2D)
   expand2: 'Expanding & factoring', factor2: 'Expanding & factoring',
   vform2: 'Vertex form', qroots2: 'Solving quadratics', disc2: 'Solving quadratics', proj2: 'Quadratic word problems',
@@ -259,7 +278,24 @@ const SCIENCE9: [string, Kind[]][] = [['Skills', skillsKinds], ['Chemistry', che
 /** types added later: listed after all the others in the exam review, so its old worksheet codes still open the same sheets */
 const SCIENCE9B: [string, Kind[]][] = [['Skills', skillsKinds2], ['Chemistry', chemistryKinds2], ['Biology', biologyKinds2], ['Space', spaceKinds2], ['Physics', electricityKinds2],
   ['Skills', skillsKinds3], ['Biology', biologyKinds3], ['Space', [...moonKinds, ...satelliteKinds]]]
-const topics = (kinds: Kind[]): Kind[] => kinds.map((k) => ({ ...k, group: TOPIC[k.id] ?? k.group }))
+/** short names in the focus picker, where the heading already says the topic (worksheets keep the full label) */
+const SHORT: Record<string, string> = {
+  order9: 'Order of operations', explaw9: 'Laws with numbers', pow9: 'Evaluate powers', lawvar9: 'Laws with variables',
+  simplify9: 'Expand & simplify', poly9: 'Terms & degree', like9: 'Like terms', addpoly9: 'Add & subtract', dist9: 'Distributive law',
+  solve9: 'Mixed', eqone9: 'Simple', eqmulti9: 'Multi-step', eqfrac9: 'With fractions',
+  rearr9: 'Rearrange formulas', formula9: 'Use formulas', words9: 'Words to algebra', wordp9: 'Word problems',
+  slope9: 'From two points', slopeg9: 'Graphs, ramps & roofs', rate9: 'Rate of change',
+  eqline9: 'Mixed', mb9: 'Slope & y-intercept', stdform9: 'Standard form', inter9: 'Intercepts', parperp9: 'Parallel & perpendicular', ptslope9: 'From a slope & a point', twopts9: 'From two points', sys9: 'Linear systems',
+  variation9: 'Mixed', direct9: 'Direct', partial9: 'Partial', firstdiff9: 'First differences', fd9: 'Growing patterns', connect9: 'Graph, table & equation',
+  hyp9: 'Hypotheses', samp9: 'Sampling',
+  scat9: 'Trends & outliers', fit9: 'Line of best fit',
+  pyth9: 'Find a side', pythw9: 'Word problems',
+  angles9: 'Mixed', class9: 'Classify shapes', lines9: 'Parallel lines', tri9: 'Triangles', quad9: 'Quadrilaterals', pgon9: 'Polygons',
+  circle9: 'Circles', comp9: 'Composite figures',
+  vol9: 'Mixed volume', surf9: 'Mixed surface area', prism9: 'Prisms & pyramids', cone9: 'Cones', sphere9: 'Spheres',
+  optsq9: 'Rectangles', optsolid9: 'Prisms', optcan9: 'Cylinders',
+}
+const topics = (kinds: Kind[]): Kind[] => kinds.map((k) => ({ ...k, group: TOPIC[k.id] ?? k.group, ...(SHORT[k.id] && { short: SHORT[k.id] }) }))
 
 const functions11 = [...functionKinds, ...functionKinds2, ...functionTraps11]
 const exponential11 = [...exponentialKinds, ...exponentialKinds2, ...exponentialTraps11]
@@ -300,6 +336,7 @@ const trig11 = ([
   ...trigExtraKinds11.filter((k) => ['receq', 'shifteq'].includes(k.id)),
   ...trapKinds11,
   ...trigTraps11,
+  ...bearingKinds11, // last, so older worksheet codes keep working
 ]).map((k) => ({ ...k, label: TRIG11_NAMES[k.id] ?? k.label }))
 
 /* ---------- the other math courses, one list per set ---------- */
@@ -321,7 +358,10 @@ const MDM4U: [string, Kind[]][] = [['Counting & probability', counting12], ['Dis
 const SPH3U: [string, Kind[]][] = [['Kinematics', kinematicsKinds], ['Forces', forcesKinds], ['Energy', energyKinds]]
 /** Grade 9 (MTH1W) exam review */
 const number9 = [...numberKinds9, ...numberTraps9], algebra9 = [...algebraKinds9, ...algebraTraps9], geometry9 = [...geometryKinds9, ...geometryTraps9]
-const MTH1W: [string, Kind[]][] = [['Number', number9], ['Algebra', algebra9], ['Geometry', geometry9]]
+/** homework types for each lesson: after the older types in every list, so old worksheet codes still open the same sheets */
+const algebraLessons9 = [...expressionKinds9, ...relationKinds9, ...lineKinds9], geometryLessons9 = [...angleKinds9, ...measureKinds9]
+const MTH1W: [string, Kind[]][] = [['Number', number9], ['Algebra', algebra9], ['Geometry', geometry9],
+  ['Number', powerKinds9], ['Algebra', algebraLessons9], ['Data', dataKinds9], ['Geometry', geometryLessons9]]
 /** Grade 10 (MPM2D) exam review */
 const MPM2D: [string, Kind[]][] = [['Linear systems & geometry', geometry10], ['Quadratics', quadratics10], ['Trigonometry', trig10]]
 const examKinds = STRANDS.flatMap(([strand, kinds]) => topics(kinds).map((k) => ({ ...k, group: `${strand} · ${k.group}` })))
@@ -336,19 +376,25 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   {
     slug: 'number-9', grade: 'Grade 9', course: 'MTH1W Mathematics', title: 'Number & financial literacy',
     blurb: 'Integers and order of operations, exponent laws, fractions, ratios, percent, unit prices, interest and budgets.',
-    kinds: topics(number9),
+    kinds: topics([...number9, ...powerKinds9]),
     learn: [{ slug: 'exponential', title: 'Exponent laws' }],
   },
   {
     slug: 'algebra-9', grade: 'Grade 9', course: 'MTH1W Mathematics', title: 'Algebra & linear relations',
-    blurb: 'Simplifying, solving equations, rearranging formulas, slope, equations of lines, variation and first differences.',
-    kinds: topics(algebra9),
+    blurb: 'Polynomials, solving equations, word problems, direct and partial variation, slope as a rate of change, equations of lines and linear systems.',
+    kinds: topics([...algebra9, ...algebraLessons9]),
     learn: [{ slug: 'slope', title: 'Slope' }, { slug: 'algebra-tiles', title: 'Algebra tiles' }],
   },
   {
+    slug: 'data-9', grade: 'Grade 9', course: 'MTH1W Mathematics', title: 'Data & graphs',
+    blurb: 'Hypotheses, sampling and bias, scatter plots, lines of best fit, and distance–time graphs.',
+    kinds: topics(dataKinds9),
+    learn: [{ slug: 'slope', title: 'Slope' }],
+  },
+  {
     slug: 'geometry-9', grade: 'Grade 9', course: 'MTH1W Mathematics', title: 'Geometry & measurement',
-    blurb: 'The Pythagorean theorem, angle relationships, circles, volume and surface area.',
-    kinds: topics(geometry9),
+    blurb: 'Angles in triangles and polygons, the Pythagorean theorem, composite figures, circles, volume, surface area and the best shape for a job.',
+    kinds: topics([...geometry9, ...geometryLessons9]),
     learn: [{ slug: 'pythagoras', title: 'Pythagoras' }, { slug: 'angle-sum', title: 'Triangle angle sum' }, { slug: 'circle-area', title: 'Area of a circle' }, { slug: 'area-volume', title: 'Area & volume' }],
   },
   {
@@ -401,7 +447,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   },
   {
     slug: 'trig-11', grade: 'Grade 11', course: 'MCR3U Functions', title: 'Trigonometry',
-    blurb: 'Special angles, the sine and cosine laws, identities, trig equations, and sinusoidal functions.',
+    blurb: 'Special angles, the sine and cosine laws (with bearings), identities, trig equations, and sinusoidal functions.',
     kinds: topics(trig11),
     learn: [{ slug: 'unit-circle', title: 'Unit circle' }, { slug: 'sine-cosine-law', title: 'Sine & cosine law' }, { slug: 'sinusoidal', title: 'Sinusoidal functions' }],
   },

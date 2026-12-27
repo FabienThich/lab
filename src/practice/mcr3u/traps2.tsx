@@ -297,7 +297,7 @@ export const trigTraps11 = [
   trap('trarm11', 'Ratio from a point', 'Losing the sign of a coordinate', ['terminal', 'castterm', 'ratiosign', 'signs11'], signOfRatio),
   trap('trcal11', 'Find the angle', 'The calculator picks the wrong quadrant', ['castneg', 'castangle', 'angleinfo', 'exactany', 'solvecast', 'isolate', 'lin'], calculatorQuadrant),
   trap('trsum11', 'Exact value', 'Combining the angles', ['special', 'specper', 'exactexpr'], sumOfAngles),
-  trap('trobt11', 'Two paths', 'The cosine of an obtuse angle', ['laws', 'cliff3d', 'pole3d', 'heli', 'tower3d', 'pyramid3d'], obtuseCosine),
+  trap('trobt11', 'Two paths', 'The cosine of an obtuse angle', ['laws', 'bearing11', 'cliff3d', 'pole3d', 'heli', 'tower3d', 'pyramid3d'], obtuseCosine),
   trap('trpha11', 'Phase shift', 'Reading the phase shift before factoring out k', ['sinprops', 'factork', 'fourways', 'sincos'], phaseShift),
   trap('trwhl11', 'Amplitude and axis', 'Diameter, radius and the axis', ['ferris', 'sinapp', 'graphfeat', 'farval'], wheelAxis),
   trap('trsqr11', 'Square a bracket', '(sin θ + cos θ)² is not 1', ['simp', 'spot', 'quot', 'pyth', 'conj', 'cd', 'square', 'fact', 'split', 'both', 'mix'], squareOfSum),

@@ -119,6 +119,14 @@ export const FORMULAS: Record<string, FormulaCard> = {
     learn: { slug: 'exponential', title: 'Exponential growth' },
   },
   laws: triangles,
+  bearing11: {
+    ...triangles,
+    vars: [
+      ...triangles.vars,
+      ['N40°E', 'face north, then turn 40° toward the east'],
+      ['the way back', 'switch both letters and keep the angle: the way back along N40°E is S40°W'],
+    ],
+  },
   ambig: triangles,
   trapobt: triangles,
   traplaw: triangles,

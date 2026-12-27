@@ -1,6 +1,6 @@
 import { Children, isValidElement, use, type ReactNode } from 'react'
 import { stripStep } from '../practice/fmt'
-import { askedSteps, letter, needsChoices, printedSteps, promptText, showsParts, textOf, type SheetItem } from '../practice/worksheet'
+import { askedSteps, drillOf, letter, needsChoices, printedSteps, promptText, showsParts, textOf, type SheetItem } from '../practice/worksheet'
 import { FirstVersion } from './firstVersion'
 import { rootify } from './ui'
 
@@ -42,8 +42,8 @@ function withoutFirstLine(prompt: ReactNode): ReactNode {
   return <>Prove by simplifying each side on its own until they match: {Children.toArray((kids[0].props as { children?: ReactNode }).children).slice(1)}</>
 }
 
-/** a worksheet question's words, parts and choices; `solved` circles the correct choice */
-export function QuestionText({ item, solved = false }: { item: SheetItem; solved?: boolean }) {
+/** a worksheet question's words, parts and choices; `solved` circles the correct choice; `drill` leaves out the instruction, which is printed above */
+export function QuestionText({ item, solved = false, drill = false }: { item: SheetItem; solved?: boolean; drill?: boolean }) {
   const { problem } = item
   const old = use(FirstVersion)
   const asked = askedSteps(item)
@@ -53,6 +53,7 @@ export function QuestionText({ item, solved = false }: { item: SheetItem; solved
   const showAsk = !choices && !all && !problem.proof && asked.length === 1 && !TELLS.test(promptText(problem)) && !TELLS_AFTER_EQ.test(promptText(problem))
   const find = !old && /^\s*the\b/.test(textOf(stripStep(asked[0].ask)))
   const sentence = SENTENCE[item.kind.id]
+  if (drill) return <>{rootify(drillOf(item)!.body, true)}</>
   return (
     <>
       {rootify(!old && problem.proof ? withoutFirstLine(problem.prompt) : problem.prompt, true)}

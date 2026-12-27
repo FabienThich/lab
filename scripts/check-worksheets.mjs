@@ -4,11 +4,13 @@
 //  - every code on it rebuilds the same question, with an answer to print (and choices for "Which of these…" questions)
 //  - traps are only added for the topics they go with, and each one is explained
 //  - the same sheet number gives the same worksheet
-// Run: npm run test:worksheets
+//  - drills (one instruction, two columns) keep every question, and only group questions with the same instruction
+// Run: npm run test:worksheets   (part 1 of 4: npm run test:worksheets -- 1/4)
 import { createServer } from 'vite'
 import { renderToStaticMarkup } from 'react-dom/server'
 import React from 'react'
 
+const [part, parts] = (process.argv[2] ?? '1/1').split('/').map(Number)
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' })
 let failures = 0, sheets = 0, typos = 0, typosMissed = 0
 const fail = (msg) => { if (++failures <= 30) console.log(`  ✗ ${msg}`) }
@@ -40,7 +42,7 @@ try {
     sheets++
     const name = `${set.slug} [${picked.length > 4 ? `${picked.length} topics` : picked}] sheet ${sheet}`
     // the printed code opens the same worksheet, and one wrong character almost never opens another one
-    const ref = { slug: set.slug, topics: set.kinds.map((k) => k.id).filter((id) => picked.includes(id)), pages: sheet % 7, sheet, ...(sheet % 7 && sheet % 2 ? { count: 5 + (sheet % 40) } : {}) }
+    const ref = { slug: set.slug, topics: set.kinds.map((k) => k.id).filter((id) => picked.includes(id)), pages: sheet % 7, sheet, ...(sheet % 7 && sheet % 2 ? { count: 5 + (sheet % 40), ...(sheet % 4 === 1 && { grid: true }) } : {}) }
     const code = sheetCode(ref)
     if (JSON.stringify(readSheetCode(` ${code.toLowerCase()} `)) !== JSON.stringify(ref)) fail(`${name}: code ${code} doesn't open it`)
     for (let i = 0; i < code.length; i++) {
@@ -66,24 +68,64 @@ try {
       if (/NaN|undefined|Infinity/.test(out)) fail(`${name}: ${x.code} prints NaN / undefined`)
     }
     // pages: with rough heights, everything fits and nothing is lost
-    const cost = (x, first) => W.workSpace(x) + 0.8 + (first ? 0.4 : 0)
+    const cost = { of: (x) => W.workSpace(x) + 0.8, heading: () => 0.4 }
+    const bigger = { of: (x) => cost.of(x) * 1.3, heading: () => 0.5 }
+    const itemsOf = (fit) => fit.pages.flat().flatMap((row) => row.items)
     const full = W.fitSheet(plan, cost)
-    if (full.pages.flat().length < plan.base.length + plan.traps.length) fail(`${name}: a question was lost`)
-    for (const n of [1, full.min + 2]) if (W.fitSheet(plan, cost, n).pages.length > n) fail(`${name}: more than ${n} pages`)
+    if (itemsOf(full).length < plan.base.length + plan.traps.length) fail(`${name}: a question was lost`)
+    for (const n of [1, full.min + 2]) if ([false, true].some((grid) => W.fitSheet(plan, cost, n, { grid }).pages.length > n)) fail(`${name}: more than ${n} pages`)
     // a chosen page count: another device measures different heights, but the code's question count opens the same questions
-    for (const n of [1, 2, 3]) {
-      const paper = W.fitSheet(plan, cost, n).pages.flat().map((x) => x.code)
-      const phone = W.fitSheet(plan, (x, first) => cost(x, first) * 1.3, n, { exact: paper.length }).pages.flat().map((x) => x.code)
+    for (const n of [1, 2, 3]) for (const grid of [false, true]) {
+      const paper = itemsOf(W.fitSheet(plan, cost, n, { grid })).map((x) => x.code)
+      const phone = itemsOf(W.fitSheet(plan, bigger, n, { exact: paper.length, grid })).map((x) => x.code)
       if (paper.join() !== phone.join()) fail(`${name}: ${n} pages open different questions on another device`)
     }
+    // drills: every question once, the parts still together, and one instruction for a row
+    const rows = W.rowsOf(items, true)
+    const placed = rows.flatMap((row) => row.items)
+    if (placed.map((x) => x.code).sort().join() !== items.map((x) => x.code).sort().join()) fail(`${name}: the columns lose or repeat a question`)
+    if (placed.some((x, i) => i && x.part < placed[i - 1].part)) fail(`${name}: the columns mix up the parts`)
+    for (const { items: on, drill, form } of rows) {
+      if (!drill ? on.length !== 1 : on.some((x) => W.drillOf(x)?.key !== drill.key || W.drillOf(x).half !== (form === 'half'))) fail(`${name}: ${on.map((x) => x.code)} don't belong under one instruction`)
+      if (drill) drilled.add(on[0].kind.id)
+      if (drill && !/[:?]$/.test(html(drill.say).replace(/<[^>]*>/g, ''))) fail(`${name}: ${on[0].code}: the instruction ends oddly`)
+    }
   }
-  for (const set of PRACTICE_SETS) {
+  // a new worksheet covers everything twice: every method again (unless its questions run out), then its code rebuilds it
+  const twice = (set, picked) => {
+    const p = W.planSheet(set.kinds, picked, 40001, Infinity, { rounds: 1 })
+    const items = [...p.base, ...p.traps, ...p.extra]
+    const again = W.planSheet(set.kinds, picked, 40001, items.length)
+    if ([...again.base, ...again.traps, ...again.extra].slice(0, items.length).map((x) => x.code).join() !== items.map((x) => x.code).join()) fail(`${set.slug}: the code of a sheet that covers everything twice opens other questions`)
+    for (const x of p.base) {
+      const want = p.base.filter((y) => y.kind === x.kind && y.method === x.method).length
+      const got = p.extra.filter((y) => y.kind === x.kind && y.method === x.method).length
+      if (got < want && !/Science/.test(set.grade)) once.add(`${x.kind.id}${x.method ? `: ${x.method}` : ''}`)
+    }
+  }
+  const once = new Set(), drilled = new Set()
+  // long worksheets: no repeats, and stopping early once the paper is full (`room`) never changes which questions come first
+  const long = (set, picked, pages) => {
+    sheets++
+    const name = `${set.slug} [${picked.length} topics], ${pages} pages`
+    const flat = (p) => [...p.base, ...p.traps, ...p.extra]
+    const short = flat(W.planSheet(set.kinds, picked, 30001, pages * 14, { room: (pages + 1) * 9.3 }))
+    const all = flat(W.planSheet(set.kinds, picked, 30001, pages * 14))
+    if (short.some((x, i) => x.code !== all[i].code)) fail(`${name}: stopping early changes the questions`)
+    const texts = short.map((x) => questionText(x.problem))
+    if (new Set(texts).size !== texts.length) fail(`${name}: a repeated question`)
+  }
+  for (const set of PRACTICE_SETS.filter((_, i) => i % parts === part - 1)) {
+    twice(set, set.kinds.map((k) => k.id))
+    if (!set.featured) long(set, set.kinds.slice(0, 4).map((k) => k.id), 60)
     const ids = set.kinds.map((k) => k.id), rng = makeRng(set.slug)
     if (!set.featured) for (const id of ids) check(set, [id], 10001)
     check(set, ids, 10002)
     for (let i = 0; i < 6; i++) check(set, rng.shuffle(ids).slice(0, rng.int(2, Math.min(8, ids.length))), 20000 + i)
     console.log(`✓ checked ${set.slug}`)
   }
+  if (once.size) console.log(`too few different questions to ask twice: ${[...once].join('; ')}`)
+  console.log(`under a shared instruction: ${[...drilled].join(' ')}`)
   console.log(`typing mistakes caught: ${typos - typosMissed} of ${typos}`)
   if (typosMissed > typos / 200) fail('too many typing mistakes open another worksheet')
   console.log(failures ? `\n${failures} problems in ${sheets} worksheets` : `\nAll ${sheets} worksheets passed.`)

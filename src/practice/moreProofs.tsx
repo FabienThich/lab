@@ -7,6 +7,30 @@ const L = (math: string, note: string): { math: ReactNode; note: ReactNode } => 
 const u = 'u\u20D7', v = 'v\u20D7', n = 'n\u20D7', d = 'd\u20D7', PQ = 'PQ\u20D7'
 
 export const MORE_PROOFS = {
+  algebra9: [
+    L('direct: y = mx, partial: y = mx + b', 'direct variation starts at 0, so doubling x doubles y; a fixed part b breaks that'),
+    L('rate of change = {change in y|change in x} = m', 'on a graph with units, one step to the right costs m units up or down: that is km for each hour, or dollars for each hour'),
+    L('x-intercept: y = 0, y-intercept: x = 0', 'every point on the x-axis has height 0, and every point on the y-axis is 0 across'),
+    L('parallel: m₁ = m₂', 'the same steepness means the lines never get closer'),
+    L('perpendicular: m₁ × m₂ = −1', 'turn a line 90° and its rise and run swap, with one sign flipped'),
+    L('solution of a linear system = where the lines cross', 'that point is on both lines, so it fits both equations'),
+  ],
+  data9: [
+    L('random sample: everyone has the same chance', 'when some people can’t be chosen, their answers are missing and the sample is biased'),
+    L('line of best fit: as close as it can be to all the points', 'inside the data it interpolates; past the data it extrapolates, which is less certain'),
+    L('speed = {change in distance|change in time}', 'the slope of a distance–time graph: steeper is faster, flat is stopped, falling is coming back'),
+  ],
+  geometry9: [
+    L('exterior angle = sum of the two far interior angles', 'both that sum and the exterior angle make 180° with the third interior angle'),
+    L('interior angles of a polygon: 180°(n − 2)', 'diagonals from one corner cut it into n − 2 triangles, each with 180°'),
+    L('exterior angles: 360°', 'walk once around the polygon and you make one full turn'),
+    L('cone: curved area = πrs', 'cut the cone open: it is a slice of a circle of radius s with arc 2πr, so its area is {1|2} × 2πr × s'),
+    L('sphere: V = {4πr³|3}', 'a half sphere of radius r has slices π(r² − h²), the same as a cylinder with a cone removed: πr³ − {πr³|3} = {2πr³|3}'),
+    L('sphere: SA = 4πr²', 'cut the sphere into thin pyramids from the centre: V = {1|3} × SA × r, so SA = {3V|r} = 4πr²'),
+    L('best rectangle: a square', 'sides s + d and s − d have area s² − d², which is largest when d = 0'),
+    L('three sides: length = 2 × width', 'reflect the pen across the wall: the two halves together make the best four-sided shape, a square'),
+    L('best prism: a cube; best cylinder: h = 2r', 'move the shape away from this in either direction and the surface area grows for the same volume (compare the table of sizes)'),
+  ],
   lines10: [
     L('same slope ⟺ parallel', 'equal rise over run means the same direction, so the lines never meet'),
     L('y = mx + b → Ax + By + C = 0', 'multiply by the denominators, then move every term to one side: the same points, written another way'),

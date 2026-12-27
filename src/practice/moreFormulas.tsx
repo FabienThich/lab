@@ -20,8 +20,25 @@ const signs = card(['sign chart: f(x) can change sign only at a zero or a vertic
 const planes = card([`Ax + By + Cz + D = 0, with ${n} = [A, B, C]`, `${n} = ${u} × ${v}`, `${r} = P₀ + s${u} + t${v}`], [[n, 'the normal: perpendicular to the plane'], [`${u}, ${v}`, 'two directions in the plane, not parallel'], ['P₀', 'a point on the plane']], 'lines-planes', 'Lines and planes in 3-D')
 const meet = card([`line: ${r} = P₀ + t${d}`, 'plane: Ax + By + Cz + D = 0', `parallel to a plane: ${n} · ${d} = 0`], [[d, 'the direction of the line'], [n, 'the normal [A, B, C] of the plane'], ['t', 'solve for it by substituting the line into the other equation']], 'lines-planes', 'Lines and planes in 3-D')
 const binomial = card(['P(X = k) = _{n}C_{k} p^{k}(1 − p)^{n − k}', 'P(at least 1) = 1 − P(0)'], [['n', 'the number of trials'], ['p', 'the chance of success on each trial'], ['k', 'the number of successes']], 'binomial-distribution', 'Binomial distribution')
+const powers9 = card(['a^{m} × a^{n} = a^{m + n}', '{a^{m}|a^{n}} = a^{m − n}', '(a^{m})^{n} = a^{mn}', '(ab)^{n} = a^{n}b^{n}'], [['a, b', 'the bases: the first two laws need the same base'], ['m, n', 'the exponents']], 'exponential', 'Exponent laws')
+const expand9 = card(['a(b + c) = ab + ac', '−(b + c) = −b − c'], [['a', 'multiplies every term inside the bracket'], ['like terms', 'have the same variables with the same exponents: add their coefficients']], 'algebra-tiles', 'Algebra tiles')
+const solve9 = card(['do the same thing to both sides', '{a|b} = {c|d} means ad = bc'], [['brackets and fractions', 'clear them first, then collect like terms']])
+const slope9 = card(['m = {rise|run} = {y₂ − y₁|x₂ − x₁}', 'rate of change = {change in y|change in x}'], [['m', 'the slope: how much y changes when x goes up by 1'], ['units', 'the units of y for each unit of x, like km/h']], 'slope', 'Slope')
+const line9 = card(['y = mx + b', 'm = {y₂ − y₁|x₂ − x₁}', 'Ax + By + C = 0', 'parallel: m₁ = m₂', 'perpendicular: m₁ × m₂ = −1'], [['m', 'the slope'], ['b', 'the y-intercept: the value of y when x = 0'], ['x-intercept', 'the value of x when y = 0']], 'slope', 'Slope')
+const vary9 = card(['direct variation: y = mx', 'partial variation: y = mx + b'], [['m', 'the constant of variation, or rate'], ['b', 'the fixed part: the value of y when x = 0']], 'slope', 'Slope')
+const angles9 = card(['angles in a triangle: 180°', 'exterior angle = sum of the two far interior angles', 'exterior angles of any polygon: 360°', 'interior angles of a polygon: 180°(n − 2)'], [['n', 'the number of sides'], ['parallel lines', 'F pattern: equal; Z pattern: equal; C pattern: add to 180°']], 'angle-sum', 'Triangle angle sum')
+const solids9 = card(['V = (area of the base) × h', 'pyramid and cone: V = {(area of the base) × h|3}', 'cone: SA = πr² + πrs', 'sphere: V = {4πr³|3}', 'sphere: SA = 4πr²'], [['r', 'the radius'], ['h', 'the height, straight up'], ['s', 'the slant height: s² = r² + h²']], 'area-volume', 'Area & volume')
+const best9 = card(['4 sides: a square, side = {P|4}', '3 sides: length = 2 × width', 'square-based prism: a cube, V = s³, SA = 6s²', 'cylinder: h = 2r, SA = 6πr², V = 2πr³'], [['P', 'the perimeter'], ['s', 'the side of the cube'], ['r, h', 'the radius and height of the best cylinder']], 'area-volume', 'Area & volume')
 
 export const MORE_FORMULAS: Record<string, FormulaCard> = {
+  // Grade 9, by lesson
+  pow9: powers9, lawvar9: powers9, addpoly9: expand9, dist9: expand9, like9: expand9, eqmulti9: solve9, eqfrac9: solve9,
+  direct9: vary9, partial9: vary9, connect9: vary9, slopeg9: slope9, rate9: slope9, fd9: slope9, dtg9: card(['speed = {change in distance|change in time}'], [['steeper', 'faster'], ['flat', 'stopped']], 'slope', 'Slope'),
+  mb9: line9, stdform9: line9, inter9: line9, parperp9: line9, ptslope9: line9, twopts9: line9,
+  lines9: angles9, tri9: angles9, quad9: angles9, pgon9: angles9,
+  pythw9: card(['a² + b² = c²'], [['c', 'the hypotenuse, across from the right angle'], ['a, b', 'the legs']], 'pythagoras', 'Pythagoras'),
+  comp9: card(['A = {bh|2}', 'A = πr²', 'C = 2πr = πd'], [['b, h', 'the base and height of a triangle'], ['r, d', 'the radius and diameter of a circle']], 'circle-area', 'Area of a circle'),
+  prism9: solids9, cone9: solids9, sphere9: solids9, optsq9: best9, optsolid9: best9, optcan9: best9,
   // Grade 10
   sysapp2: card(['distance = speed × time', 'interest = amount × rate', 'amount of pure substance = percent × total'], [['two unknowns', 'write one equation for the totals and one for the values']], 'linear-systems', 'Linear systems'),
   lineeq2: line10, forms2: line10, bisect2: centres, median2: centres,

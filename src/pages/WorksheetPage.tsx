@@ -6,12 +6,16 @@ import { Answer, QuestionText } from '../components/SheetQuestion'
 import { paintFavicon } from '../lib/favicon'
 import { PRACTICE_SETS } from '../practice/sets'
 import { sheetCode, sheetPath } from '../practice/sheetCode'
-import { answerAtEnd, askedSteps, fitSheet, groupByUnit, letter, needsChoices, oldWorkSpace, planSheet, workSpace, type SheetItem, type SheetPart } from '../practice/worksheet'
+import { answerAtEnd, askedSteps, drillOf, fitSheet, groupByUnit, letter, needsChoices, oldWorkSpace, planSheet, rowHeight, saysIt, sayHeight, workSpace, type SheetItem, type SheetPart, type SheetRow } from '../practice/worksheet'
 import './worksheet.css'
 
 const newSheet = () => 10000 + Math.floor(Math.random() * 90000)
-const MAX_PAGES = 30
+const MANY_SHEETS = 150 // there is no limit, but past this the browser needs a while: check it isn't a typing mistake
 const PX = 96 // CSS pixels in an inch
+type Form = SheetRow['form']
+const sizeKey = (x: SheetItem, form?: string) => (form ? `${x.code}:${form}` : x.code)
+/** half or full width, for a question that can stand under a shared instruction */
+const formOf = (x: SheetItem): Form => (drillOf(x)?.half ? 'half' : 'wide')
 const STRETCH = 1.15 // how much a page may spread its questions out; what is left stays blank at the bottom
 
 /**
@@ -39,9 +43,13 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
   const [fallback] = useState(newSheet)
   const sheet = Math.round(Number(params.get('sheet'))) || fallback
   const asked = Math.round(Number(params.get('pages'))) || 0
-  const wanted = asked > 0 ? Math.min(MAX_PAGES, asked) : undefined
+  const wanted = asked > 0 ? asked : undefined
   const exact = (wanted && Math.round(Number(params.get('count')))) || undefined // from a typed code
   const old = !!wanted && !exact && params.get('old') === '1'
+  // a new sheet covers everything twice; its code then names its pages and questions, like a sheet with a chosen length
+  const twice = !wanted && params.get('once') !== '1'
+  // drill questions in two columns under one instruction, except on sheets printed before that
+  const grid = !old && params.get('once') !== '1' && params.get('cols') !== '1'
   const solutions = params.get('view') === 'solutions'
   const change = (next: { pages?: number; sheet?: number }) => {
     const p = new URLSearchParams(params)
@@ -49,13 +57,17 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
     if (next.pages) p.set('pages', String(next.pages))
     p.delete('count')
     p.delete('old')
+    p.delete('once')
+    p.delete('cols')
     setParams(p, { replace: true })
   }
 
   const plan = useMemo(() => {
-    const p = planSheet(info.kinds, picked, sheet, (wanted ?? 0) * (old ? 7 : 14))
+    const p = old
+      ? planSheet(info.kinds, picked, sheet, (wanted ?? 0) * 7)
+      : planSheet(info.kinds, picked, sheet, exact ?? (twice ? Infinity : (wanted ?? 0) * 24), { room: exact || twice ? Infinity : ((wanted ?? 0) + 1) * 9.3, rounds: twice ? 1 : Infinity })
     return old ? p : groupByUnit(p)
-  }, [info, picked, sheet, wanted, old])
+  }, [info, picked, sheet, wanted, exact, old, twice])
   const all = useMemo(() => [...plan.base, ...plan.traps, ...plan.extra], [plan])
 
   // measure every question once, off screen, so the pages are filled by real heights
@@ -63,16 +75,17 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
   const [sizes, setSizes] = useState<{ of: SheetItem[]; map: Map<string, number>; low: Map<string, number> } | null>(null)
   useLayoutEffect(() => {
     const map = new Map<string, number>()
+    const itemOf = new Map(all.map((x) => [x.code, x]))
     const low = new Map<string, number>() // answers that go under the question, and how tall they are
     probe.current?.querySelectorAll<HTMLElement>(':scope > [data-code]').forEach((el) => {
       const pic = el.querySelector<HTMLElement>('.ws-pic')
       const text = el.querySelector<HTMLElement>('.ws-text')!
-      const item = all.find((x) => x.code === el.dataset.code)!
+      const item = itemOf.get(el.dataset.code!)!
       // an answer that hangs below the question's words stands at the right, beside the student's work: it takes no extra space
       let height = text.offsetHeight
       const answer = old ? null : el.querySelector('.ws-prompt > .ws-answer')
       const under = answer ? answerPushes(answer.parentElement!, answer) : 0
-      if (under) low.set(item.code, under)
+      if (under) low.set(sizeKey(item, el.dataset.form), under)
       if (under) height = text.offsetHeight
       else if (answer) {
         const words = document.createRange()
@@ -80,17 +93,21 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
         words.setEndAfter(answer.parentElement!.lastChild!)
         height = Math.min(height, words.getBoundingClientRect().bottom - text.getBoundingClientRect().top + 3)
       }
-      map.set(item.code, height / PX + Math.max((old ? oldWorkSpace : workSpace)(item), pic ? pic.offsetHeight / PX + 0.1 : 0) + 0.12)
+      map.set(sizeKey(item, el.dataset.form), height / PX + Math.max((old ? oldWorkSpace : workSpace)(item), pic ? pic.offsetHeight / PX + 0.1 : 0) + 0.12)
     })
     probe.current?.querySelectorAll<HTMLElement>('[data-why]').forEach((el) => map.set(`why:${el.dataset.why}`, el.offsetHeight / PX))
     probe.current?.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => map.set(`key:${el.dataset.key}`, el.offsetHeight / PX))
     // oxlint-disable-next-line react/set-state-in-effect -- the heights are only known once the questions are drawn
     setSizes({ of: all, map, low })
   }, [all, old])
+  const cost = useMemo(() => ({
+    of: (x: SheetItem, form?: Form) => sizes?.map.get(sizeKey(x, form)) ?? 2,
+    heading: (x: SheetItem) => (x.trap ? 0.62 : 0.4),
+  }), [sizes])
   const fit = useMemo(() => {
     if (!sizes || sizes.of !== all) return null
-    return fitSheet(plan, (x, first) => (sizes.map.get(x.code) ?? 2) + (first ? (x.trap ? 0.62 : 0.4) : 0), wanted, { exact, old })
-  }, [plan, all, sizes, wanted, exact, old])
+    return fitSheet(plan, cost, wanted, { exact: twice ? all.length : exact, old, grid })
+  }, [plan, all, sizes, cost, wanted, exact, old, twice, grid])
 
   // no header here, so no ThemePicker to paint the tab icon (index.html has already put the saved theme on <html>)
   useEffect(() => paintFavicon(document.documentElement.dataset.theme ?? 'slate'), [])
@@ -111,13 +128,14 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
     spot.current = el && window.scrollY > 0 ? { code: el.dataset.code!, top: topOf(el) } : null
   }
   useLayoutEffect(() => {
+    if (!fit) return // the questions are still being measured
     const el = spot.current && document.querySelector(`.ws-sheet [data-code="${spot.current.code}"]`)
     if (el) window.scrollBy({ top: topOf(el) - spot.current!.top, behavior: 'instant' })
     spot.current = null
-  }, [solutions])
+  }, [solutions, fit])
 
-  const items = fit?.pages.flat() ?? []
-  const ref = { slug: info.slug, topics: picked, pages: wanted ?? 0, sheet, ...(wanted && !old && { count: items.length }) }
+  const items = fit?.pages.flat().flatMap((row) => row.items) ?? []
+  const ref = { slug: info.slug, topics: picked, pages: wanted ?? (twice ? Math.max(1, fit?.pages.length ?? 1) : 0), sheet, ...((wanted || twice) && !old && { count: items.length }), ...(grid && { grid }) }
   const code = sheetCode(ref)
   // A1, A2, B1 …: letters go to the parts that made it onto the sheet
   const used = [...new Set(items.map((x) => x.part))]
@@ -146,15 +164,20 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
   const extras = ['checklist', ...(whys.length ? ['traps explained'] : []), ...(keys.length ? ['answers'] : [])]
   const total = (fit?.pages.length ?? 0) + lists.length + whys.length + keyPages.length
   const count = fit?.pages.length ?? 0
-  const shown = exact ? count : (wanted ?? count) // a typed code can take fewer pages than were asked for when it was made
+  /** a topic with a fixed list of facts has no different questions left for the pages asked for */
+  const usedUp = !!fit?.complete && !exact && count < (wanted ?? 0)
+  // the box counts sheets of paper printed on both sides
+  const shown = Math.ceil((exact || usedUp ? count : (wanted ?? count)) / 2) // a typed code can take fewer pages than were asked for when it was made
   const noList = plan.parts.filter((p) => !p.hasMethods).length
-  const isFirst = (x: SheetItem) => items.find((y) => y.part === x.part) === x
-  const heading = (x: SheetItem) => (isFirst(x) ? (x.trap ? 0.62 : 0.4) : 0)
-  /** a question's share of its page, in inches: its heading, its text and its writing space (never its solution, so nothing moves) */
-  const slot = (x: SheetItem) => (sizes?.map.get(x.code) ?? 2) + heading(x)
-  /** each question's height on its page; codes from the first version still fill the whole page, as they did on paper */
-  const spread = (page: SheetItem[], i: number) => {
-    const spare = Math.max(1, (i ? 9.3 : 8.95) / page.reduce((sum, x) => sum + slot(x), 0))
+  const firsts = new Set(used.map((p) => items.find((x) => x.part === p)))
+  const isFirst = (x: SheetItem) => firsts.has(x)
+  /** what stands above a row's questions: the heading of its part, and an instruction they share */
+  const above = (page: SheetRow[], n: number) => (isFirst(page[n].items[0]) ? cost.heading(page[n].items[0]) : 0) + (saysIt(page[n], page[n - 1]) ? sayHeight(page[n].drill!) : 0)
+  /** a row's share of its page, in inches: what is above it, its text and its writing space (never its solution, so nothing moves) */
+  const slot = (page: SheetRow[], n: number) => rowHeight(page[n], cost) + above(page, n)
+  /** how far a page spreads its rows; codes from the first version still fill the whole page, as they did on paper */
+  const spread = (page: SheetRow[], i: number) => {
+    const spare = Math.max(1, (i ? 9.3 : 8.95) / page.reduce((sum, _, n) => sum + slot(page, n), 0))
     return old ? spare : Math.min(STRETCH, spare)
   }
   // filled in: write each solution as large as its question's space on the page allows
@@ -164,14 +187,22 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
     const chosen = new Map<string, Fit>()
     let left = fit.pages.flatMap((page, i) => {
       const spare = spread(page, i)
-      return page.map((x) => ({ code: x.code, room: slot(x) * spare - heading(x), el: probe.current?.querySelector<HTMLElement>(`[data-solved="${x.code}"]`) }))
+      return page.flatMap((row, n) => {
+        const els = row.items.map((x) => probe.current?.querySelector<HTMLElement>(`[data-solved="${sizeKey(x, row.form)}"]`))
+        // lining up the question numbers of a pair pushes one side down when the other has a stacked fraction
+        const tops = els.map((el) => (el ? topOf(el.querySelector('.ws-line > b')!) - topOf(el) : 0))
+        return row.items.map((x, k) => ({
+          code: x.code, half: row.form === 'half', el: els[k],
+          room: slot(page, n) * spare - above(page, n) - (Math.max(...tops) - tops[k]) / PX,
+        }))
+      })
     })
     for (const f of FITS) {
       for (const { el } of left) {
         el?.style.setProperty('--fit', String(f.size))
         el?.style.setProperty('--cols', String(f.cols))
       }
-      const small = left.filter(({ el, room }) => (el?.offsetHeight ?? 0) / PX <= room)
+      const small = left.filter(({ el, room, half }) => !(half && f.cols > 1) && (el?.offsetHeight ?? 0) / PX <= room)
       small.forEach(({ code }) => chosen.set(code, f))
       left = left.filter((x) => !small.includes(x))
     }
@@ -194,12 +225,14 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
   const step = 'w-8 cursor-pointer text-lg hover:bg-accent/10 hover:text-accent disabled:cursor-default disabled:opacity-40'
   const pill = 'cursor-pointer rounded-lg border border-line bg-panel px-3 py-2 font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-default disabled:opacity-40'
 
+  const drilled = grid ? all.filter((x) => drillOf(x)) : []
   const measure = (
     <div ref={probe} className="ws-probe" aria-hidden="true">
       {all.map((x) => <Question key={x.code} low={sizes?.low.get(x.code)} item={x} label="A10" bare={keyAtEnd} measure={old} />)}
+      {drilled.map((x) => <Question key={`d${x.code}`} form={formOf(x)} low={sizes?.low.get(sizeKey(x, formOf(x)))} item={x} label="A10" bare={keyAtEnd} />)}
       {all.filter(inKey).map((x) => <KeyRow key={x.code} item={x} label="A10" />)}
       {plan.traps.map((x) => <Why key={x.code} item={x} label="A10" />)}
-      {solutions && all.map((x) => <Solved key={x.code} low={sizes?.low.get(x.code)} item={x} label="A10" bare={keyAtEnd} measure={old} />)}
+      {solutions && fit?.pages.flat().flatMap(({ items: on, form }) => on.map((x) => <Solved key={x.code} form={form} low={sizes?.low.get(sizeKey(x, form))} item={x} label="A10" bare={keyAtEnd} measure={old} />))}
     </div>
   )
 
@@ -209,10 +242,10 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
           <Link to={`/practice/${info.slug}`} className="text-sm text-muted hover:text-ink">← Back to practice</Link>
           {/* one joined box, as tall as the buttons beside it: − 5 + */}
-          <span title="Question pages" className="flex h-10.5 items-stretch overflow-hidden rounded-lg border border-line bg-panel font-semibold text-ink focus-within:border-accent sm:ml-auto">
-            <button className={step} aria-label="One question page fewer" disabled={!fit || shown <= 1} onClick={() => change({ pages: shown - 1 })}>−</button>
-            <PagesInput key={shown} value={shown} onSet={(pages) => change({ pages })} />
-            <button className={step} aria-label="One question page more" disabled={!fit || shown >= MAX_PAGES} onClick={() => change({ pages: shown + 1 })}>+</button>
+          <span title="Double-sided sheets of questions" className="flex h-10.5 items-stretch overflow-hidden rounded-lg border border-line bg-panel font-semibold text-ink focus-within:border-accent sm:ml-auto">
+            <button className={step} aria-label="One sheet fewer" disabled={!fit || shown <= 1} onClick={() => change({ pages: 2 * (shown - 1) })}>−</button>
+            <PagesInput key={shown} value={shown} onSet={(sheets) => change({ pages: 2 * sheets })} />
+            <button className={step} aria-label="One sheet more" disabled={!fit || usedUp} onClick={() => change({ pages: 2 * (shown + 1) })}>+</button>
           </span>
           {fit && <Link className={`${pill} min-w-36 text-center no-underline`} to={sheetPath(ref, !solutions)} onClick={keepSpot}>{solutions ? 'Hide solutions' : 'Solutions'}</Link>}
           <button className={pill} onClick={() => change({ sheet: newSheet() })}>↻ New questions</button>
@@ -220,14 +253,14 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
         </div>
         {fit && (
           <p className="mx-auto mt-2 max-w-4xl text-sm text-muted">
-            {items.length} question{items.length === 1 ? '' : 's'}, {total} page{total === 1 ? '' : 's'} in all{' '}
-            (with the {extras.join(' and the ')}).{' '}
+            {items.length} question{items.length === 1 ? '' : 's'}. Prints on {Math.ceil(total / 2)} double-sided sheet{total <= 2 ? '' : 's'}{' '}
+            ({total} page{total === 1 ? '' : 's'}, with the {extras.join(' and the ')}).{' '}
             {!fit.complete && everyType ? (
-              `One or more questions from every topic. For every method${plan.traps.length ? ' and the test traps' : ''}, choose ${fit.min} question pages.`
+              `One or more questions from every topic. For every method${plan.traps.length ? ' and the test traps' : ''}, choose ${Math.ceil(fit.min / 2)} sheets.`
             ) : !fit.complete ? (
-              <strong className="text-bad">These topics need {fit.min} question pages to cover everything, so some questions are left out.</strong>
-            ) : !exact && count < (wanted ?? 0) ? (
-              'That is every different question these topics have.'
+              <strong className="text-bad">These topics need {Math.ceil(fit.min / 2)} sheets of questions to cover everything, so some questions are left out.</strong>
+            ) : usedUp ? (
+              'That is every different question these topics have, so the worksheet stops here.'
             ) : noList < plan.parts.length ? (
               noList ? `Every listed method is covered. ${noList} of your topics don’t have a method list yet, so they get a mix of questions.` : 'Every method for these topics is covered.'
             ) : (
@@ -237,20 +270,27 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
         )}
       </div>
 
-      <div className={solutions ? 'ws ws-filled' : 'ws'}>
+      <div className={`ws ${solutions ? 'ws-filled' : ''} ${old ? 'ws-old' : ''}`}>
         {measure}
         {fit?.pages.map((page, i) => (
           <section key={i} className="ws-sheet">
             <Head first={i === 0} {...top} />
             <div className="ws-main">
-              {page.map((x) => {
+              {page.map((row, n) => {
+                const x = row.items[0]
                 const first = isFirst(x)
-                const h = slot(x) * spread(page, i)
+                const h = slot(page, n) * spread(page, i)
                 return (
                   <div key={x.code} className="ws-slot" style={{ flex: `0 0 ${h}in`, minHeight: `${h}in` }}>
                     {first && <h2>Part {letter(used.indexOf(x.part))}: {plan.parts[x.part].label}</h2>}
                     {first && x.trap && <p className="ws-intro">Each question has a trap that costs marks on tests. Look for it before you start.</p>}
-                    {solutions ? <Solved low={sizes?.low.get(x.code)} item={x} label={label.get(x.code)!} bare={keyAtEnd} measure={old} fit={fits.get(x.code)} /> : <Question low={sizes?.low.get(x.code)} item={x} label={label.get(x.code)!} bare={keyAtEnd} />}
+                    {saysIt(row, page[n - 1]) && <p className="ws-say">{rootify(row.drill!.say, true)}</p>}
+                    <div className={row.form === 'half' ? 'ws-pair' : undefined}>
+                      {row.items.map((y) => {
+                        const same = { form: row.form, low: sizes?.low.get(sizeKey(y, row.form)), item: y, label: label.get(y.code)!, bare: keyAtEnd }
+                        return solutions ? <Solved key={y.code} {...same} measure={old} fit={fits.get(y.code)} /> : <Question key={y.code} {...same} />
+                      })}
+                    </div>
                   </div>
                 )
               })}
@@ -305,24 +345,25 @@ function Worksheet({ info }: { info: (typeof PRACTICE_SETS)[number] }) {
   )
 }
 
-/** the number of pages, typed: it applies on Enter or when the student leaves the box */
+/** the number of sheets, typed: it applies on Enter or when the student leaves the box */
 function PagesInput({ value, onSet }: { value: number; onSet: (n: number) => void }) {
   const [typed, setTyped] = useState(String(value))
   const apply = () => {
-    const n = Math.min(MAX_PAGES, Math.max(1, Math.round(Number(typed))))
-    if (typed.trim() === '' || !Number.isFinite(n) || n === value) setTyped(String(value))
+    const n = Math.max(1, Math.round(Number(typed)))
+    if (typed.trim() === '' || !Number.isFinite(n) || n === value || (n > MANY_SHEETS && !window.confirm(`Make ${n} double-sided sheets of questions? A worksheet this long can take a minute or more to appear.`))) setTyped(String(value))
     else onSet(n)
   }
   return (
     <input
       value={typed}
-      onChange={(e) => setTyped(e.target.value.replace(/\D/g, '').slice(0, 3))}
+      onChange={(e) => setTyped(e.target.value.replace(/\D/g, '').slice(0, 4))}
       onFocus={(e) => e.target.select()}
       onBlur={apply}
       onKeyDown={(e) => e.key === 'Enter' && apply()}
       inputMode="numeric"
-      aria-label={`Number of question pages, 1 to ${MAX_PAGES}`}
-      className="w-6 bg-transparent text-center font-bold text-ink outline-none"
+      aria-label="Number of double-sided sheets of questions"
+      style={{ width: `${Math.max(2, typed.length) * 0.66 + 0.2}em` }}
+      className="bg-transparent text-center font-bold text-ink outline-none"
     />
   )
 }
@@ -382,23 +423,24 @@ function answerPushes(prompt: HTMLElement, answer: Element) {
 }
 
 /** `measure`: codes from the first version choose questions by height, so theirs still counts an answer that is now at the end */
-function Question({ item, label, bare, solved = false, measure = false, low = 0, children }: { item: SheetItem; label: string; bare: boolean; solved?: boolean; measure?: boolean; low?: number; children?: ReactNode }) {
+function Question({ item, form, label, bare, solved = false, measure = false, low = 0, children }: { item: SheetItem; form?: Form; label: string; bare: boolean; solved?: boolean; measure?: boolean; low?: number; children?: ReactNode }) {
   const { problem, code } = item
   // a picture that is part of the question; hidden sketches ("draw it yourself first") stay off the page
   const old = use(FirstVersion)
-  // (expgraph's picture is an empty grid until the question is solved on screen, and bohr's is a note saying so)
-  const pic = problem.visual && !problem.hint && (old || (item.kind.id !== 'expgraph' && (solved || item.kind.id !== 'bohr'))) ? problem.visual(solved) : null
+  // (expgraph's picture is an empty grid until the question is solved on screen)
+  const draw = old ? problem.visual : (problem.paper ?? problem.visual)
+  const pic = draw && !problem.hint && (old || item.kind.id !== 'expgraph') ? draw(solved) : null
   // at the right, on the row under the question's first line (where a first equation goes)
-  const answer = !bare && (old || !problem.proof) && (measure || !answerAtEnd(item)) && <div className="ws-answer">{problem.proof ? (solved ? '\u00a0' : 'Check your proof: enter the code online') : <>Answer: <Answer item={item} brief={!old} /></>}</div>
+  const answer = !bare && (old || !problem.proof) && (measure || !answerAtEnd(item)) && <div className="ws-answer">{problem.proof ? (solved ? '\u00a0' : 'Check your proof: enter the code online') : <>{form !== 'half' && 'Answer: '}<Answer item={item} brief={!old} /></>}</div>
   return (
-    <div className="ws-q" data-code={code}>
+    <div className={form === 'half' ? 'ws-q ws-half' : 'ws-q'} data-code={code} data-form={form}>
       <div className="ws-text">
         <div className="ws-line">
           <b>{label}.</b>
           <div className={low ? 'ws-prompt ws-low' : 'ws-prompt'} style={low ? ({ '--answer': `${low}px` } as CSSProperties) : undefined}>
-            {!old && <code>{code}</code>}
-            {!old && answer}
-            <QuestionText item={item} solved={solved} />
+            {!old && form !== 'half' && <><code>{code}</code>{answer}</>}
+            <QuestionText item={item} solved={solved} drill={!!form} />
+            {form === 'half' && <div className="ws-side"><code>{code}</code>{answer}</div>}
           </div>
           {old && <code>{code}</code>}
         </div>
@@ -417,11 +459,11 @@ const FITS: Fit[] = [1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6, 0.54].flatMap((size) 
 const fitStyle = ({ size, cols }: Fit) => ({ '--fit': size, '--cols': cols }) as CSSProperties
 
 /** a question exactly as on the blank sheet, with its worked solution written into the empty space under it */
-function Solved({ item, label, bare, measure, low = 0, fit = FITS[0] }: { item: SheetItem; label: string; bare: boolean; measure: boolean; low?: number; fit?: Fit }) {
+function Solved({ item, form, label, bare, measure, low = 0, fit = FITS[0] }: { item: SheetItem; form?: Form; label: string; bare: boolean; measure: boolean; low?: number; fit?: Fit }) {
   const { problem } = item
   return (
-    <div data-solved={item.code} style={fitStyle(fit)}>
-      <Question item={item} label={label} bare={bare} measure={measure} low={low} solved>
+    <div data-solved={sizeKey(item, form)} style={fitStyle(fit)}>
+      <Question item={item} form={form} label={label} bare={bare} measure={measure} low={low} solved>
         {/* a sketch the student had to draw */}
         {problem.visual && problem.hint && <div className="ws-pic ws-sketch">{problem.visual(true)}</div>}
         <ol className="ws-work">

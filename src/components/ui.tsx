@@ -4,7 +4,7 @@ import { gcd } from '../lib/math'
 /* ---------- Math notation: stacked fractions (never write "/" for division) ---------- */
 export function Frac({ n, d }: { n: ReactNode; d: ReactNode }) {
   return (
-    <span className="mx-[0.15em] inline-flex flex-col items-center text-[0.85em] leading-[1.15] not-italic" style={{ verticalAlign: 'middle' }}>
+    <span data-tall className="mx-[0.15em] inline-flex flex-col items-center text-[0.85em] leading-[1.15] not-italic" style={{ verticalAlign: 'middle' }}>
       <span className="px-[0.2em] pb-[0.06em]">{rootify(n)}</span>
       <span className="self-stretch border-t-[1.5px] border-current px-[0.2em] pt-[0.1em] text-center">{rootify(d)}</span>
     </span>
@@ -129,12 +129,12 @@ export function Par({ children }: { children: ReactNode }) {
 }
 
 /**
- * A square root whose bar covers everything inside it, the way a textbook draws it. The hook stretches
- * to the height of the radicand, so a fraction under the root gets a tall sign.
+ * A square root whose bar covers everything inside it, the way a textbook draws it: the point of the sign sits on the
+ * line the numbers stand on, and only goes lower to cover a stacked fraction (`.root-of` in index.css).
  */
 export function Sqrt({ children }: { children: ReactNode }) {
   return (
-    <span className="mx-[0.05em] inline-flex items-stretch not-italic" style={{ verticalAlign: 'middle' }}>
+    <span className="root-of mx-[0.05em] inline-flex items-stretch not-italic">
       <svg viewBox="0 0 10 20" preserveAspectRatio="none" className="w-[0.5em] shrink-0 self-stretch" aria-hidden="true">
         <path d="M0.5 12 L2.6 10.6 L5.6 19.2 L9.6 0.4 L10 0.4" fill="none" stroke="currentColor" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       </svg>

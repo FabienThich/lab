@@ -142,26 +142,26 @@ function openBox(rng: Rng): Problem {
 }
 
 export const numberTraps9 = [
-  trap('trsqr9', 'Powers and signs', 'A minus sign in front of a square', ['order9'], minusSquare),
-  trap('trexp9', 'Multiply powers', 'Changing the base', ['explaw9'], sameBase),
+  trap('trsqr9', 'Powers and signs', 'A minus sign in front of a square', ['order9', 'pow9'], minusSquare),
+  trap('trexp9', 'Multiply powers', 'Changing the base', ['explaw9', 'lawvar9'], sameBase),
   trap('trfrac9', 'Add fractions', 'Adding the denominators', ['ratio9'], addFractions),
   trap('trrat9', 'Share in a ratio', 'Part to part, or part to whole?', ['ratio9'], partOfWhole),
   trap('trpct9', 'Two price changes', 'Percent of which number?', ['percent9'], upThenDown),
   trap('trint9', 'Interest for some months', 'A yearly rate with a time in months', ['money9'], monthsNotYears),
 ]
 export const algebraTraps9 = [
-  trap('trneg9', 'Expand with a minus', 'A minus sign in front of a bracket', ['simplify9'], minusBracket),
-  trap('trbrk9', 'Equation with a bracket', 'Multiplying only the first term', ['solve9'], bracketEquation),
-  trap('trrea9', 'Rearrange a formula', 'Dividing only one term', ['rearr9'], rearrangeAll),
-  trap('trslp9', 'Slope from two points', 'Rise over run, in the same order', ['slope9', 'eqline9'], riseOverRun),
-  trap('trver9', 'Horizontal or vertical', 'x = or y =?', ['eqline9'], verticalLine),
-  trap('trvar9', 'Twice as far', 'Doubling when there is a fixed cost', ['variation9'], notDouble),
-  trap('trfd9', 'Slope from a table', 'First differences when x doesn’t go up by 1', ['firstdiff9'], stepOfTwo),
+  trap('trneg9', 'Expand with a minus', 'A minus sign in front of a bracket', ['simplify9', 'addpoly9', 'dist9'], minusBracket),
+  trap('trbrk9', 'Equation with a bracket', 'Multiplying only the first term', ['solve9', 'eqmulti9'], bracketEquation),
+  trap('trrea9', 'Rearrange a formula', 'Dividing only one term', ['rearr9', 'formula9'], rearrangeAll),
+  trap('trslp9', 'Slope from two points', 'Rise over run, in the same order', ['slope9', 'eqline9', 'slopeg9', 'rate9', 'twopts9'], riseOverRun),
+  trap('trver9', 'Horizontal or vertical', 'x = or y =?', ['eqline9', 'mb9'], verticalLine),
+  trap('trvar9', 'Twice as far', 'Doubling when there is a fixed cost', ['variation9', 'partial9'], notDouble),
+  trap('trfd9', 'Slope from a table', 'First differences when x doesn’t go up by 1', ['firstdiff9', 'fd9'], stepOfTwo),
 ]
 export const geometryTraps9 = [
-  trap('trleg9', 'Find a side', 'Adding when you should subtract', ['pyth9'], findLeg),
-  trap('triso9', 'Isosceles triangle', 'Which angles are equal?', ['angles9'], isosceles),
-  trap('trdia9', 'Area of a pool', 'Using the diameter as the radius', ['circle9'], diameterArea),
-  trap('trcone9', 'Volume of a cone', 'Slant height is not the height', ['vol9'], slantHeight),
-  trap('trbox9', 'Cardboard box', 'Counting a face that isn’t there', ['surf9'], openBox),
+  trap('trleg9', 'Find a side', 'Adding when you should subtract', ['pyth9', 'pythw9'], findLeg),
+  trap('triso9', 'Isosceles triangle', 'Which angles are equal?', ['angles9', 'tri9'], isosceles),
+  trap('trdia9', 'Area of a pool', 'Using the diameter as the radius', ['circle9', 'comp9'], diameterArea),
+  trap('trcone9', 'Volume of a cone', 'Slant height is not the height', ['vol9', 'cone9'], slantHeight),
+  trap('trbox9', 'Cardboard box', 'Counting a face that isn’t there', ['surf9', 'prism9'], openBox),
 ]

@@ -24,6 +24,8 @@ export type Problem = {
   solution: Line[]
   /** a picture next to the question; `done` is true once solved or the solution is open */
   visual?: (done: boolean) => ReactNode
+  /** what a printed worksheet shows in place of `visual`: blank for the student to fill in, or filled in on the solutions */
+  paper?: (done: boolean) => ReactNode
   /** hide `visual` behind a 'Show …' button (named by this word) until the question is done: the student sketches it first */
   hint?: 'diagram' | 'graph' | 'CAST diagram'
   /** a graph the student can open with the Show graph button (for questions that give only an equation) */
@@ -41,6 +43,8 @@ export type Problem = {
 export type Kind = {
   id: string
   label: string
+  /** a shorter name for the focus picker, under a heading that already says the topic */
+  short?: string
   group: string
   make: (rng: Rng) => Problem
   /**
