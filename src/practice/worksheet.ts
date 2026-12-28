@@ -165,7 +165,7 @@ export const NO_WORK: Record<string, true | RegExp> = {
   special: true, angleinfo: true, exactany: true, castangle: true, signs11: true, spot: true, simp: true, sinprops: true, graphfeat: true,
   // Grade 12
   endbeh: true, polygraph: true, ratasym: true, ratgraph: true, logeval: true, logform: true, loggraph: true,
-  radexact: true, radsin: true, radgraph: true, recgraph: true, spot12: true, decomp: true, evenodd: true, fgraph12: true, comp12: /bearing/,
+  radexact: true, radsin: true, radgraph: true, recgraph: true, spot12: true, decomp: true, evenodd: true, fgraph12: true, comp12: /bearing/, compper: true, compiter: /what happens/,
   unifdm: /what kind|each outcome/i, whichdm: true, sampledm: true, misleaddm: true, expobsdm: true, corrdm: true, boxdm: true, histdm: true,
 }
 /**

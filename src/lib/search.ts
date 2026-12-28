@@ -13,7 +13,7 @@ const ALSO: Record<string, string> = {
   annuities: 'money finance payments savings', 'pascals-triangle': 'binomial expansion', 'unit-circle': 'cast rule special angles sin cos trigonometry', 'sine-cosine-law': 'triangle ambiguous case trigonometry',
   sinusoidal: 'amplitude period phase shift ferris wheel trigonometry', polynomials: 'zeros end behaviour degree', 'factor-theorem': 'synthetic division long division', 'rational-functions': 'asymptote hole',
   radians: 'arc length pi', 'compound-angles': 'sin(a + b) double angle identities trigonometry', logarithms: 'log ln', 'log-scales': 'earthquake sound acid',
-  'rates-of-change': 'aroc iroc secant tangent', 'composite-functions': 'fog f(g(x))', 'permutations-combinations': 'factorial npr ncr choose counting',
+  'rates-of-change': 'aroc iroc secant tangent', 'composite-functions': 'fog f(g(x)) composition iteration inverse of a composite', 'permutations-combinations': 'factorial npr ncr choose counting',
   'normal-curve': 'bell curve z score', 'standard-deviation': 'spread variance sigma', 'correlation-regression': 'line of best fit scatter plot r',
   'first-principles': 'first principles derivative', 'power-rule': 'derivative differentiate', 'related-rates': 'derivative ladder', optimization: 'derivative maximum minimum', 'curve-sketching': 'derivative inflection concavity',
   'number-e': 'euler natural log', vectors: 'dot product cross product', 'ohms-law': 'v = ir voltage current resistance', 'electrical-power': 'watts p = vi kwh',
