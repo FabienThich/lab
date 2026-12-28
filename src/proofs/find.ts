@@ -14,7 +14,6 @@ const ON_PAGE: [page: string, name: string, also?: string][] = [
   ['quadratic-formula', 'Discriminant', 'number of roots b² − 4ac'],
   ['transformations', 'Mapping rule', 'a k d c transformed function points'],
   ['inverse-functions', 'Reflection in y = x', 'inverse swap'],
-  ['composite-functions', 'Inverse of a composite function', 'undo f of g reverse order'],
   ['exponential', 'Zero and negative exponents', 'power of 0'], ['exponential', 'Product law of exponents', 'add exponents'],
   ['sequences', 'General term of an arithmetic sequence', 'nth term common difference'], ['sequences', 'General term of a geometric sequence', 'nth term common ratio'],
   ['arithmetic-series', 'Sum of an arithmetic series', 'sn add terms gauss'],

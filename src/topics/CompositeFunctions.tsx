@@ -174,15 +174,6 @@ export function CompositeFunctions() {
             { math: <>= (x − 4) + 4 = <C>x</C></>, note: 'every step is undone, so x comes out unchanged. This is how you check that two functions are inverses' },
           ]}
         />
-        <h3 className="pt-2 text-lg font-semibold">Undo both machines</h3>
-        <Derivation
-          lines={[
-            { math: <>y = <A>f</A>(<B>g(x)</B>)</>, note: 'g goes first, f goes last. To get x back, undo them one at a time' },
-            { math: <><A>f⁻¹</A>(y) = <B>g(x)</B></>, note: 'undo f first: it is on the outside' },
-            { math: <><B>g⁻¹</B>(<A>f⁻¹</A>(y)) = x</>, note: 'then undo g, and x is on its own' },
-            { math: <>(f ∘ g)⁻¹(x) = <C>g⁻¹(f⁻¹(x))</C></>, note: 'so the inverse of a composite uses both inverses in the opposite order, like shoes and socks: last on, first off' },
-          ]}
-        />
         <Callout>
           <p className="mb-2 font-semibold">Taking a composite apart</p>
           <p>

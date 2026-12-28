@@ -26,7 +26,7 @@ export const PROOF_OF: Record<string, string> = Object.fromEntries([
   // Advanced Functions
   ...to('factor-theorem', 'remthm factthm findk polyfac polysolve'), ...to('polynomials?proof=finite-differences', 'findiff'), ...to('rational-functions', 'ratasym ratfeat ratgraph'),
   ...to('logarithms', 'loglaws expsolve expbases'), ...to('logarithms', 'chbase'), ...to('log-scales', 'richter decibel phscale'),
-  ...to('radians', 'radconv arclen'), ...to('sinusoidal', 'radsin radgraph radapp'), ...to('rates-of-change', 'aroc iroc rocctx'), ...to('composite-functions', 'compinv'),
+  ...to('radians', 'radconv arclen'), ...to('sinusoidal', 'radsin radgraph radapp'), ...to('rates-of-change', 'aroc iroc rocctx'),
   // Calculus and Vectors
   ...to('first-principles', 'fp12 tangent12 slopept12'), ...to('power-rule', 'pow12'), ...to('power-rule?proof=product-rule', 'prodquot12 mixed12'), ...to('power-rule?proof=chain-rule', 'chain12 rr12'),
   ...to('number-e?proof=exponential-derivative', 'transc12 appderiv12'), ...to('curve-sketching', 'optexp12'), ...to('curve-sketching?proof=second-derivative-test', 'fgraph12'),
