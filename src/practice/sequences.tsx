@@ -576,9 +576,7 @@ function quadForm(rng: Rng): Problem {
       { math: <>a = <Frac n={num(2 * a)} d="2" /> = {num(a)}</>, note: (
         <>
           the second difference is always 2a (
-          <button type="button" onClick={() => document.getElementById('toolbox')?.scrollIntoView({ behavior: 'smooth' })} className="cursor-pointer text-accent underline">
-            see why
-          </button>
+          <a href="#/completing-square?proof=second-differences" target="_blank" className="text-accent underline">see why</a>
           )
         </>
       ) },

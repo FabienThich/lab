@@ -135,7 +135,7 @@ export function OhmsLaw() {
                 <tr className="text-muted">
                   <th className="py-1 text-side-b">V</th>
                   <th className="text-side-a">I</th>
-                  <th className="text-hi">V ÷ I</th>
+                  <th className="text-hi"><Frac n="V" d="I" /></th>
                 </tr>
               </thead>
               <tbody>
@@ -149,7 +149,7 @@ export function OhmsLaw() {
               </tbody>
             </table>
           )}
-          <Hint>Keep R fixed and record readings at several voltages. Look at the V ÷ I column. Then change R and do it again.</Hint>
+          <Hint>Keep R fixed and record readings at several voltages. Look at the <Frac n="V" d="I" /> column. Then change R and do it again.</Hint>
         </Stage>
       </Step>
 

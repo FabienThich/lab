@@ -158,7 +158,7 @@ export function Probability() {
           </div>
           <Readout>
             <Row label="trials" value={trials.toLocaleString()} />
-            <Row label={<B>experimental P({S.eventLabel})</B>} value={trials ? `${hits} ÷ ${trials} = ${(hits / trials).toFixed(3)}` : '–'} />
+            <Row label={<B>experimental P({S.eventLabel})</B>} value={trials ? <><Frac n={hits} d={trials} /> = {(hits / trials).toFixed(3)}</> : '–'} />
             <Row label={<C>theoretical P({S.eventLabel})</C>} value={<><Frac n={S.theoryFrac[0]} d={S.theoryFrac[1]} /> ≈ {S.theory.toFixed(3)}</>} />
           </Readout>
           <Hint>Orange: what actually happened. Green: what theory predicts. Early on the orange line jumps around; with more trials it hugs the green.</Hint>
@@ -187,7 +187,7 @@ export function Probability() {
         <Quiz
           questions={[
             { q: 'What is the theoretical probability of rolling an even number on one die?', choices: [<Frac n={1} d={6} />, <Frac n={1} d={3} />, <Frac n={1} d={2} />, <Frac n={2} d={3} />], answer: 2, explain: <>3 favourable (2, 4, 6) out of 6: <Frac n={3} d={6} /> = <Frac n={1} d={2} />.</> },
-            { q: 'A coin lands heads 6 times in 10 flips. What is the experimental probability of heads?', choices: ['0.4', '0.5', '0.6', '6'], answer: 2, explain: '6 ÷ 10 = 0.6. (The theoretical probability is still 0.5.)' },
+            { q: 'A coin lands heads 6 times in 10 flips. What is the experimental probability of heads?', choices: ['0.4', '0.5', '0.6', '6'], answer: 2, explain: <><Frac n="6" d="10" /> = 0.6. (The theoretical probability is still 0.5.)</> },
             { q: 'What is P(sum = 10) with two dice?', choices: [<Frac n={1} d={12} />, <Frac n={1} d={36} />, <Frac n={1} d={6} />, <Frac n={1} d={10} />], answer: 0, explain: <>(4,6), (5,5), (6,4): <Frac n={3} d={36} /> = <Frac n={1} d={12} />.</>, hint: 'Count the squares in the grid that add to 10.' },
             { q: 'After 5 heads in a row, the next flip is…', choices: ['more likely tails', 'more likely heads', 'still 50/50'], answer: 2, explain: 'The coin has no memory. Believing otherwise is the "gambler’s fallacy".' },
           ]}

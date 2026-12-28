@@ -83,7 +83,7 @@ function lim12(rng: Rng): Problem {
   if (mode === 'sub') {
     const c = rng.int(-4, 4), p = [1, nz(rng, -5, 5), rng.int(-6, 6)]
     const v = c * c + p[1] * c + p[2]
-    const steps: PStep[] = [{ ask: 'The limit:', choices: numChoices(rng, v, [[0, 'Substitute: nothing is undefined here.'], [v + 2 * c, `Square carefully: ${par(c)}² = ${c * c}.`], [-v || 3, 'Check the signs.']], (x) => nm(x)) }]
+    const steps: PStep[] = [{ ask: 'The limit:', choices: numChoices(rng, v, [[0, 'Substitute: everything is defined here.'], [v + 2 * c, `Square carefully: ${par(c)}² = ${c * c}.`], [-v || 3, 'Check the signs.']], (x) => nm(x)) }]
     return prob(<>Evaluate<Big>lim<sub>x→{nm(c)}</sub> (x² {p[1] < 0 ? '−' : '+'} {Math.abs(p[1]) === 1 ? '' : Math.abs(p[1])}x{p[2] ? ` ${p[2] < 0 ? '−' : '+'} ${Math.abs(p[2])}` : ''})</Big></>, steps, [
       { math: <>= {par(c)}² + {par(p[1])}({nm(c)}) + {par(p[2])} = {nm(v)}</>, note: 'a polynomial is continuous: substitute directly' },
     ])

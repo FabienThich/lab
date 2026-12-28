@@ -4,9 +4,10 @@ import { PracticeSet } from '../components/Practice'
 import { Button, Step } from '../components/ui'
 import { PRACTICE_SETS } from '../practice/sets'
 import { TOOLBOX } from '../practice/toolbox'
+import { TOPICS } from '../topics'
 import { PracticeHub } from './PracticeHub'
 
-/** One practice set: the questions first, then the toolbox that proves every formula they use. */
+/** One practice set: the questions first, then the toolbox (mostly the science rules). */
 export function PracticePage() {
   const { set } = useParams()
   const info = PRACTICE_SETS.find((s) => s.slug === set)
@@ -18,9 +19,14 @@ export function PracticePage() {
 function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box?: (typeof TOOLBOX)[string] }) {
   // an assignment link from the tutor: ?topics=quad,sub&goal=10 picks the topics and how many questions to finish
   const [params] = useSearchParams()
-  const topics = (params.get('topics') ?? '').split(',').filter((id) => info.kinds.some((k) => k.id === id))
+  const ids = (name: string) => (params.get(name) ?? '').split(',').filter((id) => info.kinds.some((k) => k.id === id))
+  const topics = ids('topics')
   const goal = Math.min(50, Math.max(0, Math.round(Number(params.get('goal')) || 0)))
   const assignment = topics.length ? { topics, goal: goal || 10 } : undefined
+  // "Practice this" at the end of a lesson: ?pick=gseries&goal=5&lesson=geometric-series. Search links use only pick.
+  const pick = ids('pick')
+  const lesson = TOPICS.find((t) => t.slug === params.get('lesson'))
+  const warmup = lesson && pick.length ? { goal: goal || 5, from: <Link to={`/${lesson.slug}`} className="font-semibold text-accent underline">{lesson.title}</Link> } : undefined
   // Full screen: the same practice (so no progress is lost) shown alone over the page, Reveal hidden.
   const [full, setFull] = useState(false)
   const [empty, setEmpty] = useState(false) // no topics ticked: there is no question to show full screen
@@ -48,15 +54,16 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
   }, [full])
   return (
     <article>
-      <header className="mt-2 mb-7">
+      {/* on phones the heading is short, so the first question is on the first screen */}
+      <header className="mb-4 sm:mt-2 sm:mb-7">
         <Link to="/practice" className="text-sm text-muted hover:text-ink">← All practice</Link>
-        <span className="mt-3 mb-3 block w-fit rounded-full bg-accent/15 px-3 py-1 text-xs font-bold tracking-wider text-accent uppercase">
+        <span className="mt-3 mb-3 hidden w-fit rounded-full bg-accent/15 px-3 py-1 text-xs font-bold tracking-wider text-accent uppercase sm:block">
           {info.grade} · {info.course} · unlimited practice
         </span>
-        <h1 className="mb-2 text-3xl font-bold tracking-tight sm:text-4xl">{info.title}</h1>
-        <p className="max-w-2xl text-lg text-muted">{info.blurb}</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:mt-0 sm:mb-2 sm:text-4xl">{info.title}</h1>
+        <p className="hidden max-w-2xl text-lg text-muted sm:block">{info.blurb}</p>
         {info.learn.length > 0 && (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-1 text-sm text-muted sm:mt-2">
             Learn it first:{' '}
             {info.learn.map((l, i) => (
               <span key={l.slug}>
@@ -90,7 +97,7 @@ function PracticeView({ info, box }: { info: (typeof PRACTICE_SETS)[number]; box
             </div>
           )}
           <div className={full ? 'mx-auto max-w-5xl text-lg' : ''}>
-            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} rounds={info.grade.includes('Science')} onEmpty={setEmpty} />
+            <PracticeSet key={`${info.slug}?${params.toString()}`} slug={info.slug} kinds={info.kinds} minimal={full} assignment={assignment} warmup={warmup} pick={pick} rounds={info.grade.includes('Science')} onEmpty={setEmpty} />
           </div>
         </div>
       </Step>

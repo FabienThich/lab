@@ -192,7 +192,7 @@ export function MotionGraphs() {
             { math: <>slope of d–t = <Frac n="rise" d="run" /> = <Frac n={<C>Δd</C>} d="Δt" /> = <A>v</A></>, note: 'velocity is the change in position per second, which is exactly the slope' },
             { math: <>on a curve, use the <H>tangent</H> at that moment</>, note: 'the readout shows the pink tangent’s slope always equals the velocity' },
             { math: <>slope of v–t = <Frac n={<A>Δv</A>} d="Δt" /> = <B>a</B></>, note: 'acceleration is the change in velocity per second' },
-            { math: <>constant velocity: <C>Δd</C> = <A>v</A> × Δt = height × base</>, note: 'rearrange v = Δd ÷ Δt: that is the area of a rectangle under the v–t line' },
+            { math: <>constant velocity: <C>Δd</C> = <A>v</A> × Δt = height × base</>, note: <>rearrange v = <Frac n="Δd" d="Δt" />: that is the area of a rectangle under the v–t line</> },
             { math: <>changing velocity: cut the time into thin strips</>, note: 'in each strip the velocity is almost constant, so each strip is a thin rectangle of area v × (tiny Δt) = tiny Δd' },
             { math: <><C>Δd</C> = area under the v–t graph</>, note: 'add the strips; area below the time axis counts as negative (moving [W])' },
           ]}

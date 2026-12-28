@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test:practice": "node scripts/check-practice.mjs",
     "test:identities": "node scripts/check-identities.mjs",
-    "test:worksheets": "node scripts/check-worksheets.mjs"
+    "test:worksheets": "node scripts/check-worksheets.mjs",
+    "test:proofs": "node scripts/check-proofs.mjs",
+    "test:progress": "node scripts/check-progress.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

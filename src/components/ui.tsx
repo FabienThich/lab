@@ -178,7 +178,7 @@ export function Step({
 }) {
   const s = STEPS[kind]
   return (
-    <section data-reveal className="mb-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
+    <section data-reveal data-step={kind} className="scroll-mt-10 mb-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
       <div className="mb-3 flex items-center gap-2.5 text-xs font-bold tracking-widest text-muted uppercase">
         <span className={`grid size-7 place-items-center rounded-full text-page ${s.dot}`}>{s.n}</span>
         {s.label}

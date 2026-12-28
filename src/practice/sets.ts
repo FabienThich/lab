@@ -413,7 +413,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'quadratics-10', grade: 'Grade 10', course: 'MPM2D Principles of Mathematics', title: 'Quadratics',
     blurb: 'Expanding, factoring, completing the square, graphs of parabolas and their equations, solving by factoring or the formula, second differences, and word problems.',
     kinds: topics(quadratics10),
-    learn: [{ slug: 'algebra-tiles', title: 'Expanding & factoring' }, { slug: 'completing-square', title: 'Completing the square' }],
+    learn: [{ slug: 'algebra-tiles', title: 'Expanding & factoring' }, { slug: 'completing-square', title: 'Completing the square' }, { slug: 'quadratic-formula', title: 'The quadratic formula' }],
   },
   {
     slug: 'trig-10', grade: 'Grade 10', course: 'MPM2D Principles of Mathematics', title: 'Trigonometry',
@@ -479,7 +479,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
     slug: 'rates-12', grade: 'Grade 12', course: 'MHF4U Advanced Functions', title: 'Rates of change & combining functions',
     blurb: 'Average and instantaneous rates of change from formulas and tables, sums and products, composite functions and their domains, and even and odd functions.',
     kinds: topics(rates12),
-    learn: [{ slug: 'rates-of-change', title: 'Rates of change' }, { slug: 'combining-functions', title: 'Combining functions' }, { slug: 'composite-functions', title: 'Composite functions' }],
+    learn: [{ slug: 'rates-of-change', title: 'Rates of change' }, { slug: 'composite-functions', title: 'Composite functions' }],
   },
   {
     slug: 'exam-12-mcv4u', grade: 'Grade 12', course: 'MCV4U Calculus and Vectors', title: 'Calculus & Vectors exam review', featured: true,

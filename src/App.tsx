@@ -3,8 +3,11 @@ import { HashRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
 const PracticeHub = lazy(() => import('./pages/PracticeHub').then((m) => ({ default: m.PracticeHub })))
+const MistakesPage = lazy(() => import('./pages/MistakesPage').then((m) => ({ default: m.MistakesPage })))
+const TestPlanPage = lazy(() => import('./pages/TestPlanPage').then((m) => ({ default: m.TestPlanPage })))
 const PracticePage = lazy(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })))
 const WorksheetPage = lazy(() => import('./pages/WorksheetPage').then((m) => ({ default: m.WorksheetPage })))
+const OldProof = lazy(() => import('./pages/OldProof'))
 // Grade 9
 const AngleSum = lazy(() => import('./topics/AngleSum').then((m) => ({ default: m.AngleSum })))
 const AreaVolume = lazy(() => import('./topics/AreaVolume').then((m) => ({ default: m.AreaVolume })))
@@ -15,13 +18,13 @@ const Slope = lazy(() => import('./topics/Slope').then((m) => ({ default: m.Slop
 const AlgebraTiles = lazy(() => import('./topics/AlgebraTiles').then((m) => ({ default: m.AlgebraTiles })))
 const CompletingSquare = lazy(() => import('./topics/CompletingSquare').then((m) => ({ default: m.CompletingSquare })))
 const LinearSystems = lazy(() => import('./topics/LinearSystems').then((m) => ({ default: m.LinearSystems })))
+const QuadraticFormula = lazy(() => import('./topics/QuadraticFormula').then((m) => ({ default: m.QuadraticFormula })))
 const TrigRatios = lazy(() => import('./topics/TrigRatios').then((m) => ({ default: m.TrigRatios })))
 // Grade 11
 const Annuities = lazy(() => import('./topics/Annuities').then((m) => ({ default: m.Annuities })))
 const Sequences = lazy(() => import('./topics/Sequences').then((m) => ({ default: m.Sequences })))
 const ArithmeticSeries = lazy(() => import('./topics/ArithmeticSeries').then((m) => ({ default: m.ArithmeticSeries })))
 const CompoundInterest = lazy(() => import('./topics/CompoundInterest').then((m) => ({ default: m.CompoundInterest })))
-const DigitStaircase = lazy(() => import('./topics/DigitStaircase').then((m) => ({ default: m.DigitStaircase })))
 const Exponential = lazy(() => import('./topics/Exponential').then((m) => ({ default: m.Exponential })))
 const Functions = lazy(() => import('./topics/Functions').then((m) => ({ default: m.Functions })))
 const GeometricSeries = lazy(() => import('./topics/GeometricSeries').then((m) => ({ default: m.GeometricSeries })))
@@ -45,7 +48,6 @@ const RatesOfChange = lazy(() => import('./topics/RatesOfChange').then((m) => ({
 const LogScales = lazy(() => import('./topics/LogScales').then((m) => ({ default: m.LogScales })))
 const CompositeFunctions = lazy(() => import('./topics/CompositeFunctions').then((m) => ({ default: m.CompositeFunctions })))
 const FirstPrinciples = lazy(() => import('./topics/FirstPrinciples').then((m) => ({ default: m.FirstPrinciples })))
-const CombiningFunctions = lazy(() => import('./topics/CombiningFunctions').then((m) => ({ default: m.CombiningFunctions })))
 const PowerRule = lazy(() => import('./topics/PowerRule').then((m) => ({ default: m.PowerRule })))
 const CurveSketching = lazy(() => import('./topics/CurveSketching').then((m) => ({ default: m.CurveSketching })))
 const NumberE = lazy(() => import('./topics/NumberE').then((m) => ({ default: m.NumberE })))
@@ -82,6 +84,7 @@ const PAGES: Record<string, ReactNode> = {
   'linear-systems': <LinearSystems />,
   'algebra-tiles': <AlgebraTiles />,
   'completing-square': <CompletingSquare />,
+  'quadratic-formula': <QuadraticFormula />,
   'trig-ratios': <TrigRatios />,
   functions: <Functions />,
   transformations: <Transformations />,
@@ -89,7 +92,6 @@ const PAGES: Record<string, ReactNode> = {
   exponential: <Exponential />,
   sequences: <Sequences />,
   'arithmetic-series': <ArithmeticSeries />,
-  'digit-staircase': <DigitStaircase />,
   'geometric-series': <GeometricSeries />,
   'compound-interest': <CompoundInterest />,
   annuities: <Annuities />,
@@ -108,7 +110,6 @@ const PAGES: Record<string, ReactNode> = {
   'compound-angles': <CompoundAngles />,
   logarithms: <Logarithms />,
   'rates-of-change': <RatesOfChange />,
-  'combining-functions': <CombiningFunctions />,
   'composite-functions': <CompositeFunctions />,
   'log-scales': <LogScales />,
   'first-principles': <FirstPrinciples />,
@@ -148,6 +149,9 @@ export default function App() {
             <Route key={slug} path={slug} element={page} />
           ))}
           <Route path="practice" element={<PracticeHub />} />
+          <Route path="mistakes" element={<MistakesPage />} />
+          <Route path="proofs/:course?/:id?" element={<OldProof />} />
+          <Route path="test" element={<TestPlanPage />} />
           <Route path="practice/:set" element={<PracticePage />} />
           <Route path="*" element={<Home />} />
         </Route>

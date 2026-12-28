@@ -6,7 +6,7 @@ import { par, prob, showLine } from '../common'
 import { Big, nm, numChoices, Terms } from '../fmt'
 import { choose, type Kind, type Line, type PStep, type Problem } from '../types'
 
-/* MHF4U: rates of change (proved on rates-of-change: secant → tangent), combining functions (combining-functions) and composites (composite-functions). */
+/* MHF4U: rates of change (proved on rates-of-change: secant → tangent), combining functions and composites (composite-functions). */
 
 /** a polynomial given as coefficients, highest power first: [a, b, c] → ax² + bx + c */
 const poly = (cs: number[]) => (x: number) => cs.reduce((s, c) => s * x + c, 0)

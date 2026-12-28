@@ -1,4 +1,5 @@
 import { ThemePicker } from './ThemePicker'
+import { Search } from './Search'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useScrollReveal } from '../lib/useScrollReveal'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -18,12 +19,12 @@ function GradeMenu({ level, label, current }: { level: Level; label: string; cur
           navigate('/', { state: { level } })
         }}
         aria-expanded={open}
-        className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${
+        className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-sm sm:px-3.5 font-semibold whitespace-nowrap transition ${
           current ? 'bg-accent text-accent-ink' : 'text-muted hover:bg-panel hover:text-ink'
         }`}
       >
         {label}
-        <span className={`text-[0.65rem] transition ${open ? 'rotate-180' : ''}`}>▼</span>
+        <span className={`hidden text-[0.65rem] transition sm:inline ${open ? 'rotate-180' : ''}`}>▼</span>
       </button>
       {open && (
         <div className="absolute right-0 z-20 pt-2">
@@ -34,7 +35,6 @@ function GradeMenu({ level, label, current }: { level: Level; label: string; cur
                 <div className="px-3 pt-2 pb-1 text-[0.7rem] font-bold tracking-wider text-accent uppercase">{t.course}</div>
               )}
               <NavLink
-                key={t.slug}
                 to={`/${t.slug}`}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
@@ -52,6 +52,9 @@ function GradeMenu({ level, label, current }: { level: Level; label: string; cur
     </div>
   )
 }
+
+/** browser-tab names for the pages that aren't lessons */
+const TAB: Record<string, string> = { mistakes: 'Mistakes', test: 'Next test', practice: 'Practice' }
 
 /** the copyright year, read once when the site loads */
 const YEAR = new Date().getFullYear()
@@ -88,12 +91,9 @@ export function Layout() {
       headerRef.current?.classList.toggle('header-scrolled', y > 4)
       if (pathname !== '/' || Date.now() < gliding.current) return setInView(null)
       const line = (headerRef.current?.getBoundingClientRect().bottom ?? 60) + 40
-      let current: Subject = SUBJECTS[0].id // above every section (the title area) counts as the first subject
-      for (const sub of SUBJECTS) {
-        const el = document.getElementById(sub.id)
-        if (el && el.getBoundingClientRect().top <= line) current = sub.id
-      }
-      setInView(current)
+      // in page order; the title area counts as the first one
+      const spots = [...document.querySelectorAll<HTMLElement>('[data-subject]')].map((el) => ({ id: el.dataset.subject as Subject, top: el.getBoundingClientRect().top }))
+      setInView((spots.filter((s) => s.top <= line).pop() ?? spots[0])?.id ?? null)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -103,18 +103,22 @@ export function Layout() {
       window.removeEventListener('resize', onScroll)
     }
   }, [pathname])
+  useEffect(() => {
+    const name = TOPICS.find((t) => `/${t.slug}` === pathname)?.title ?? TAB[pathname.split('/')[1]]
+    document.title = name ? `${name} | Fabien's Lab` : "Fabien's Lab: See Why the Math Works"
+  }, [pathname])
   const currentLevel = TOPICS.find((t) => `/${t.slug}` === pathname)?.level
-  const onPractice = pathname.startsWith('/practice')
+  const onPractice = ['/practice', '/mistakes', '/test'].some((p) => pathname.startsWith(p))
   const subject: Subject = currentLevel ? levelInfo(currentLevel).subject : (inView ?? askedSubject ?? 'math')
 
   return (
     <>
       <header ref={headerRef} className="sticky top-0 z-10 border-b border-line bg-page/85 backdrop-blur transition-shadow duration-300">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-5 sm:py-3">
-          <Link to="/" className="text-lg font-extrabold tracking-tight text-ink no-underline">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1.5 px-4 py-2 sm:gap-x-3 sm:gap-y-2 sm:px-5 sm:py-3">
+          <Link to="/" className="mr-auto text-lg sm:mr-0 font-extrabold tracking-tight text-ink no-underline">
             Fabien's <span className="text-accent">Lab</span>
           </Link>
-          <div className="flex rounded-full border border-line p-0.5" role="tablist" aria-label="Subject">
+          <div className="order-last flex rounded-full border border-line p-0.5 sm:order-none" role="tablist" aria-label="Subject">
             {SUBJECTS.map((s) => (
               <button
                 key={s.id}
@@ -140,7 +144,9 @@ export function Layout() {
             </button>
           </div>
           <ThemePicker />
-          <nav className="-mx-2 flex w-full gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:mx-0 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
+          <Search />
+          {/* phones: the grades show on the home page only, so lessons and questions get the space */}
+          <nav className={`${pathname === '/' ? 'flex' : 'hidden sm:flex'} order-last -mx-2 w-full gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:order-none sm:mx-0 sm:ml-auto sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0`}>
             {!onPractice && LEVELS.filter((l) => l.subject === subject).map((l) => (
               <GradeMenu key={l.id} level={l.id} label={l.label} current={l.id === currentLevel} />
             ))}

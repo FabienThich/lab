@@ -179,7 +179,7 @@ function logeq(rng: Rng): Problem {
     {
       ask: 'Step 2: the solution',
       choices: choose(rng, { key: 'ok', content: <>x = {nm(x1)}</> }, [
-        { key: 'both', content: <>x = {nm(x1)} or x = {nm(x2)}</>, hint: `Check x = ${nm(x2)}: it makes ${A} negative, and the log of a negative number is undefined.` },
+        { key: 'both', content: <>x = {nm(x1)} or x = {nm(x2)}</>, hint: `Check x = ${nm(x2)}: it makes ${A} negative, and the log of a negative number is not defined.` },
         { key: 'neg', content: <>x = {nm(x2)}</>, hint: 'That makes the inside of a log negative.' },
         { key: 'none', content: <>no solution</>, hint: `x = ${nm(x1)} works: check it in the original equation.` },
       ]),
@@ -189,7 +189,7 @@ function logeq(rng: Rng): Problem {
     { math: <><Log b={b}>[{A}{B}]</Log> = {k}</>, note: 'product law' },
     { math: <>{A}{B} = {b}{sup(k)} = {t}</>, note: 'exponential form' },
     { math: <>{quad} = 0 → {fac}</>, note: 'expand, move everything to one side, factor' },
-    { math: <>x = {nm(x1)} (reject x = {nm(x2)})</>, note: 'a log of a negative number is undefined' },
+    { math: <>x = {nm(x1)} (reject x = {nm(x2)})</>, note: 'a log of a negative number is not defined' },
   ], () => {
     const f = (x: number) => (x - sh) * (x - sh + d) - t
     return f(x1) === 0 && f(x2) === 0 && x1 - sh > 0 && x2 - sh < 0 ? null : 'roots wrong'

@@ -6,9 +6,9 @@ import { A, C, Callout, Derivation, Eq, Frac, H, Hint, Readout, Row, Segmented, 
 const money = (v: number) => `$${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 function Bars({ P, rate, years, simple }: { P: number; rate: number; years: number; simple: boolean }) {
-  const i = rate / 100
-  const comp = (n: number) => P * (1 + i) ** n
-  const simp = (n: number) => P * (1 + i * n)
+  const r = rate / 100
+  const comp = (n: number) => P * (1 + r) ** n
+  const simp = (n: number) => P * (1 + r * n)
   const max = comp(years)
   const H = 300
   const bw = 520 / (years + 1)
@@ -38,10 +38,10 @@ function Bars({ P, rate, years, simple }: { P: number; rate: number; years: numb
 }
 
 const FREQ = [
-  { id: '1', label: 'yearly', m: 1 },
-  { id: '2', label: 'semi-annual', m: 2 },
-  { id: '12', label: 'monthly', m: 12 },
-  { id: '365', label: 'daily', m: 365 },
+  { id: '1', label: 'yearly', n: 1 },
+  { id: '2', label: 'semi-annual', n: 2 },
+  { id: '12', label: 'monthly', n: 12 },
+  { id: '365', label: 'daily', n: 365 },
 ]
 
 export function CompoundInterest() {
@@ -50,10 +50,10 @@ export function CompoundInterest() {
   const [years, setYears] = useState(20)
   const [mode, setMode] = useState<'both' | 'simple'>('both')
   const [freq, setFreq] = useState('1')
-  const i = rate / 100
-  const m = FREQ.find((f) => f.id === freq)!.m
-  const simpleTotal = P * (1 + i * years)
-  const compTotal = P * (1 + i / m) ** (m * years)
+  const r = rate / 100
+  const n = FREQ.find((f) => f.id === freq)!.n
+  const simpleTotal = P * (1 + r * years)
+  const compTotal = P * (1 + r / n) ** (n * years)
 
   return (
     <TopicPage slug="compound-interest">
@@ -81,33 +81,45 @@ export function CompoundInterest() {
           <Readout>
             <Row label={<A>what you put in</A>} value={money(P)} />
             <Row label={<span className="text-side-b">simple interest earned</span>} value={money(simpleTotal - P)} />
-            {mode === 'both' && <Row label={<C>extra from compounding</C>} value={money(P * (1 + i) ** years - simpleTotal)} />}
+            {mode === 'both' && <Row label={<C>extra from compounding</C>} value={money(P * (1 + r) ** years - simpleTotal)} />}
           </Readout>
           <Hint>The orange part grows in a straight line. The green part is interest earned on interest, and it curves upward.</Hint>
         </Stage>
       </Step>
 
-      <Step kind="reveal" title="Building A = P(1 + i)ⁿ, one year at a time">
-        <p>Each year, you keep what you had and add i of it. That's the same as multiplying by (1 + i):</p>
+      <Step kind="reveal" title="Building the formula, one year at a time">
+        <p>
+          Write the yearly rate r as a decimal, so 8% is <Eq>r = 0.08</Eq>. Each year, you keep what you had and add r of it. That's the same as
+          multiplying by (1 + r):
+        </p>
         <Derivation
           lines={[
-            { math: <>after 1 year: P + Pi = P(1 + i)</>, note: 'factor out P' },
-            { math: <>after 2 years: P(1 + i) × (1 + i) = P(1 + i)²</>, note: 'the whole new balance earns interest' },
-            { math: <>after 3 years: P(1 + i)² × (1 + i) = P(1 + i)³</>, note: 'multiply again' },
-            { math: <>after n periods: A = P(1 + i)ⁿ</>, note: 'one factor of (1 + i) per period' },
+            { math: <>after 1 year: P + Pr = P(1 + r)</>, note: 'factor out P' },
+            { math: <>after 2 years: P(1 + r) × (1 + r) = P(1 + r)²</>, note: 'the whole new balance earns interest' },
+            { math: <>after 3 years: P(1 + r)² × (1 + r) = P(1 + r)³</>, note: 'multiply again' },
+            { math: <>after t years: A = P(1 + r)<sup>t</sup></>, note: 'one factor of (1 + r) per year' },
           ]}
         />
         <Callout>
-          Simple interest <strong>adds</strong> Pi each year (linear: <Eq>A = P(1 + in)</Eq>). Compound interest <strong>multiplies</strong> by (1 + i) each
+          Simple interest <strong>adds</strong> Pr each year (linear: <Eq>A = P(1 + rt)</Eq>). Compound interest <strong>multiplies</strong> by (1 + r) each
           year (exponential). It's the linear-vs-exponential race again.
         </Callout>
-        <h3 className="pt-3 font-semibold">Compounding more often</h3>
-        <p>
-          If the bank compounds m times a year, each period uses rate <Eq><Frac n="r" d="m" /></Eq>, and there are <Eq>m × t</Eq> periods:
-        </p>
+        <h3 className="pt-3 font-semibold">Compounding n times a year</h3>
+        <p>Most banks add interest more often than once a year. The idea is the same, with a smaller rate and more steps:</p>
+        <Derivation
+          lines={[
+            { math: <>rate each time = <Frac n="r" d="n" /></>, note: 'the yearly rate is shared equally between the n times' },
+            { math: <>number of times = n × t = nt</>, note: 'n times a year, for t years' },
+            { math: <>A = P(1 + <Frac n="r" d="n" />)<sup>nt</sup></>, note: <>one factor of (1 + <Frac n="r" d="n" />) each time interest is added</> },
+          ]}
+        />
         <Eq big>
-          A = P(1 + <Frac n="r" d="m" />)<sup>mt</sup>
+          <C>A</C> = <A>P</A>(1 + <Frac n="r" d="n" />)<sup>nt</sup>
         </Eq>
+        <p className="text-muted">
+          <Eq>A</Eq> is the amount at the end, <Eq>P</Eq> is the principal, <Eq>r</Eq> is the yearly interest rate as a decimal, <Eq>n</Eq> is the number of times
+          interest is compounded per year, and <Eq>t</Eq> is the time in years.
+        </p>
         <div className="grid items-start gap-4 md:grid-cols-2">
           <Segmented value={freq} onChange={setFreq} options={FREQ.map((f) => ({ value: f.id, label: f.label }))} />
           <Readout>
@@ -123,8 +135,8 @@ export function CompoundInterest() {
       <Step kind="check" title="Your turn">
         <Quiz
           questions={[
-            { q: '$500 is invested at 6% compounded yearly. Which expression gives the value after 10 years?', choices: ['500(1.06)¹⁰', '500(1 + 0.6)¹⁰', '500 + 0.06(10)', '500(0.06)¹⁰'], answer: 0, explain: 'P = 500, i = 0.06, n = 10.' },
-            { q: '12% per year compounded monthly. What is i per period?', choices: ['12%', '1%', '0.12%', '144%'], answer: 1, explain: <>i = <Frac n="12%" d={12} /> = 1% each month.</> },
+            { q: '$500 is invested at 6% compounded yearly. Which expression gives the value after 10 years?', choices: ['500(1.06)¹⁰', '500(1 + 0.6)¹⁰', '500 + 0.06(10)', '500(0.06)¹⁰'], answer: 0, explain: 'P = 500, r = 0.06, n = 1, t = 10.' },
+            { q: '12% per year compounded monthly. What is the rate each month?', choices: ['12%', '1%', '0.12%', '144%'], answer: 1, explain: <><Frac n="r" d="n" /> = <Frac n="12%" d={12} /> = 1% each month.</> },
             { q: '$1000 at 10% simple interest for 3 years earns…', choices: ['$300', '$331', '$1300', '$1331'], answer: 0, explain: 'Simple: $100 each year for 3 years. (Compound would earn $331.)' },
           ]}
         />

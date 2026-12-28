@@ -11,9 +11,11 @@ import { choose, type Line, type PStep, type Problem } from './types'
 /**
  * Textbook math from a short string, so an answer choice can be compared as text and still be drawn properly:
  *   {a|b} a stacked fraction · ^{…} an exponent · _{…} a subscript · ⟨…⟩ brackets as tall as what they hold
+ *   ‹a…› ‹b…› ‹c…› ‹h…› the site's colours: side-a, side-b, side-c, highlight; ‹i…› a letter in a sentence (used by the written proofs)
  */
+const INKS: Record<string, string> = { a: 'text-side-a', b: 'text-side-b', c: 'text-side-c', h: 'text-hi', i: 'math' }
 export function tx(s: string): ReactNode {
-  if (!/[{⟨]/.test(s)) return s
+  if (!/[{⟨‹]/.test(s)) return s
   const out: ReactNode[] = []
   let text = '', i = 0
   const flush = () => { if (text) out.push(text); text = '' }
@@ -47,6 +49,11 @@ export function tx(s: string): ReactNode {
       const j = close(i, '⟨', '⟩')
       flush()
       out.push(<Par key={i}><span>{tx(s.slice(i + 1, j))}</span></Par>)
+      i = j + 1
+    } else if (s[i] === '‹') {
+      const j = close(i, '‹', '›')
+      flush()
+      out.push(<span key={i} className={INKS[s[i + 1]]}>{tx(s.slice(i + 2, j))}</span>)
       i = j + 1
     } else text += s[i++]
   }

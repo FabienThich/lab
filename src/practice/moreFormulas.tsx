@@ -4,7 +4,7 @@ import { tx } from './kit'
 
 /** Formula cards for the newer question types, written in the short notation of kit.tsx ({a|b} is a stacked fraction). */
 const card = (formulas: string[], vars: [string, string][], slug?: string, title?: string): FormulaCard => ({
-  formulas: formulas.map((f) => tx(f)), vars: vars.map(([a, b]) => [tx(a), tx(b)]), ...(slug && title ? { learn: { slug, title } } : {}), inToolbox: true,
+  formulas: formulas.map((f) => tx(f)), vars: vars.map(([a, b]) => [tx(a), tx(b)]), ...(slug && title ? { learn: { slug, title } } : {}), notProved: true,
 })
 const u = 'u\u20D7', v = 'v\u20D7', n = 'n\u20D7', r = 'r\u20D7', d = 'd\u20D7', F = 'F\u20D7', PQ = 'PQ\u20D7'
 
@@ -53,9 +53,9 @@ export const MORE_FORMULAS: Record<string, FormulaCard> = {
   // MCR3U
   transeq: card(['y = a𝑓[k(x − d)] + c'], [['a', 'vertical stretch; negative reflects in the x-axis'], ['k', 'horizontal: a compression by {1|2} is k = 2; negative reflects in the y-axis'], ['d', 'right when positive'], ['c', 'up when positive']], 'transformations', 'Transformations'),
   quadzeros: card(['𝑓(x) = a(x − r)(x − s)'], [['r, s', 'the zeros'], ['a', 'found by substituting another point']], 'completing-square', 'Completing the square'),
-  linqpts: card(['x = {−b ± √(b² − 4ac)|2a}'], [['set y = y', 'the line and the parabola have the same y-value where they meet']], 'completing-square', 'Completing the square'),
+  linqpts: card(['x = {−b ± √(b² − 4ac)|2a}'], [['set y = y', 'the line and the parabola have the same y-value where they meet']], 'quadratic-formula', 'The quadratic formula'),
   expeqn: card(['y = a(b)^{x} + c'], [['c', 'the horizontal asymptote is y = c'], ['a', 'the y-intercept minus c'], ['b', 'the growth factor: found from a second point']], 'exponential', 'Exponential growth'),
-  finrate: card(['A = P(1 + i)^{n}'], [['A', 'the amount at the end'], ['P', 'the principal'], ['i', 'the rate for one compounding period, as a decimal'], ['n', 'the number of compounding periods']], 'compound-interest', 'Compound interest'),
+  finrate: card(['A = P⟨1 + {r|n}⟩^{nt}'], [['A', 'the amount at the end'], ['P', 'the principal'], ['r', 'the yearly interest rate, as a decimal'], ['n', 'the number of times interest is compounded per year'], ['t', 'the time in years']], 'compound-interest', 'Compound interest'),
   annpay: card(['FV = {R[(1 + i)^{n} − 1]|i}', 'PV = {R[1 − (1 + i)^{−n}]|i}'], [['R', 'the regular payment'], ['FV', 'the amount saved at the end'], ['PV', 'the amount borrowed today'], ['i', 'the rate for one period, as a decimal'], ['n', 'the number of payments']], 'annuities', 'Annuities'),
   // MHF4U
   findiff: card(['nth difference = a × n!'], [['n', 'the degree'], ['a', 'the leading coefficient'], ['n!', 'n × (n − 1) × … × 1']]),

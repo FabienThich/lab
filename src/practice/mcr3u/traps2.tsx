@@ -179,8 +179,8 @@ function coefficientInside(rng: Rng): Problem {
 function ratePerPeriod(rng: Rng): Problem {
   const [word, m] = rng.pick([['monthly', 12], ['quarterly', 4], ['semi-annually', 2]] as const), r = rng.pick([3, 4, 6, 8, 9]), P = 500 * rng.int(2, 16), y = rng.int(3, 9), A = P * (1 + r / 100 / m) ** (m * y)
   return T(<>{money(P)} is invested at {r}% a year, compounded {word}, for {y} years. Find the amount at the end.</>,
-    askNum(rng, 'Amount:', rnd(A, 2), [[rnd(P * (1 + r / 100) ** y, 2), `That is compounded once a year, not ${word}.`], [rnd(P * (1 + r / 100 / m) ** y, 2), `n counts the compounding periods: ${m} every year.`], [rnd(P * (1 + (r / 100) * y), 2), 'That is simple interest.']], money),
-    [[`i = {${nm(r / 100)}|${m}} = ${nm(r / 100 / m, 5)}`, 'the rate for one period'], [`n = ${y} × ${m} = ${m * y}`, 'the number of periods'], [`A = ${P}(${nm(1 + r / 100 / m, 5)})${sup(m * y)} ≈ ${money(A)}`]],
+    askNum(rng, 'Amount:', rnd(A, 2), [[rnd(P * (1 + r / 100) ** y, 2), `That is compounded once a year, not ${word}.`], [rnd(P * (1 + r / 100 / m) ** y, 2), `The exponent is nt: ${m} times every year, for ${y} years.`], [rnd(P * (1 + (r / 100) * y), 2), 'That is simple interest.']], money),
+    [[`{r|n} = {${nm(r / 100)}|${m}} = ${nm(r / 100 / m, 5)}`, 'the rate for one period'], [`nt = ${m} × ${y} = ${m * y}`, 'the number of periods'], [`A = ${P}(${nm(1 + r / 100 / m, 5)})${sup(m * y)} ≈ ${money(A)}`]],
     `“Compounded ${word}” changes two numbers, not one. Divide the yearly rate by ${m} and multiply the years by ${m}.`, near(Math.log(A / P) / Math.log(1 + r / 100 / m), m * y))
 }
 function interestNotAmount(rng: Rng): Problem {
@@ -290,7 +290,7 @@ export const discreteTraps11 = [
   trap('trser11', 'Add them up', 'Counting the terms in a series', ['aseries', 'gseries'], countTerms),
   trap('trqseq11', 'Quadratic sequence', 'The second difference is 2a', ['qterms', 'qform'], halfSecond),
   trap('trpas11', 'One coefficient', 'The number in front of x gets the exponent', ['pascal'], coefficientInside),
-  trap('trint11', 'Compound interest', 'Changing i but not n', ['interest', 'finrate'], ratePerPeriod),
+  trap('trint11', 'Compound interest', 'Changing the rate but not the exponent', ['interest', 'finrate'], ratePerPeriod),
   trap('trann11', 'Interest earned', 'Interest is not the whole amount', ['annuity', 'annpay'], interestNotAmount),
 ]
 export const trigTraps11 = [

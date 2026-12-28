@@ -203,19 +203,21 @@ function interest(rng: Rng): Problem {
   const A = variant === 'P' ? rng.pick([5000, 8000, 10000, 15000, 20000]) : P * (1 + i) ** n
   const PV = A / (1 + i) ** n
   const iR = nm(i, 6), fR = nm(1 + i, 6)
+  /** the rate for one period, and the number of periods */
+  const setUp = (each: string, times: number) => <><Frac n="r" d="n" /> = {each}, nt = {times}</>
   const step1: PStep = {
-    ask: 'Step 1: i and n',
-    choices: choose(rng, { key: 'ok', content: `i = ${iR}, n = ${n}` }, [
-      { key: 'r', content: `i = ${nm(rate / 100, 4)}, n = ${n}`, hint: `Divide the yearly rate by ${k}: it’s compounded ${word}.` },
-      { key: 't', content: `i = ${iR}, n = ${t}`, hint: `n counts compounding periods: ${k} a year for ${t} years.` },
-      { key: 'p', content: `i = ${nm(rate / k, 4)}, n = ${n}`, hint: 'Write the percent as a decimal.' },
+    ask: <>Step 1: <Frac n="r" d="n" /> and nt</>,
+    choices: choose(rng, { key: 'ok', content: setUp(iR, n) }, [
+      { key: 'r', content: setUp(nm(rate / 100, 4), n), hint: `Divide the yearly rate by ${k}: it’s compounded ${word}.` },
+      { key: 't', content: setUp(iR, t), hint: `nt counts every time interest is added: ${k} a year for ${t} years.` },
+      { key: 'p', content: setUp(nm(rate / k, 4), n), hint: 'Write the percent as a decimal.' },
     ]),
-    show: showLine(`i = ${iR}, n = ${n}`),
+    show: showLine(setUp(iR, n)),
   }
-  if (k === 1) step1.choices = choose(rng, { key: 'ok', content: `i = ${iR}, n = ${n}` }, [
-    { key: 'p', content: `i = ${nm(rate, 4)}, n = ${n}`, hint: 'Write the percent as a decimal.' },
-    { key: 'n2', content: `i = ${iR}, n = ${n * 12}`, hint: 'Compounded annually: one period a year.' },
-    { key: 'h', content: `i = ${nm(i / 2, 6)}, n = ${n * 2}`, hint: 'Compounded annually: one period a year.' },
+  if (k === 1) step1.choices = choose(rng, { key: 'ok', content: setUp(iR, n) }, [
+    { key: 'p', content: setUp(nm(rate, 4), n), hint: 'Write the percent as a decimal.' },
+    { key: 'n2', content: setUp(iR, n * 12), hint: 'Compounded annually: one period a year.' },
+    { key: 'h', content: setUp(nm(i / 2, 6), n * 2), hint: 'Compounded annually: one period a year.' },
   ])
   const intro = <>{money(variant === 'P' ? A : P)} at {rate}% a year, compounded {word}, for {t} years.</>
   if (variant === 'P') {
@@ -223,16 +225,16 @@ function interest(rng: Rng): Problem {
       step1,
       {
         ask: 'Step 2: how much must be invested today?',
-        choices: numChoices(rng, PV, [[A * (1 + i) ** n, 'You want the present value: divide by (1 + i)ⁿ.'], [A / (1 + i * n), 'Interest compounds, so use the power.'], [A / (1 + rate / 100) ** t, `Compounded ${word}: use i and n.`]], money),
+        choices: numChoices(rng, PV, [[A * (1 + i) ** n, 'You want the principal: divide by the power instead of multiplying.'], [A / (1 + i * n), 'Interest compounds, so use the power.'], [A / (1 + rate / 100) ** t, `Compounded ${word}: divide the rate by ${k} and multiply the years by ${k}.`]], money),
       },
     ]
     return prob(
       <>How much must be invested today to have {money(A)} in {t} years, at {rate}% a year compounded {word}?</>,
       steps,
       [
-        { math: <>i = <Frac n={`${rate}%`} d={k} /> = {iR}, n = {k} × {t} = {n}</>, note: '' },
-        { math: <>PV = <Frac n={money(A)} d={<>({fR}){sup(n)}</>} /></>, note: 'present value: undo the growth' },
-        { math: <>PV ≈ {money(PV)}</>, note: '' },
+        { math: <><Frac n="r" d="n" /> = <Frac n={nm(rate / 100, 4)} d={k} /> = {iR}, nt = {k} × {t} = {n}</>, note: '' },
+        { math: <>P = <Frac n={money(A)} d={<>({fR}){sup(n)}</>} /></>, note: <>solve A = P(1 + <Frac n="r" d="n" />)<sup>nt</sup> for P: undo the growth</> },
+        { math: <>P ≈ {money(PV)}</>, note: '' },
       ],
     )
   }
@@ -244,9 +246,9 @@ function interest(rng: Rng): Problem {
       choices: numChoices(rng, want, [
         [variant === 'A' ? P * (1 + (rate / 100) * t) : P * (rate / 100) * t, 'That’s simple interest. Compound interest earns interest on interest.'],
         variant === 'A'
-          ? k === 1 ? [P * (1 + i) ** (n - 1), `Raise to the power ${n}.`] : [P * (1 + rate / 100) ** t, `Compounded ${word}: use i and n.`]
+          ? k === 1 ? [P * (1 + i) ** (n - 1), `Raise to the power ${n}.`] : [P * (1 + rate / 100) ** t, `Compounded ${word}: divide the rate by ${k} and multiply the years by ${k}.`]
           : [A, 'That’s the whole amount. Interest is the amount minus the principal.'],
-        [variant === 'A' ? P * (1 + i) ** t : P * (1 + i) ** t - P, `n = ${n} periods, not ${t}.`],
+        [variant === 'A' ? P * (1 + i) ** t : P * (1 + i) ** t - P, `The exponent is nt = ${n}, not ${t}.`],
       ], money),
     },
   ]
@@ -254,8 +256,8 @@ function interest(rng: Rng): Problem {
     <>{intro} {variant === 'A' ? 'Find the amount at the end.' : 'How much interest is earned?'}</>,
     steps,
     [
-      { math: <>i = <Frac n={`${rate}%`} d={k} /> = {iR}, n = {k} × {t} = {n}</>, note: '' },
-      { math: <>A = {money(P)}({fR}){sup(n)} ≈ {money(A)}</>, note: 'A = P(1 + i)ⁿ' },
+      { math: <><Frac n="r" d="n" /> = <Frac n={nm(rate / 100, 4)} d={k} /> = {iR}, nt = {k} × {t} = {n}</>, note: '' },
+      { math: <>A = {money(P)}({fR}){sup(n)} ≈ {money(A)}</>, note: <>A = P(1 + <Frac n="r" d="n" />)<sup>nt</sup></> },
       ...(variant === 'I' ? [{ math: <>I = {money(A)} − {money(P)} = {money(A - P)}</>, note: 'interest = amount − principal' }] : []),
     ],
   )

@@ -276,10 +276,6 @@ svg text {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes grow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
 @keyframes pop {
   0% { transform: scale(0); }
   70% { transform: scale(1.3); }
@@ -291,12 +287,10 @@ svg text {
   75% { transform: translateX(5px); }
 }
 .anim-rise { animation: rise 0.45s ease-out both; }
-.anim-grow { animation: grow 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; transform-box: fill-box; transform-origin: bottom; }
-.anim-grow-down { animation: grow 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; transform-box: fill-box; transform-origin: top; }
 .anim-pop { animation: pop 0.4s ease-out both; transform-box: fill-box; transform-origin: center; }
 .anim-shake { animation: shake 0.3s ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
-  .anim-rise, .anim-grow, .anim-grow-down, .anim-pop, .anim-shake { animation: none; }
+  .anim-rise, .anim-pop, .anim-shake { animation: none; }
 }
 
 /* the pieces of the Sequences animation glide between scenes */

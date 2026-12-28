@@ -54,7 +54,7 @@ function PowerTable({ base }: { base: number }) {
                 <sup>{n < 0 ? `−${-n}` : n}</sup>
               </td>
               <td className="math py-1.5 pr-4 text-xl">= {val(n)}</td>
-              <td className="py-1.5 text-sm text-muted">{i === 0 ? 'start' : <>÷ {base} (one less factor)</>}</td>
+              <td className="py-1.5 text-sm text-muted">{i === 0 ? 'start' : <>divide by {base} (one less factor)</>}</td>
             </tr>
           ))}
         </tbody>

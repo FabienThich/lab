@@ -12,12 +12,16 @@ export type FormulaCard = {
   vars: [ReactNode, ReactNode][]
   /** the topic page that proves it (Grade 9 science has none: its practice stands alone) */
   learn?: { slug: string; title: string }
-  /** the proof is in the toolbox on the practice page, not (or not only) on that topic page */
-  inToolbox?: boolean
+  /** that page teaches the idea but doesn't prove this formula (its own proof, if there is one, is in PROOF_OF) */
+  notProved?: boolean
 }
 
 const per = 'per compounding period: the yearly rate divided by the number of periods in a year (as a decimal)'
-const periods = 'the number of compounding periods: years × periods in a year'
+/** compound interest, and the same formula solved for P */
+const COMPOUND = [
+  <>A = P(1 + <Frac n="r" d="n" />)<sup>nt</sup></>,
+  <>P = <Frac n="A" d={<>(1 + <Frac n="r" d="n" />)<sup>nt</sup></>} /></>,
+]
 
 const arithmetic: FormulaCard = {
   formulas: [
@@ -82,13 +86,13 @@ export const FORMULAS: Record<string, FormulaCard> = {
   gterm: geometric,
   gseries: geometric,
   interest: {
-    formulas: [<>A = P(1 + i)ⁿ</>, <>PV = <Frac n="A" d={<>(1 + i)ⁿ</>} /></>],
+    formulas: COMPOUND,
     vars: [
       [<>A</>, 'the amount: what the money grows to (the future value)'],
-      [<>P</>, 'the principal: the money invested or borrowed at the start'],
-      [<>PV</>, 'the present value: what you must invest today to reach A'],
-      [<>i</>, `the interest rate ${per}`],
-      [<>n</>, periods],
+      [<>P</>, 'the principal: the money invested or borrowed at the start (use the second formula to find it)'],
+      [<>r</>, 'the yearly interest rate, as a decimal'],
+      [<>n</>, 'the number of times interest is compounded per year'],
+      [<>t</>, 'the time in years'],
     ],
     learn: { slug: 'compound-interest', title: 'Compound interest' },
   },
@@ -237,7 +241,7 @@ export const FORMULAS: Record<string, FormulaCard> = {
   identdm: { formulas: [<><Frac n="n!" d="a! b! c!" /></>], vars: [[<>a, b, c</>, 'how many times each repeated item appears']], learn: { slug: 'permutations-combinations', title: 'Permutations & combinations' } },
   combdm: { formulas: [<><sub>n</sub>C<sub>r</sub> = <Frac n="n!" d="r!(n − r)!" /></>, <>at least one = total − none</>], vars: [[<>r</>, 'how many are chosen, order doesn’t matter']], learn: { slug: 'permutations-combinations', title: 'Permutations & combinations' } },
   pathdm: { formulas: [<>routes = <sub>a + b</sub>C<sub>a</sub></>, <>(x + y)<sup>n</sup> term: <sub>n</sub>C<sub>k</sub> x<sup>k</sup>y<sup>n − k</sup></>], vars: [[<>a, b</>, 'blocks in each direction']], learn: { slug: 'pascals-triangle', title: 'Pascal’s triangle' } },
-  probdm: { formulas: [<>P(A) = <Frac n="n(A)" d="n(S)" /></>, <>P(not A) = 1 − P(A)</>], vars: [[<>n(A)</>, 'favourable outcomes'], [<>n(S)</>, 'all outcomes']], learn: { slug: 'probability', title: 'Probability' } },
+  probdm: { formulas: [<>P(A) = <Frac n="n(A)" d="n(S)" /></>, <>P(not A) = 1 − P(A)</>], vars: [[<>n(A)</>, 'favourable outcomes'], [<>n(S)</>, 'all outcomes']], learn: { slug: 'probability', title: 'Probability' }, notProved: true },
   condm: { formulas: [<>P(A or B) = P(A) + P(B) − P(A and B)</>, <>P(B | A) = <Frac n="P(A and B)" d="P(A)" /></>], vars: [[<>P(B | A)</>, 'the probability of B, given that A happened']] },
   evdm: { formulas: [<>E(X) = Σ x · P(x)</>], vars: [[<>x</>, 'each payout'], [<>P(x)</>, 'its probability']], learn: { slug: 'expected-value', title: 'Expected value' } },
   binomdm: { formulas: [<>P(X = k) = <sub>n</sub>C<sub>k</sub> p<sup>k</sup>q<sup>n − k</sup></>, <>E(X) = np</>], vars: [[<>p</>, 'the chance of success on one trial'], [<>q</>, '1 − p'], [<>n</>, 'number of trials']], learn: { slug: 'binomial-distribution', title: 'Binomial distribution' } },
@@ -505,12 +509,12 @@ export const FORMULAS: Record<string, FormulaCard> = {
   qroots2: {
     formulas: [<>x = <Frac n={<>−b ± √(b² − 4ac)</>} d="2a" /></>],
     vars: [[<>a, b, c</>, 'from ax² + bx + c = 0 (move everything to one side first)']],
-    learn: { slug: 'completing-square', title: 'Completing the square' },
+    learn: { slug: 'quadratic-formula', title: 'The quadratic formula' },
   },
   disc2: {
     formulas: [<>D = b² − 4ac</>],
     vars: [[<>D &gt; 0</>, 'two real roots'], [<>D = 0</>, 'one real root (the vertex touches the x-axis)'], [<>D &lt; 0</>, 'no real roots']],
-    learn: { slug: 'completing-square', title: 'Completing the square' },
+    learn: { slug: 'quadratic-formula', title: 'The quadratic formula' },
   },
   vform2: {
     formulas: [<>y = a(x − h)² + k</>],

@@ -85,6 +85,15 @@ export const TOPICS: Topic[] = [
   },
   {
     level: '10',
+    slug: 'quadratic-formula',
+    title: 'The Quadratic Formula',
+    short: 'Quadratic formula',
+    grade: 'Grade 10',
+    tag: 'Quadratics',
+    blurb: 'Solve every quadratic at once. The middle, plus or minus a distance.',
+  },
+  {
+    level: '10',
     slug: 'trig-ratios',
     title: 'Trig Ratios',
     short: 'Trig',
@@ -163,15 +172,6 @@ export const TOPICS: Topic[] = [
     grade: 'Grade 11',
     tag: 'Discrete functions',
     blurb: 'Two staircases make a rectangle.',
-  },
-  {
-    level: '11',
-    slug: 'digit-staircase',
-    title: 'Contest Problem: The 1234-5 Staircase',
-    short: 'Digit staircase',
-    grade: 'Grade 11',
-    tag: 'Contest problem',
-    blurb: '1234 5, 1234 55, 1234 555… Add the first 2026 digits without writing them all.',
   },
   {
     level: '11',
@@ -315,16 +315,6 @@ export const TOPICS: Topic[] = [
     grade: 'Grade 12',
     tag: 'Rates of change',
     blurb: 'Average speed vs. the speedometer: shrink a secant until it becomes a tangent.',
-  },
-  {
-    level: '12',
-    course: 'Advanced Functions (MHF4U)',
-    slug: 'combining-functions',
-    title: 'Combining and Composing Functions',
-    short: 'Combining functions',
-    grade: 'Grade 12',
-    tag: 'Combining functions',
-    blurb: 'Add, multiply, or feed one function into another, and see why the order of a composition matters.',
   },
   {
     level: '12',

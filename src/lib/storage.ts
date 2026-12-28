@@ -7,7 +7,9 @@ export function load<T>(key: string | undefined): T | undefined {
   } catch {
     return undefined
   }
-}/** Save a value on this device (never sent anywhere). */
+}
+
+/** Save a value on this device (never sent anywhere). */
 export function save(key: string | undefined, value: unknown) {
   if (!key) return
   try {

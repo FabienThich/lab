@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { PracticeTools } from '../components/PracticeTools'
 import { SheetCodeBox } from '../components/SheetCodeBox'
 import { PRACTICE_SETS } from '../practice/sets'
 
@@ -16,6 +17,7 @@ export function PracticeHub() {
         </p>
         <div className="mt-4 max-w-2xl"><SheetCodeBox /></div>
       </header>
+      <PracticeTools />
       {grades.map((g) => (
         <section key={g} className="mb-10">
           <h2 className="mb-1 text-2xl font-bold">{g}</h2>
