@@ -74,6 +74,11 @@ export const MORE_FORMULAS: Record<string, FormulaCard> = {
   arclen: card(['a = rθ', 'angular velocity = {angle turned|time}'], [['a', 'the arc length'], ['r', 'the radius'], ['θ', 'the central angle in radians'], ['1 revolution', '2π radians']], 'radians', 'Radians'),
   radsin: sinRad, radgraph: sinRad, radapp: sinRad,
   recgraph: card(['tan x = {sin x|cos x}', 'cot x = {cos x|sin x}', 'csc x = {1|sin x}', 'sec x = {1|cos x}'], [['denominator = 0', 'gives the vertical asymptotes'], ['period', 'π for tan and cot, 2π for csc and sec, divided by k']], 'unit-circle', 'Unit circle'),
+  comprat: card(['(f ∘ g)(x) = f(g(x))', '(f ∘ f)(x) = f(f(x))'], [['f(g(x))', 'replace every x in f with all of g(x)'], ['f(f(x))', 'replace every x in f with all of f(x)']], 'composite-functions', 'Composite functions'),
+  compapp: card(['P(n(t)): profit as a function of time'], [['n(t)', 'the inside function: time goes in, the number of items comes out'], ['P(n)', 'the outside function: the number of items goes in, the profit comes out']], 'composite-functions', 'Composite functions'),
+  compinv: { ...card(['(f ∘ g)⁻¹(x) = g⁻¹(f⁻¹(x))', '(g ∘ f)⁻¹(x) = f⁻¹(g⁻¹(x))'], [['f⁻¹', 'undoes f: swap x and y, then solve for y'], ['the order', 'the function done last is undone first']], 'composite-functions', 'Composite functions'), notProved: false },
+  compper: card(['periodic: h(x + p) = h(x) for every x'], [['p', 'the period: the shortest distance before the graph repeats'], ['cos^{3} x', 'means (cos x)³']], 'composite-functions', 'Composite functions'),
+  compiter: card(['f²(x) = f(f(x))', 'f³(x) = f(f(f(x)))'], [['fⁿ(x)', 'f used n times in a row, not a power']], 'composite-functions', 'Composite functions'),
   rocctx: card(['average rate = {change in y|change in x}', 'instantaneous rate at a ≈ {f(a + h) − f(a − h)|2h}'], [['h', 'a small step on each side of a']], 'rates-of-change', 'Rates of change'),
   // MCV4U
   slopept12: card(['slope of the tangent at x = f′(x)'], [['f′(x) = m', 'solve this for x, then find y with f(x)']], 'power-rule', 'Power rule'),

@@ -25,6 +25,7 @@ const SENTENCE: Record<string, (parts: ReactNode[]) => ReactNode> = {
   inverse: ([a, b]) => <> to find {a} and {b}.</>,
   expgraph: () => <><span className="ws-tight">:</span> state the horizontal asymptote, the range, the y-intercept, and whether it is increasing or decreasing.</>,
   terminal: ([, ratio]) => <> Find r, {ratio}, and θ to the nearest degree (0° ≤ θ ≤ 360°).</>,
+  terminalrad: () => <> Find r in simplest radical form, the six trigonometric ratios as exact values (rationalize the denominators of sin θ, cos θ and tan θ), the related acute angle β, and θ. Round angles to the nearest tenth of a degree.</>,
   ambig: ([, b]) => <> Find {b}.</>,
   sinprops: () => <><span className="ws-tight">:</span> state its amplitude, period, maximum, minimum and phase shift.</>,
   factork: () => <><span className="ws-tight">.</span> State the period, phase shift, maximum, minimum and y-intercept.</>,

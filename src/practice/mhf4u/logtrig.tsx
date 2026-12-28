@@ -130,7 +130,7 @@ function radsin(rng: Rng): Problem {
   const R = (lo: number, hi: number) => `${nm(lo)} ≤ y ≤ ${nm(hi)}`
   return prob(<>Find the range:<Eqn s={eq} /></>, [ask(rng, 'Range:', R(c - A, c + A), [[R(-A, A), 'Add the vertical shift to both ends.'], [R(c, c + A), 'It goes the same distance below the axis as above.'], ['all real numbers', 'Sine and cosine stay between −1 and 1.'], [R(-c - A, -c + A), 'Check the sign of the vertical shift.']], () => R(c - A - 1, c + A + rng.pick([1, 2])))], [[`amplitude = ${A}, axis: y = ${nm(c)}`], [`${nm(c)} − ${A} = ${nm(c - A)} and ${nm(c)} + ${A} = ${nm(c + A)}`, 'sin and cos go from −1 to 1, so the graph goes one amplitude below and above its axis'], [R(c - A, c + A)]])
 }
-const piLab = (v: number) => { const n = Math.round(v / Math.PI); return Math.abs(v / Math.PI - n) > 0.01 ? '' : n === 0 ? '0' : piS(n) }
+export const piLab = (v: number) => { const n = Math.round(v / Math.PI); return Math.abs(v / Math.PI - n) > 0.01 ? '' : n === 0 ? '0' : piS(n) }
 function radgraph(rng: Rng): Problem {
   const a = rng.pick([2, 3, 4, -2, -3]), fn = rng.pick(['sin', 'cos'] as const), k = rng.pick([[1, 1], [2, 1], [1, 2]] as [number, number][]), c = rng.int(-2, 3), kv = k[0] / k[1]
   const E = (A: number, F: string, K: [number, number], C: number) => sinEq(A, F, K, null, C), f = (x: number) => a * (fn === 'sin' ? Math.sin(kv * x) : Math.cos(kv * x)) + c

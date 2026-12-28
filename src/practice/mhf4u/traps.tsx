@@ -277,7 +277,7 @@ export const trigTraps12 = [
 ]
 export const rateTraps12 = [
   trap('traro12', 'Average rate', 'A rate is not an average of values', ['aroc', 'iroc', 'rocctx'], averageOfWhat),
-  trap('trcom12', 'One after the other', 'Which function goes first?', ['compval', 'compexpr', 'decomp'], whichFirst),
+  trap('trcom12', 'One after the other', 'Which function goes first?', ['compval', 'compexpr', 'decomp', 'comprat', 'compapp', 'compinv', 'compper', 'compiter'], whichFirst),
   trap('trcdm12', 'Domain after composing', 'Simplifying hides the domain', ['compdom'], simplifiedDomain),
   trap('trevn12', 'Even, odd or neither', 'The constant is an even power', ['evenodd'], neitherOne),
 ]

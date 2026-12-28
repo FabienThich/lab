@@ -24,6 +24,7 @@ import { trigAppKinds10 } from './mpm2d/trigapps'
 import { quadKinds10 } from './mpm2d/quadratics'
 import { trigKinds10 } from './mpm2d/trig'
 import { logKinds } from './mhf4u/logs'
+import { compositeKinds } from './mhf4u/composites'
 import { logKinds2, radianKinds, rateKinds2 } from './mhf4u/logtrig'
 import { polyKinds2 } from './mhf4u/polymore'
 import { polynomialKinds } from './mhf4u/polynomials'
@@ -56,6 +57,7 @@ import { algebraTraps9, geometryTraps9, numberTraps9 } from './mth1w/traps'
 import { geometryTraps10, quadraticTraps10, trigTraps10 } from './mpm2d/traps'
 import { discreteTraps11, exponentialTraps11, functionTraps11, trigTraps11 } from './mcr3u/traps2'
 import { logTraps12, polynomialTraps12, rateTraps12, trigTraps12 } from './mhf4u/traps'
+import { radicalKinds11 } from './mcr3u/radicals'
 import { applicationTraps12, derivativeTraps12, vectorTraps12 } from './mcv4u/traps'
 import { countingTraps12, distributionTraps12, statisticsTraps12 } from './mdm4u/traps'
 import { sequenceKinds } from './sequences'
@@ -103,7 +105,7 @@ const TOPIC: Record<string, string> = {
   pascal: 'Pascal’s triangle',
   interest: 'Compound interest & annuities', annuity: 'Compound interest & annuities',
   // trigonometry (Grade 11)
-  special: 'Special angles', terminal: 'Terminal arm',
+  special: 'Special angles', rationalize: 'Special angles', terminal: 'Terminal arm', terminalrad: 'Terminal arm',
   laws: 'Sine & cosine law', bearing11: 'Sine & cosine law', ambig: 'Ambiguous case',
   cliff3d: '3-D: right triangles first', pole3d: '3-D: right triangles first',
   heli: '3-D: ground triangle first', tower3d: '3-D: ground triangle first',
@@ -231,6 +233,7 @@ const TOPIC: Record<string, string> = {
   radsin: 'Sinusoids in radians', radgraph: 'Sinusoids in radians', radapp: 'Sinusoids in radians',
   recgraph: 'tan, csc, sec & cot graphs',
   rocctx: 'Rates of change',
+  comprat: 'Composite functions', compapp: 'Composite functions', compinv: 'Composite functions', compper: 'Composite functions', compiter: 'Composite functions',
   // MCV4U: calcmore.tsx, vecmore.tsx
   slopept12: 'Tangent lines',
   mixed12: 'Derivative rules',
@@ -336,12 +339,14 @@ const trig11 = ([
   ...trigExtraKinds11.filter((k) => ['receq', 'shifteq'].includes(k.id)),
   ...trapKinds11,
   ...trigTraps11,
-  ...bearingKinds11, // last, so older worksheet codes keep working
+  // last, so older worksheet codes keep working: add new types after these
+  ...bearingKinds11,
+  ...radicalKinds11,
 ]).map((k) => ({ ...k, label: TRIG11_NAMES[k.id] ?? k.label }))
 
 /* ---------- the other math courses, one list per set ---------- */
 const geometry10 = [...geometryKinds10, ...lineKinds10, ...geometryTraps10], quadratics10 = [...quadKinds10, ...parabolaKinds10, ...quadraticTraps10], trig10 = [...trigKinds10, ...trigAppKinds10, ...trigTraps10]
-const polynomials12 = [...polynomialKinds, ...polyKinds2, ...polynomialTraps12], logs12 = [...logKinds, ...logKinds2, ...logTraps12], rates12 = [...rateKinds, ...rateKinds2, ...rateTraps12]
+const polynomials12 = [...polynomialKinds, ...polyKinds2, ...polynomialTraps12], logs12 = [...logKinds, ...logKinds2, ...logTraps12], rates12 = [...rateKinds, ...rateKinds2, ...rateTraps12, ...compositeKinds] // composites last, so older worksheet codes keep working
 const trig12 = [...radianKinds, ...trigIdentity12, ...trigEquation12, ...trigTraps12]
 const derivatives12 = [...derivativeKinds, ...derivKinds2, ...derivativeTraps12], applications12 = [...applicationKinds, ...appKinds2, ...applicationTraps12], vectors12 = [...vectorKinds, ...vectorKinds2, ...vectorTraps12]
 const counting12 = [...countingKinds, ...probKinds2, ...countingTraps12], distributions12 = [...distributionKinds, ...distKinds2, ...distributionTraps12], statistics12 = [...statisticsKinds, ...statKinds2, ...statisticsTraps12]
@@ -477,7 +482,7 @@ export const PRACTICE_SETS: PracticeSetInfo[] = [
   },
   {
     slug: 'rates-12', grade: 'Grade 12', course: 'MHF4U Advanced Functions', title: 'Rates of change & combining functions',
-    blurb: 'Average and instantaneous rates of change from formulas and tables, sums and products, composite functions and their domains, and even and odd functions.',
+    blurb: 'Average and instantaneous rates of change from formulas and tables, sums and products, composite functions (domains, models, inverses, periodic ones, and fⁿ), and even and odd functions.',
     kinds: topics(rates12),
     learn: [{ slug: 'rates-of-change', title: 'Rates of change' }, { slug: 'composite-functions', title: 'Composite functions' }],
   },

@@ -1,12 +1,14 @@
 // Generates thousands of practice questions and checks every one:
 // exactly one correct choice per step, no duplicate choices, at least 3 choices,
 // the math checks each generator defines, and that the question renders without crashing.
-// Run: npm run test:practice   (add a number to change how many seeds per type, default 2000)
+// Run: npm run test:practice   (add a number to change how many seeds per type, default 2000, then type ids to check only
+// those: npm run test:practice -- 5000 terminalrad,rationalize)
 import { createServer } from 'vite'
 import { renderToString } from 'react-dom/server'
 import React from 'react'
 
 const N = Number(process.argv[2] ?? 2000)
+const only = process.argv[3]?.split(',')
 const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' })
 try {
   const { ALL_SETS } = await vite.ssrLoadModule('/src/practice/all.ts')
@@ -22,6 +24,7 @@ try {
   const { questionText } = await vite.ssrLoadModule('/src/practice/qtext.ts')
   for (const [setName, kinds] of Object.entries(ALL_SETS)) {
     for (const kind of kinds) {
+      if (only && !only.includes(kind.id)) continue
       const prompts = new Set()
       let bad = 0
       for (let seed = 1; seed <= N; seed++) {
@@ -60,7 +63,7 @@ try {
       console.log(`${bad ? '✗' : '✓'} ${setName} / ${kind.id} (${kind.label}): ${N} questions, ${bad} failed, ${prompts.size} different in the first 300`)
     }
   }
-  if (N >= 1000) {
+  if (N >= 1000 && !only) {
     const { writeFileSync } = await import('node:fs')
     const sorted = Object.fromEntries(Object.entries(banks).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(new URL('../src/practice/banks.json', import.meta.url), JSON.stringify(sorted, null, 2) + '\n')

@@ -294,9 +294,9 @@ export const discreteTraps11 = [
   trap('trann11', 'Interest earned', 'Interest is not the whole amount', ['annuity', 'annpay'], interestNotAmount),
 ]
 export const trigTraps11 = [
-  trap('trarm11', 'Ratio from a point', 'Losing the sign of a coordinate', ['terminal', 'castterm', 'ratiosign', 'signs11'], signOfRatio),
+  trap('trarm11', 'Ratio from a point', 'Losing the sign of a coordinate', ['terminal', 'terminalrad', 'castterm', 'ratiosign', 'signs11'], signOfRatio),
   trap('trcal11', 'Find the angle', 'The calculator picks the wrong quadrant', ['castneg', 'castangle', 'angleinfo', 'exactany', 'solvecast', 'isolate', 'lin'], calculatorQuadrant),
-  trap('trsum11', 'Exact value', 'Combining the angles', ['special', 'specper', 'exactexpr'], sumOfAngles),
+  trap('trsum11', 'Exact value', 'Combining the angles', ['special', 'specper', 'exactexpr', 'rationalize'], sumOfAngles),
   trap('trobt11', 'Two paths', 'The cosine of an obtuse angle', ['laws', 'bearing11', 'cliff3d', 'pole3d', 'heli', 'tower3d', 'pyramid3d'], obtuseCosine),
   trap('trpha11', 'Phase shift', 'Reading the phase shift before factoring out k', ['sinprops', 'factork', 'fourways', 'sincos'], phaseShift),
   trap('trwhl11', 'Amplitude and axis', 'Diameter, radius and the axis', ['ferris', 'sinapp', 'graphfeat', 'farval'], wheelAxis),

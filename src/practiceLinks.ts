@@ -34,7 +34,7 @@ export const PRACTICE_FOR: Record<string, { set: string; kinds: string[] }> = {
   logarithms: { set: 'logs-12', kinds: ['logeval', 'logform', 'loglaws'] },
   'log-scales': { set: 'logs-12', kinds: ['richter', 'decibel', 'phscale'] },
   'rates-of-change': { set: 'rates-12', kinds: ['aroc', 'iroc'] },
-  'composite-functions': { set: 'rates-12', kinds: ['compexpr', 'compdom', 'decomp'] },
+  'composite-functions': { set: 'rates-12', kinds: ['compexpr', 'compdom', 'decomp', 'comprat', 'compapp', 'compinv', 'compper', 'compiter'] },
   'permutations-combinations': { set: 'counting-12', kinds: ['permdm', 'combdm'] },
   probability: { set: 'counting-12', kinds: ['probdm'] },
   'monty-hall': { set: 'counting-12', kinds: ['condm', 'probdm'] },
