@@ -1,7 +1,7 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
 import { ZoomPlane } from '../../components/ZoomPlane'
-import { Frac, Par } from '../../components/ui'
+import { Frac, Par, Up } from '../../components/ui'
 import { gcd } from '../../lib/math'
 import type { Rng } from '../../lib/rng'
 import { prob, showLine } from '../common'
@@ -49,7 +49,7 @@ function expLaws(rng: Rng): Problem {
         ask: 'Step 1: write it with a root',
         choices: choose(rng, { key: 'ok', content: right }, [
           { key: 'neg', content: <>−{powR(root(P, Q, n), Math.abs(m))}</>, hint: 'A negative exponent means take the reciprocal. It doesn’t make the answer negative.' },
-          { key: 'swap', content: Math.abs(m) === 1 ? <>{Q > 1 ? <Par><Frac n={P} d={Q} /></Par> : P}{sup(n)}</> : powR(root(P, Q, Math.abs(m) as 2), n), hint: 'The bottom of the exponent is the root; the top is the power.' },
+          { key: 'swap', content: Math.abs(m) === 1 ? <>{Q > 1 ? <><Par><Frac n={P} d={Q} /></Par><Up>{n}</Up></> : <>{P}{sup(n)}</>}</> : powR(root(P, Q, Math.abs(m) as 2), n), hint: 'The bottom of the exponent is the root; the top is the power.' },
           { key: 'mul', content: <>{nm((P / Q) * (m / n), 3)}</>, hint: 'An exponent is not multiplication.' },
         ]),
         show: showLine(right),
@@ -130,7 +130,8 @@ function growth(rng: Rng): Problem {
     const j = rng.int(2, 5)
     const t = j * per
     const A = half ? A0 / 2 ** j : A0 * 2 ** j
-    const baseR = half ? <><Par><Frac n="1" d="2" /></Par></> : <>2</>
+    const baseR = half ? <><Par><Frac n="1" d="2" /></Par></> : <>(2)</> // in brackets, so 150 × 2 never reads as 1502
+    const up = (e: number | string) => (half ? <Up>{e}</Up> : sup(e))
     const eqR = (e: ReactNode, b: ReactNode = baseR) => <>A(t) = {A0}{b}<sup className="text-[0.75em]">{e}</sup></>
     const eq = eqR(<Frac n="t" d={per} />)
     const what = half ? `A sample of ${A0} mg of a radioactive isotope has a half-life of ${per} ${unit}.` : `A culture starts with ${A0} bacteria and doubles every ${per} ${unit}.`
@@ -138,7 +139,7 @@ function growth(rng: Rng): Problem {
       ask: 'Step 1: the equation',
       choices: choose(rng, { key: 'ok', content: eq }, [
         { key: 'flip', content: eqR(<Frac n={per} d="t" />), hint: `t over ${per} counts how many ${half ? 'half-lives' : 'doubling times'} have passed.` },
-        { key: 'base', content: eqR(<Frac n="t" d={per} />, half ? <>2</> : <><Par><Frac n="1" d="2" /></Par></>), hint: half ? 'Halving means multiplying by one half each time.' : 'Doubling means multiplying by 2 each time.' },
+        { key: 'base', content: eqR(<Frac n="t" d={per} />, half ? <>(2)</> : <><Par><Frac n="1" d="2" /></Par></>), hint: half ? 'Halving means multiplying by one half each time.' : 'Doubling means multiplying by 2 each time.' },
         { key: 'lin', content: <>A(t) = {A0} {half ? '−' : '+'} {half ? <Frac n={A0} d="2" /> : A0}t</>, hint: 'Exponential change multiplies by the same factor each period; it doesn’t add the same amount.' },
       ]),
       show: showLine(eq),
@@ -157,8 +158,8 @@ function growth(rng: Rng): Problem {
         steps,
         [
           { math: eq, note: 'start amount × factor raised to (number of periods)' },
-          { math: <>{nm(target)} = {A0}{baseR}{sup('n')}</>, note: 'n = number of periods' },
-          { math: <>{baseR}{sup('n')} = {half ? <Frac n="1" d={2 ** j} /> : 2 ** j} = {baseR}{sup(j)}</>, note: `divide by ${A0}; ${2 ** j} = 2${sup(j)}` },
+          { math: <>{nm(target)} = {A0}{baseR}{up('n')}</>, note: 'n = number of periods' },
+          { math: <>{half ? baseR : 2}{up('n')} = {half ? <Frac n="1" d={2 ** j} /> : 2 ** j} = {half ? baseR : 2}{up(j)}</>, note: `divide by ${A0}; ${2 ** j} = 2${sup(j)}` },
           { math: <>n = {j}, so t = {j} × {per} = {t} {unit}</>, note: '' },
         ],
         () => (close(A0 * (half ? 0.5 : 2) ** (t / per), target) ? null : 'time wrong'),
@@ -180,7 +181,7 @@ function growth(rng: Rng): Problem {
       steps,
       [
         { math: eq, note: `${half ? 'half-life' : 'doubling time'}: the exponent counts periods` },
-        { math: <>A({t}) = {A0}{baseR}{sup(j)}</>, note: <><Frac n={t} d={per} /> = {j}</> },
+        { math: <>A({t}) = {A0}{baseR}{up(j)}</>, note: <><Frac n={t} d={per} /> = {j}</> },
         { math: <>= {nm(A)}{half ? ' mg' : ''}</>, note: '' },
       ],
     )

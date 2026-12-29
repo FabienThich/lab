@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- small helpers shared by the newer question files */
 import type { ReactNode } from 'react'
-import { Frac, Par } from '../components/ui'
+import { Frac, Par, Up } from '../components/ui'
 import { ZoomPlane } from '../components/ZoomPlane'
 import { gcd } from '../lib/math'
 import type { Rng } from '../lib/rng'
@@ -50,6 +50,12 @@ export function tx(s: string): ReactNode {
       flush()
       out.push(<Par key={i}><span>{tx(s.slice(i + 1, j))}</span></Par>)
       i = j + 1
+      // a typed exponent right after tall brackets becomes a real one, so it can sit at the top corner
+      const typed = /^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ]+/.exec(s.slice(i))?.[0]
+      if (typed) {
+        out.push(<Up key={i}>{[...typed].map((c) => '0123456789−+n'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ'.indexOf(c)]).join('')}</Up>)
+        i += typed.length
+      }
     } else if (s[i] === '‹') {
       const j = close(i, '‹', '›')
       flush()

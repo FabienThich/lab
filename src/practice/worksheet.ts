@@ -298,7 +298,8 @@ function printWidth(n: ReactNode): number {
   if (type === 'svg') return 1
   if (/\bsr-only\b/.test(props.className ?? '')) return 0
   if (props['data-tall'] !== undefined) return 0.4 + Math.max(...Children.toArray(props.children).map(printWidth))
-  return printWidth(props.children) * (type === 'sup' || type === 'sub' ? 0.7 : 1)
+  // data-full: an exponent that used to be typed (²) keeps its old width, so sheets already printed keep their columns
+  return printWidth(props.children) * ((type === 'sup' && !('data-full' in props)) || type === 'sub' ? 0.7 : 1)
 }
 /** an expression or equation set in the math font (not a table or a picture) */
 function isEquation(n: ReactNode): boolean {

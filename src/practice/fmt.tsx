@@ -17,7 +17,7 @@ export const M = ({ children }: { children: ReactNode }) => <span className="mat
 /** Math on its own large line inside a prompt. */
 export const Big = ({ children }: { children: ReactNode }) => <span className="math my-3 block text-2xl">{children}</span>
 
-const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '⁺', n: 'ⁿ' }
+const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '⁺', n: 'ⁿ', t: 'ᵗ', x: 'ˣ' }
 /** subscripts for chemical formulas: H₂O */
 export const subs = (n: number | string) => String(n).split('').map((c) => (c >= '0' && c <= '9' ? '₀₁₂₃₄₅₆₇₈₉'[Number(c)] : c)).join('')
 export const sup = (n: number | string) => String(n).replace('−', '-').split('').map((c) => SUP[c] ?? c).join('')

@@ -270,6 +270,8 @@ svg text {
 }
 /* a little room between a closing bracket and its exponent */
 .math sup { margin-left: 0.08em; }
+/* an exponent on tall brackets (<Par>) goes up to the top corner of the bracket when there is a stacked fraction inside */
+.par:has([data-tall]) + sup { top: 0; vertical-align: 1.3em; }
 
 /* ---------- Small animations (practice pages) ---------- */
 @keyframes rise {

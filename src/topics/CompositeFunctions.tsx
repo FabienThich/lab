@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
-import { A, B, C, Callout, Derivation, Frac, H, Handle, Par, Readout, Row, Segmented, Sqrt, Stage, Step } from '../components/ui'
+import { A, B, C, Callout, Derivation, Frac, H, Handle, Par, Readout, Row, Segmented, Sqrt, Stage, Step, Up } from '../components/ui'
 import { useSvgDrag } from '../lib/hooks'
 import { clamp, num } from '../lib/math'
 
@@ -22,7 +22,7 @@ const br = (u: ReactNode, whole: boolean) => (whole ? u : <Par>{u}</Par>)
 const FNS: Record<FnId, Fn> = {
   shift: { label: 'x − 3', f: (u) => u - 3, rule: (u) => <>{u} − 3</>, needs: 'all' },
   line: { label: '2x + 4', f: (u) => 2 * u + 4, rule: (u, w) => <>2{br(u, w)} + 4</>, needs: 'all' },
-  square: { label: 'x²', f: (u) => u * u, rule: (u, w) => <>{br(u, w)}²</>, needs: 'all' },
+  square: { label: 'x²', f: (u) => u * u, rule: (u, w) => <>{br(u, w)}{w ? '²' : <Up>2</Up>}</>, needs: 'all' },
   root: { label: '√x', f: (u) => (u < 0 ? NaN : Math.sqrt(u)), rule: (u) => <Sqrt>{u}</Sqrt>, needs: 'nonneg' },
   recip: { label: <Frac n="1" d="x" />, f: (u) => (u === 0 ? NaN : 1 / u), rule: (u) => <Frac n="1" d={u} />, needs: 'nonzero' },
 }

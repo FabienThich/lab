@@ -1,6 +1,6 @@
 /* oxlint-disable react/only-export-components -- question data file: small render helpers live beside the generators */
 import type { ReactNode } from 'react'
-import { Frac, Par, Sqrt } from '../../components/ui'
+import { Frac, Par, Sqrt, Up } from '../../components/ui'
 import type { Rng } from '../../lib/rng'
 import { par, prob, showLine } from '../common'
 import { Big, nm, numChoices, Terms } from '../fmt'
@@ -170,7 +170,7 @@ function compdom(rng: Rng): Problem {
     right = `x ≥ ${nm(r)}`
     defs = <>f(x) = x² {c > 0 ? '+' : '−'} {Math.abs(c)} and g(x) = <Sqrt>{under}</Sqrt></>
     wrong = [{ ...all, hint: 'The simplified rule accepts everything, but x has to get through the square root first.' }, opt('x ≥ 0', 'What is under the root is not x by itself.'), opt(`x ≥ ${nm(-r)}`, 'Check the sign when you solve for x.'), opt(`x ≠ ${nm(r)}`, 'A square root can take 0, but not a negative.')]
-    work = [{ math: <>{under} ≥ 0, so {right}</>, note: 'x goes into g first, and the square root needs 0 or more' }, { math: <>f(g(x)) = <Par><Sqrt>{under}</Sqrt></Par>² {c > 0 ? '+' : '−'} {Math.abs(c)} = {linT(1, c - r)}</>, note: 'the simplified rule looks fine for every x, but the restriction stays' }]
+    work = [{ math: <>{under} ≥ 0, so {right}</>, note: 'x goes into g first, and the square root needs 0 or more' }, { math: <>f(g(x)) = <Par><Sqrt>{under}</Sqrt></Par><Up>2</Up> {c > 0 ? '+' : '−'} {Math.abs(c)} = {linT(1, c - r)}</>, note: 'the simplified rule looks fine for every x, but the restriction stays' }]
     works = (x) => x >= r; fog = (x) => Math.sqrt(x - r) ** 2 + c
   }
   const steps: PStep[] = [{ ask: 'Domain:', choices: choose(rng, { key: right, content: right }, wrong) }]

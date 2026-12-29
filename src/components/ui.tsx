@@ -110,6 +110,9 @@ function standIn(type: Fn): Fn {
   return f
 }
 
+/** An exponent for <Par>: a typed ² can't move, so it would sit halfway down tall brackets (`.par + sup` in index.css lifts this one). */
+export const Up = ({ children }: { children: ReactNode }) => <sup data-full="">{children}</sup>
+
 /** Round brackets that stretch to the height of what's inside, so they cover a whole stacked fraction. */
 export function Par({ children }: { children: ReactNode }) {
   const side = (d: string) => (
@@ -118,7 +121,7 @@ export function Par({ children }: { children: ReactNode }) {
     </svg>
   )
   return (
-    <span className="mx-[0.04em] inline-flex items-stretch not-italic" style={{ verticalAlign: 'middle' }}>
+    <span className="par mx-[0.04em] inline-flex items-stretch not-italic" style={{ verticalAlign: 'middle' }}>
       <span className="sr-only">(</span>
       {side('M5 0.8 Q0.6 12 5 23.2')}
       <span className="inline-flex items-center px-[0.04em]">{children}</span>

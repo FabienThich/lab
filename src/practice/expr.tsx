@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Frac, Par } from '../components/ui'
+import { Frac, Par, Up } from '../components/ui'
 
 /**
  * A tiny expression builder. Every expression can
@@ -132,7 +132,7 @@ export const frac = (a: Ex, b: Ex): Ex => ({
 export const pw = (e: Ex, p: number): Ex => ({
   r: (v) => (
     <>
-      {brackets(e, v)}{SUP[p]}
+      {brackets(e, v)}{e.tall && p > 1 ? <Up>{p}</Up> : SUP[p]}
     </>
   ),
   f: (t) => e.f(t) ** p,

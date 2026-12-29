@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Quiz } from '../components/Quiz'
 import { TopicPage } from '../components/TopicPage'
-import { A, B, C, Callout, Eq, Frac, H, Hint, Par, Readout, Row, Slider, Sqrt, Stage, Step } from '../components/ui'
+import { A, B, C, Callout, Eq, Frac, H, Hint, Par, Readout, Row, Slider, Sqrt, Stage, Step, Up } from '../components/ui'
 import { ZoomPlane } from '../components/ZoomPlane'
 import { num } from '../lib/math'
 
@@ -42,7 +42,7 @@ const PROOF: Line[] = [
   { why: 'Move the constant to the other side.', math: <>x² + <Frac n="b" d="a" />x = −<Frac n="c" d="a" /></> },
   { why: 'Cut the x strips in half and put one half on each side of the square. One corner is missing.', math: <>x² + <C>{half}x</C> + <C>{half}x</C> = −<Frac n="c" d="a" /></> },
   { why: 'Fill the corner, and add the same amount to the other side to keep it fair.', math: <>x² + <Frac n="b" d="a" />x + <H><Frac n="b²" d="4a²" /></H> = <H><Frac n="b²" d="4a²" /></H> − <Frac n="c" d="a" /></> },
-  { why: 'The left side is a perfect square. On the right, use a common denominator.', math: <><Par>x + {half}</Par>² = <Frac n="b² − 4ac" d="4a²" /></> },
+  { why: 'The left side is a perfect square. On the right, use a common denominator.', math: <><Par>x + {half}</Par><Up>2</Up> = <Frac n="b² − 4ac" d="4a²" /></> },
   { why: 'Take the square root of both sides. A positive number has two square roots, so write ±.', math: <>x + {half} = ±<Frac n={<Sqrt>b² − 4ac</Sqrt>} d="2a" /></> },
   { why: 'Get x alone.', math: <>x = <A>−{half}</A> ± <B><Frac n={<Sqrt>b² − 4ac</Sqrt>} d="2a" /></B></> },
   { why: 'The denominators match, so write one fraction. That is the quadratic formula.', math: <C>x = <Frac n={<>−b ± <Sqrt>b² − 4ac</Sqrt></>} d="2a" /></C> },
